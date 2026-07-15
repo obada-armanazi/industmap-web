@@ -1,0 +1,852 @@
+/* ============ صفحة الشات — تصميم فاتح متل المرجع ============ */
+
+.chat-page {
+  display: flex;
+  height: 100vh;
+  background: #ffffff;
+  color: #1c3a45;
+  font-family: var(--sans);
+}
+
+/* ===================== الشريط الجانبي (يمين) ===================== */
+
+.chat-page__sidebar {
+  width: 300px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 20px;
+  border-left: 1px solid #eef0f1;
+  background: #ffffff;
+}
+
+.chat-page__sidebar-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.chat-page__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chat-page__brand-name {
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.3px;
+  color: #17303a;
+}
+
+.chat-page__brand-sub {
+  font-size: 12.5px;
+  color: #8a99a0;
+}
+
+.chat-page__brand-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: #eef2f3;
+  color: #174b59;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.chat-page__brand-icon:hover {
+  background: #e2e8ea;
+}
+
+.chat-page__new-chat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 999px;
+  border: 1px solid #d7e6ea;
+  background: #f4f9fa;
+  color: #174b59;
+  font-weight: 700;
+  font-size: 13.5px;
+  font-family: var(--sans);
+  cursor: pointer;
+  margin-bottom: 26px;
+}
+
+.chat-page__new-chat:hover {
+  background: #eaf3f5;
+}
+
+.chat-page__sidebar-section {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.chat-page__sidebar-section-title {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #22424f;
+  margin-bottom: 10px;
+}
+
+.chat-page__sidebar-empty {
+  font-size: 12.5px;
+  color: #adb8bc;
+  margin: 0;
+}
+
+.chat-page__history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chat-page__history-item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 8px;
+  transition: background 0.15s ease;
+}
+
+.chat-page__history-item:hover {
+  background: #f2f5f6;
+}
+
+.chat-page__history-item.is-active {
+  background: #eaf3f5;
+}
+
+.chat-page__history-item.is-pinned {
+  background: #fbf6e9;
+}
+
+.chat-page__history-item.is-pinned.is-active {
+  background: #f6ecd0;
+}
+
+.chat-page__history-item-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: right;
+  background: transparent;
+  border: none;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-family: var(--sans);
+  color: #4d6067;
+  cursor: pointer;
+}
+
+.chat-page__history-item-btn span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-page__history-pin-mark {
+  flex-shrink: 0;
+  color: #c99a2e;
+}
+
+.chat-page__history-item.is-active .chat-page__history-item-btn {
+  color: #174b59;
+  font-weight: 700;
+}
+
+.chat-page__history-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 6px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.chat-page__history-item:hover .chat-page__history-item-actions {
+  opacity: 1;
+}
+
+.chat-page__history-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #97a5aa;
+  cursor: pointer;
+}
+
+.chat-page__history-action:hover {
+  background: #e3ebec;
+  color: #174b59;
+}
+
+.chat-page__history-action.is-active {
+  color: #c99a2e;
+}
+
+.chat-page__history-action.is-active:hover {
+  background: #f6ecd0;
+}
+
+.chat-page__history-action--danger:hover {
+  background: #fbeaea;
+  color: #c94b4b;
+}
+
+.chat-page__history-notice {
+  font-size: 11.5px;
+  color: #a3782d;
+  background: #fbf6e9;
+  border: 1px solid #f0e2bb;
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin: 0 0 6px;
+  line-height: 1.5;
+}
+
+.chat-page__sidebar-footer {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.chat-page__sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-page__user-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #174b59;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chat-page__user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #22424f;
+  flex: 1;
+}
+
+.chat-page__user-role {
+  font-size: 11px;
+  font-weight: 700;
+  color: #b3862b;
+  border: 1px solid #e8d7ab;
+  background: #fdf8ec;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+/* ===================== المحتوى الرئيسي (يسار) ===================== */
+
+.chat-page__main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* خلفية موجات دائرية خفيفة أعلى يسار الصفحة */
+.chat-page__waves {
+  position: absolute;
+  top: -260px;
+  right: -220px;
+  width: 900px;
+  height: 900px;
+  pointer-events: none;
+  z-index: 0;
+  background: repeating-radial-gradient(
+    circle at center,
+    rgba(23, 75, 89, 0.07) 0px,
+    rgba(23, 75, 89, 0.07) 1.5px,
+    transparent 1.5px,
+    transparent 34px
+  );
+  -webkit-mask-image: radial-gradient(circle at center, black 0%, black 35%, transparent 72%);
+  mask-image: radial-gradient(circle at center, black 0%, black 35%, transparent 72%);
+}
+
+/* ===================== الحالة الفارغة: شاشة ترحيب ===================== */
+
+.chat-page__hero {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.chat-page__hero-icon {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #e7f2f4, #cfe6ea);
+  border: 1px solid #bcdbe1;
+  color: #174b59;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.chat-page__hero-icon-sparkle {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  color: #f0c14b;
+}
+
+.chat-page__hero-title {
+  font-family: var(--heading);
+  font-size: 24px;
+  font-weight: 800;
+  margin: 0 0 10px;
+  color: #17303a;
+}
+
+.chat-page__hero-subtitle {
+  font-size: 14.5px;
+  color: #798a91;
+  margin: 0 0 26px;
+  max-width: 520px;
+  line-height: 1.7;
+}
+
+.chat-page__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 720px;
+}
+
+.chat-page__suggestion-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f5f7f8;
+  border: 1px solid #e6eaeb;
+  border-radius: 12px;
+  padding: 11px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #22424f;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: var(--sans);
+}
+
+.chat-page__suggestion-pill:hover {
+  background: #eef2f3;
+  border-color: #d7e0e2;
+}
+
+.chat-page__suggestion-pill svg {
+  color: #174b59;
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  .chat-page__suggestion-pill {
+    white-space: normal;
+  }
+}
+
+/* ===================== حالة المحادثة الفعلية ===================== */
+
+.chat-page__body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.chat-page__thread {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.chat-page__row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.chat-page__row--user {
+  justify-content: flex-start;
+}
+
+.chat-page__bubble {
+  max-width: 620px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.chat-page__bubble--user {
+  background: #eaf3f5;
+  color: #17303a;
+}
+
+/* رد الخبير: نص عادي بدون فقاعة ولا صورة رمزية، متل ChatGPT — يمتد بعرض العمود كامل */
+.chat-page__assistant-text {
+  width: 100%;
+  color: #22424f;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+/* كل فقرة/عنوان/عنصر قائمة بياخد محاذاته حسب اتجاهه الفعلي (dir المحسوب بالـ JS) —
+   مشان رد إنجليزي داخل رد عربي (أو العكس) يظبط عربي يمين وإنجليزي يسار تلقائياً */
+.chat-page__assistant-text [dir='ltr'] {
+  text-align: left;
+}
+
+.chat-page__assistant-text [dir='rtl'] {
+  text-align: right;
+}
+
+.chat-page__assistant-text--loading {
+  padding: 4px 0;
+}
+
+.chat-page__generated-image-wrap {
+  display: inline-block;
+  margin-top: 10px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #e3ebec;
+  box-shadow: 0 4px 16px rgba(23, 75, 89, 0.08);
+  max-width: 360px;
+  padding: 0;
+  background: none;
+  cursor: zoom-in;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.chat-page__generated-image-wrap:hover {
+  box-shadow: 0 6px 22px rgba(23, 75, 89, 0.16);
+  transform: translateY(-1px);
+}
+
+.chat-page__generated-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+/* ===================== كرت "انتهت المحادثة الصوتية" (متل ChatGPT) ===================== */
+
+.chat-page__voice-ended-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 360px;
+  margin: 12px 0;
+  padding: 10px 14px;
+  border: 1px solid #e3ebec;
+  border-radius: 12px;
+  background: #f8fafb;
+}
+
+.chat-page__voice-ended-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.chat-page__voice-ended-icon {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eaf3f5;
+  color: #174b59;
+}
+
+.chat-page__voice-ended-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #22424f;
+}
+
+.chat-page__voice-ended-duration {
+  font-size: 12px;
+  color: #7c8b90;
+  margin-top: 1px;
+}
+
+.chat-page__voice-ended-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.chat-page__voice-ended-actions button {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #7c8b90;
+  cursor: pointer;
+}
+
+.chat-page__voice-ended-actions button:hover {
+  background: #eef2f3;
+  color: #174b59;
+}
+
+/* ===================== صندوق تكبير الصورة (لايت بوكس) ===================== */
+
+.chat-page__lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(15, 24, 27, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px 24px;
+  cursor: zoom-out;
+  animation: chat-lightbox-fade 0.15s ease;
+}
+
+@keyframes chat-lightbox-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.chat-page__lightbox-image {
+  max-width: min(90vw, 900px);
+  max-height: 82vh;
+  border-radius: 10px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  cursor: default;
+}
+
+.chat-page__lightbox-actions {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-page__lightbox-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.chat-page__lightbox-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.chat-page__md-p {
+  margin: 0 0 12px;
+}
+
+.chat-page__md-p:last-child {
+  margin-bottom: 0;
+}
+
+.chat-page__md-h2 {
+  font-size: 18px;
+  font-weight: 800;
+  color: #17303a;
+  margin: 18px 0 10px;
+}
+
+.chat-page__md-h3 {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #17303a;
+  margin: 14px 0 8px;
+}
+
+.chat-page__md-list {
+  margin: 0 0 12px;
+  padding-inline-start: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chat-page__typing {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.chat-page__typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b7c1c4;
+  animation: chat-page-typing 1s infinite ease-in-out;
+}
+
+.chat-page__typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.chat-page__typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes chat-page-typing {
+  0%, 60%, 100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.chat-page__error {
+  color: #c0392b;
+  font-size: 13px;
+  text-align: center;
+}
+
+.chat-page__bubble-attachment {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  opacity: 0.75;
+  margin-bottom: 6px;
+}
+
+.chat-page__bubble-thumb {
+  display: block;
+  max-width: 180px;
+  max-height: 180px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  object-fit: cover;
+}
+
+/* ===================== شريط الكتابة السفلي ===================== */
+
+.chat-page__composer {
+  position: relative;
+  z-index: 1;
+  padding: 12px 24px 22px;
+}
+
+.chat-page__attachment-chip {
+  max-width: 760px;
+  margin: 0 auto 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  background: #f5f7f8;
+  border: 1px solid #e6eaeb;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #22424f;
+}
+
+.chat-page__attachment-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.chat-page__attachment-chip button {
+  background: transparent;
+  border: none;
+  color: #8a99a0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+}
+
+.chat-page__attachment-chip button:hover {
+  color: #22424f;
+}
+
+.chat-page__input-bar {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f1f4f5;
+  border-radius: 999px;
+  padding: 6px 10px;
+}
+
+.chat-page__send-circle {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: #174b59;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.chat-page__send-circle:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.chat-page__composer-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  padding: 10px 4px;
+  font-size: 14px;
+  color: #22424f;
+  font-family: var(--sans);
+  min-width: 0;
+}
+
+.chat-page__composer-input::placeholder {
+  color: #9aa7ac;
+}
+
+.chat-page__composer-icon-btn {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: #e6ebec;
+  color: #4d6067;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-page__composer-icon-btn:hover {
+  background: #dbe2e3;
+}
+
+.chat-page__composer-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chat-page__composer-icon-btn.is-listening {
+  background: #174b59;
+  color: #fff;
+}
+
+.chat-page__attach-wrap {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.chat-page__attach-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  background: #ffffff;
+  border: 1px solid #e6eaeb;
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+  box-shadow: 0 8px 24px rgba(23, 48, 58, 0.12);
+  z-index: 20;
+}
+
+.chat-page__attach-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: #22424f;
+  font-size: 13px;
+  font-family: var(--sans);
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: right;
+}
+
+.chat-page__attach-menu button:hover {
+  background: #f2f5f6;
+}

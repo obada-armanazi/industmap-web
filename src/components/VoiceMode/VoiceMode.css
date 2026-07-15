@@ -1,0 +1,144 @@
+.voice-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+}
+
+.voice-mode__close {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  background: #eef2f3;
+  border: none;
+  color: #174b59;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.voice-mode__close:hover {
+  background: #e2e8ea;
+}
+
+/* ===== الدائرة المتحركة ===== */
+
+.voice-mode__orb {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 0 70px rgba(23, 75, 89, 0.14);
+  animation: voice-orb-breathe 2.6s ease-in-out infinite;
+}
+
+.voice-mode__orb::before {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  background: conic-gradient(from 0deg, #f0c14b, #174b59, #1c5d70, #977547, #f0c14b);
+  filter: blur(18px) saturate(1.2);
+  animation: voice-orb-spin 6s linear infinite;
+}
+
+.voice-mode__orb-core {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55) 60%);
+  backdrop-filter: blur(2px);
+}
+
+@keyframes voice-orb-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes voice-orb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* حالات مختلفة: بتسمع / عم يفكر / عم يحكي / خامل */
+.voice-mode__orb--idle {
+  opacity: 0.8;
+}
+.voice-mode__orb--idle::before {
+  animation-duration: 10s;
+}
+
+.voice-mode__orb--listening {
+  animation-duration: 1.6s;
+  box-shadow: 0 0 90px rgba(23, 75, 89, 0.22);
+}
+.voice-mode__orb--listening::before {
+  animation-duration: 5s;
+}
+
+.voice-mode__orb--thinking {
+  animation-duration: 1s;
+}
+.voice-mode__orb--thinking::before {
+  animation-duration: 2.2s;
+}
+
+.voice-mode__orb--speaking {
+  animation-duration: 1.2s;
+  box-shadow: 0 0 100px rgba(240, 193, 75, 0.35);
+}
+.voice-mode__orb--speaking::before {
+  animation-duration: 3.2s;
+}
+
+.voice-mode__status {
+  color: #6d7d83;
+  font-size: 16px;
+  margin: 0;
+}
+
+.voice-mode__mic {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: none;
+  background: #f1f4f5;
+  color: #174b59;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.voice-mode__mic:hover {
+  background: #e6ebec;
+}
+
+.voice-mode__mic.is-listening {
+  background: #174b59;
+  color: #fff;
+}
+
+.voice-mode__mic:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

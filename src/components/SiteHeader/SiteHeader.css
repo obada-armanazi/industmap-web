@@ -1,0 +1,136 @@
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--color-surface-base);
+  border-bottom: 1px solid var(--color-gray-4);
+}
+
+.site-header__inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 60px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.site-header__logo {
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.site-header__search {
+  flex: 1;
+  max-width: 500px;
+  display: flex;
+  align-items: center;
+  border: 2px solid #36b2d6;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: white;
+}
+
+.site-header__search-category {
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  border-right: 1px solid var(--color-gray-4);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.site-header__search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 0 12px;
+  font-size: 15px;
+  font-family: var(--sans);
+  color: var(--color-text-primary);
+  background: transparent;
+  min-width: 0;
+}
+
+.site-header__search-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 40px;
+  border: none;
+  background: var(--color-teal-9);
+  color: white;
+  cursor: pointer;
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+  flex-shrink: 0;
+}
+
+.site-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-right: auto;
+  flex-shrink: 0;
+}
+
+.site-header__deliver {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.site-header__deliver-country {
+  font-weight: 700;
+  text-decoration: underline;
+  color: var(--color-text-primary);
+}
+
+.site-header__lang {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.site-header__cart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.site-header__btn-ghost {
+  text-decoration: none;
+  color: var(--color-text-primary);
+  font-weight: 700;
+  font-size: 16px;
+  padding: 10px 16px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.site-header__btn-primary {
+  text-decoration: none;
+  background: var(--color-teal-9);
+  color: white;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 10px 20px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}

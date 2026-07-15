@@ -1,0 +1,38 @@
+.splash {
+  width: 100%;
+  min-height: 100svh;
+  background: var(--color-surface-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.splash__content {
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+}
+
+.splash__content--phase-1 {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.splash__content--phase-2 {
+  opacity: 1;
+  transform: scale(1);
+  animation: splash-settle 0.4s ease;
+}
+
+@keyframes splash-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

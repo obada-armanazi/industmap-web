@@ -1,0 +1,38 @@
+.best-offers__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.best-offers__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.best-offers__more {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-teal-9);
+  text-decoration: underline;
+}
+
+.best-offers__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 1024px) {
+  .best-offers__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .best-offers__grid {
+    grid-template-columns: 1fr;
+  }
+}

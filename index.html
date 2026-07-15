@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/src/assets/logo/icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>industmap-repo-react</title>
+
+    <!-- خط Cairo الأساسي لكل الموقع (عربي + إنجليزي) — لازم يترحمّل هون وإلا بيرجع المتصفح لخط النظام الافتراضي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- الجزء التاني من حيلة GitHub Pages (شوف public/404.html) — بيرجّع الرابط الأصلي
+         قبل ما react-router يشتغل، مشان الروابط المباشرة (متل /chat) تشتغل صح. -->
+    <script type="text/javascript">
+      ;(function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search
+            .slice(1)
+            .split('&')
+            .map(function (s) {
+              return s.replace(/~and~/g, '&')
+            })
+            .join('?')
+          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash)
+        }
+      })(window.location)
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
