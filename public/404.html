@@ -1,26 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Industmap</title>
-    <!--
-      GitHub Pages ما بيدعم الـ client-side routing (react-router) بشكل مباشر —
-      أي رابط مباشر متل /chat أو /search بيرجع 404 حقيقي من سيرفر GitHub.
-      هاد الملف هو الحل القياسي (spa-github-pages trick): بيحوّل الرابط لصفحة
-      index.html الأساسية مع تشفير المسار الأصلي بالـ query string، وبعدين
-      سكريبت صغير بصفحة index.html بيرجّعه متل ما كان قبل ما React يشتغل.
-    -->
-    <script type="text/javascript">
-      var pathSegmentsToKeep = 0
-      var l = window.location
-      l.replace(
-        l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') +
-        l.pathname.split('/').slice(0, 1 + pathSegmentsToKeep).join('/') + '/?/' +
-        l.pathname.slice(1).split('/').slice(pathSegmentsToKeep).join('/').replace(/&/g, '~and~') +
-        (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
-        l.hash
-      )
-    </script>
-  </head>
-  <body></body>
+<head>
+<meta charset="UTF-8" />
+<title>Industmap</title>
+<script type="text/javascript">
+var pathSegmentsToKeep = 1;
+var l = window.location;
+l.replace(
+l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') +
+l.pathname.split('/').slice(0, 1 + pathSegmentsToKeep).join('/') + '/?/' +
+l.pathname.slice(1).split('/').slice(pathSegmentsToKeep).join('/').replace(/&/g, '~and~') +
+(l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
+l.hash
+);
+</script>
+</head>
+<body></body>
 </html>
