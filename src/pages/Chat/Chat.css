@@ -850,3 +850,208 @@
 .chat-page__attach-menu button:hover {
   background: #f2f5f6;
 }
+
+/* ===================== الاستجابة للشاشات الصغيرة (تابلت وموبايل) ===================== */
+
+/* الشريط العلوي البديل بالموبايل — مخفي بالديسكتوب، بيظهر مكان الشريط الجانبي الثابت */
+.chat-page__mobile-topbar {
+  display: none;
+}
+
+/* خلفية داكنة خلف الدرج المنسدل — موجودة بالـDOM دايماً لكن مخفية بالديسكتوب */
+.chat-page__sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .chat-page {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chat-page__mobile-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #eef0f1;
+    background: #ffffff;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  .chat-page__mobile-topbar-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+
+  .chat-page__mobile-topbar-brand-name {
+    font-weight: 800;
+    font-size: 13.5px;
+    letter-spacing: 0.3px;
+    color: #17303a;
+  }
+
+  .chat-page__mobile-topbar-brand-sub {
+    font-size: 11px;
+    color: #8a99a0;
+  }
+
+  .chat-page__mobile-menu-btn,
+  .chat-page__mobile-new-btn {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: #f1f4f5;
+    color: #174b59;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .chat-page__mobile-menu-btn:hover,
+  .chat-page__mobile-new-btn:hover {
+    background: #e6ebec;
+  }
+
+  /* الشريط الجانبي بيصير درج منسدل من جهة اليمين فوق المحتوى بدل ما ياخد مساحة ثابتة */
+  .chat-page__sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100vh;
+    width: min(82vw, 300px);
+    z-index: 320;
+    box-shadow: -10px 0 30px rgba(15, 24, 27, 0.18);
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+  }
+
+  .chat-page__sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .chat-page__sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 24, 27, 0.4);
+    z-index: 310;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .chat-page__sidebar-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .chat-page__waves {
+    top: -200px;
+    right: -260px;
+    width: 640px;
+    height: 640px;
+  }
+}
+
+@media (max-width: 640px) {
+  .chat-page__hero {
+    padding: 20px 16px;
+  }
+
+  .chat-page__hero-icon {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 18px;
+  }
+
+  .chat-page__hero-title {
+    font-size: 19px;
+  }
+
+  .chat-page__hero-subtitle {
+    font-size: 13.5px;
+    margin-bottom: 20px;
+  }
+
+  .chat-page__suggestions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .chat-page__suggestion-pill {
+    justify-content: flex-start;
+  }
+
+  .chat-page__thread {
+    padding: 18px 14px 16px;
+    gap: 14px;
+  }
+
+  .chat-page__bubble,
+  .chat-page__assistant-text {
+    max-width: 100%;
+  }
+
+  .chat-page__bubble {
+    font-size: 14px;
+  }
+
+  .chat-page__composer {
+    padding: 10px 12px 16px;
+  }
+
+  .chat-page__attachment-chip {
+    max-width: 100%;
+  }
+
+  .chat-page__input-bar {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .chat-page__composer-input {
+    font-size: 13.5px;
+  }
+
+  .chat-page__send-circle {
+    width: 36px;
+    height: 36px;
+  }
+
+  .chat-page__composer-icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .chat-page__voice-ended-card {
+    max-width: 100%;
+  }
+
+  .chat-page__generated-image-wrap {
+    max-width: 100%;
+  }
+
+  .chat-page__lightbox {
+    padding: 46px 12px 12px;
+  }
+
+  .chat-page__lightbox-actions {
+    top: 12px;
+    right: 12px;
+  }
+
+  .chat-page__lightbox-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
