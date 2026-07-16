@@ -22,11 +22,10 @@ import {
   ArrowLeftIcon,
   ThumbsUpIcon,
   ThumbsDownIcon,
+  MenuIcon,
 } from '../../components/Icons/Icons'
 import './Chat.css'
 
-// إملاء صوتي (Dictation): بيحوّل كلامك لحظياً لنص جوا صندوق الكتابة (بدون ما يرسل تلقائياً)،
-// عبر خاصية المتصفح المدمجة SpeechRecognition — منفصل تماماً عن وضع الصوت الكامل (VoiceMode).
 const SpeechRecognitionAPI =
   typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null
 const dictationSupported = Boolean(SpeechRecognitionAPI)
@@ -40,8 +39,6 @@ const SUGGESTIONS = [
   { icon: BarChartIcon, text: 'حلّل أداء المصنع خلال آخر 30 يوماً' },
 ]
 
-// بيحدد اتجاه سطر/فقرة حسب أول حرف قوي فيها (عربي = rtl، لاتيني = ltr) —
-// مشان رد الخبير يظبط اتجاهه تلقائياً حتى لو كان فيه جمل إنجليزية جوا رد عربي أو العكس.
 const LTR_CHAR = /[A-Za-z]/
 const RTL_CHAR = new RegExp('[\\u0591-\\u07FF\\uFB1D-\\uFDFD\\uFE70-\\uFEFC]')
 const detectDir = (text = '') => {
@@ -52,7 +49,6 @@ const detectDir = (text = '') => {
   return 'rtl'
 }
 
-// **نص عريض** جوا سطر — تحويل خفيف بدون مكتبة خارجية
 const renderInline = (text, keyPrefix) => {
   const parts = text.split(/(\*\*[^*]+\*\*)/g)
   return parts.map((part, i) =>
@@ -64,9 +60,6 @@ const renderInline = (text, keyPrefix) => {
   )
 }
 
-// تنسيق ردود الخبير (عناوين # ##، قوائم نقطية/مرقّمة، **عريض**) كنص عادي منسّق —
-// بدون مكتبة markdown خارجية، مشان يطلع شكله متل ChatGPT بدل نص خام فيه ** و #.
-// كل بلوك (فقرة/عنوان/عنصر قائمة) بياخد اتجاهه (rtl/ltr) لحاله حسب لغته.
 const renderAssistantContent = (text) => {
   if (!text) return null
   const lines = text.split('\n')
@@ -135,10 +128,8 @@ const renderAssistantContent = (text) => {
   return blocks
 }
 
-// مؤقت لحين ربط الصفحة بنظام auth حقيقي — بيوضح اسم المستخدم ونوع حسابه بالواجهة فقط
 const CURRENT_USER = { name: 'أحمد حسن', initials: 'أح', role: 'Factory' }
 
-// بيحول مدة المكالمة الصوتية (بالثواني) لنص مقروء بالعربي، متل "٢٨ ثانية" أو "1:04"
 const formatVoiceDuration = (seconds = 0) => {
   if (seconds < 60) return `${seconds} ثانية`
   const m = Math.floor(seconds / 60)
@@ -176,14 +167,10 @@ const Chat = () => {
     removeMessage,
   } = useExpertChat()
 
-  // الحالة "الفارغة": ما في غير رسالة الترحيب، لسا المستخدم ما حكى.
   const isEmpty = messages.length <= 1
 
   const applySuggestion = (text) => setInput(text)
 
-  // وضع الصوت الكامل (متل ChatGPT): دائرة متحركة، محادثة صوتية بحتة بدون كتابة.
-  // كل رسالة متبادلة أثناء المكالمة بتنضاف عادي لسجل المحادثة (متل ChatGPT بالضبط)،
-  // ولما تسكر وضع الصوت — إذا صار تبادل رسالة وحدة ع الأقل — بيظهر كرت "انتهت المحادثة الصوتية".
   const [voiceModeOpen, setVoiceModeOpen] = useState(false)
   const voiceSessionRef = useRef(null)
   const openVoiceMode = () => {
@@ -191,7 +178,7 @@ const Chat = () => {
     setVoiceModeOpen(true)
   }
   const closeVoiceMode = () => {
-    if (isRecording) toggleRecording() // يوقف التسجيل إذا كان شغال قبل ما نطلع من الوضع
+    if (isRecording) toggleRecording()
     setVoiceModeOpen(false)
 
     const session = voiceSessionRef.current
@@ -202,7 +189,6 @@ const Chat = () => {
     }
   }
 
-  // صندوق تكبير الصور المولّدة (متل ChatGPT) — يفتح لما تضغط على الصورة بالشات
   const [lightboxImage, setLightboxImage] = useState(null)
   const closeLightbox = () => setLightboxImage(null)
   const downloadLightboxImage = () => {
@@ -227,6 +213,9 @@ const Chat = () => {
   const imageInputRef = useRef(null)
   const [attachMenuOpen, setAttachMenuOpen] = useState(false)
 
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const closeSidebar = () => setSidebarOpen(false)
+
   const openFilePicker = () => {
     setAttachMenuOpen(false)
     fileInputRef.current?.click()
@@ -238,7 +227,7 @@ const Chat = () => {
   const handleFileChange = (e) => {
     const file = e.target.files?.[0]
     if (file) attachFile(file)
-    e.target.value = '' // يسمح تختار نفس الملف مرتين متتاليتين لو حبيت
+    e.target.value = ''
   }
   const handleImageChange = (e) => {
     const file = e.target.files?.[0]
@@ -246,7 +235,6 @@ const Chat = () => {
     e.target.value = ''
   }
 
-  // إملاء صوتي: يكتب اللي بتحكيه داخل صندوق النص لحظياً، وانت تراجعه وترسله يدوياً
   const [isDictating, setIsDictating] = useState(false)
   const recognitionRef = useRef(null)
 
@@ -289,7 +277,6 @@ const Chat = () => {
     return () => recognitionRef.current?.stop()
   }, [])
 
-  // سكّر قائمة الإرفاق لو ضغط المستخدم بأي مكان تاني بالصفحة
   const attachWrapRef = useRef(null)
   useEffect(() => {
     if (!attachMenuOpen) return
@@ -338,8 +325,38 @@ const Chat = () => {
         style={{ display: 'none' }}
       />
 
-      {/* ===== الشريط الجانبي (يمين الصفحة) ===== */}
-      <aside className="chat-page__sidebar">
+      <div className="chat-page__mobile-topbar">
+        <button
+          type="button"
+          className="chat-page__mobile-menu-btn"
+          onClick={() => setSidebarOpen(true)}
+          aria-label="فتح القائمة"
+          title="فتح القائمة"
+        >
+          <MenuIcon size={18} />
+        </button>
+        <div className="chat-page__mobile-topbar-brand">
+          <span className="chat-page__mobile-topbar-brand-name">INDUSTMAP</span>
+          <span className="chat-page__mobile-topbar-brand-sub">IndustChat</span>
+        </div>
+        <button
+          type="button"
+          className="chat-page__mobile-new-btn"
+          onClick={resetConversation}
+          aria-label="محادثة جديدة"
+          title="محادثة جديدة"
+        >
+          <PlusIcon size={16} />
+        </button>
+      </div>
+
+      <div
+        className={`chat-page__sidebar-backdrop ${sidebarOpen ? 'is-open' : ''}`}
+        onClick={closeSidebar}
+        aria-hidden="true"
+      />
+
+      <aside className={`chat-page__sidebar ${sidebarOpen ? 'is-open' : ''}`}>
         <div className="chat-page__sidebar-top">
           <div className="chat-page__brand">
             <span className="chat-page__brand-name">INDUSTMAP</span>
@@ -356,7 +373,14 @@ const Chat = () => {
           </button>
         </div>
 
-        <button type="button" className="chat-page__new-chat" onClick={resetConversation}>
+        <button
+          type="button"
+          className="chat-page__new-chat"
+          onClick={() => {
+            resetConversation()
+            closeSidebar()
+          }}
+        >
           <PlusIcon size={15} />
           <span>محادثة جديدة</span>
         </button>
@@ -376,7 +400,10 @@ const Chat = () => {
                   <button
                     type="button"
                     className="chat-page__history-item-btn"
-                    onClick={() => loadConversation(c.id)}
+                    onClick={() => {
+                      loadConversation(c.id)
+                      closeSidebar()
+                    }}
                     title={c.title}
                   >
                     {c.pinned && <PinIcon size={12} className="chat-page__history-pin-mark" />}
@@ -419,7 +446,6 @@ const Chat = () => {
         </div>
       </aside>
 
-      {/* ===== المحتوى الرئيسي (يسار الصفحة) ===== */}
       <div className="chat-page__main">
         <div className="chat-page__waves" aria-hidden="true" />
 
@@ -559,7 +585,6 @@ const Chat = () => {
           </main>
         )}
 
-        {/* ===== شريط الكتابة السفلي — موحّد لكل الحالات، متل التصميم المرجعي ===== */}
         <div className="chat-page__composer">
           {renderAttachmentChip()}
           <form className="chat-page__input-bar" dir="ltr" onSubmit={sendMessage}>
