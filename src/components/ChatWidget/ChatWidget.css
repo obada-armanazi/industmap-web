@@ -243,3 +243,24 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* ===================== الاستجابة للشاشات الصغيرة ===================== */
+
+@media (max-width: 480px) {
+  .chat-widget {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    align-items: stretch;
+  }
+
+  .chat-widget__toggle {
+    align-self: flex-end;
+  }
+
+  .chat-widget__panel {
+    width: 100%;
+    height: 72vh;
+    max-height: 78vh;
+  }
+}
