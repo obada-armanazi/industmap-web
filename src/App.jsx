@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { RouterProvider } from 'react-router-dom'
 import { router } from './routes'
+<<<<<<< HEAD
 import AppLoader from './components/AppLoader/AppLoader'
 import { APP_LOADER_EVENT } from './utils/appLoader'
 import './AppLoaderOverlay.css'
@@ -40,6 +41,11 @@ const App = () => {
     <RouterProvider router={router} />
     {isNavigating && <div className="app-route-loader" aria-hidden="true"><AppLoader compact label="جاري الانتقال" /></div>}
   </>
+=======
+
+const App = () => {
+  return <RouterProvider router={router} />
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
 }
 
 export default App

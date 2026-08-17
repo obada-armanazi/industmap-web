@@ -1346,6 +1346,7 @@
   display: none;
 }
 
+<<<<<<< HEAD
 /* بيشمل الجوال والتابلت (لغاية 1024px) متل التصميم المرجعي */
 @media (max-width: 1024px) {
   /* بالديسكتوب الصفحة صف (شريط جانبي + محتوى) — بالجوال لازم تصير عمود:
@@ -1361,12 +1362,25 @@
 
   /* شريط علوي بسيط بدون خط فاصل متل المرجع: زر القائمة (بيفتح المحادثات القديمة)،
      العنوان بالنص، وزر محادثة جديدة عالطرف التاني */
+=======
+@media (max-width: 860px) {
+  .chat-page {
+    position: relative;
+    overflow: hidden;
+  }
+
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   .chat-page__mobile-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+<<<<<<< HEAD
     padding: 14px 18px;
+=======
+    padding: 12px 16px;
+    border-bottom: 1px solid #eef0f1;
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
     background: #ffffff;
     flex-shrink: 0;
     position: relative;
@@ -1393,11 +1407,18 @@
   }
 
   .chat-page__mobile-menu-btn,
+<<<<<<< HEAD
   .chat-page__mobile-new-btn,
   .chat-page__mobile-back-btn {
     flex-shrink: 0;
     width: 38px;
     height: 38px;
+=======
+  .chat-page__mobile-new-btn {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
     border-radius: 50%;
     border: none;
     background: #f1f4f5;
@@ -1409,6 +1430,7 @@
   }
 
   .chat-page__mobile-menu-btn:hover,
+<<<<<<< HEAD
   .chat-page__mobile-new-btn:hover,
   .chat-page__mobile-back-btn:hover {
     background: #e6ebec;
@@ -1422,6 +1444,12 @@
     flex-shrink: 0;
   }
 
+=======
+  .chat-page__mobile-new-btn:hover {
+    background: #e6ebec;
+  }
+
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   /* الشريط الجانبي بيصير درج منسدل من جهة اليمين فوق المحتوى بدل ما ياخد مساحة ثابتة */
   .chat-page__sidebar {
     position: fixed;
@@ -1455,6 +1483,7 @@
     pointer-events: auto;
   }
 
+<<<<<<< HEAD
   /* المرجع خلفيته نظيفة تماماً — منخفي الموجات بالجوال والتابلت */
   .chat-page__waves {
     display: none;
@@ -1479,6 +1508,25 @@
     width: 60px;
     height: 60px;
     margin-bottom: 16px;
+=======
+  .chat-page__waves {
+    top: -200px;
+    right: -260px;
+    width: 640px;
+    height: 640px;
+  }
+}
+
+@media (max-width: 640px) {
+  .chat-page__hero {
+    padding: 20px 16px;
+  }
+
+  .chat-page__hero-icon {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 18px;
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   }
 
   .chat-page__hero-title {
@@ -1486,6 +1534,7 @@
   }
 
   .chat-page__hero-subtitle {
+<<<<<<< HEAD
     font-size: 13px;
     margin-bottom: auto;
     padding-bottom: 18px;
@@ -1499,10 +1548,21 @@
     gap: 6px;
     width: 100%;
     max-width: 100%;
+=======
+    font-size: 13.5px;
+    margin-bottom: 20px;
+  }
+
+  .chat-page__suggestions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   }
 
   .chat-page__suggestion-pill {
     justify-content: flex-start;
+<<<<<<< HEAD
     background: transparent;
     border: none;
     border-radius: 10px;
@@ -1519,6 +1579,8 @@
   .chat-page__suggestion-pill:hover,
   .chat-page__suggestion-pill:active {
     background: #f5f7f8;
+=======
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   }
 
   .chat-page__thread {
@@ -1543,13 +1605,17 @@
     max-width: 100%;
   }
 
+<<<<<<< HEAD
   /* ترتيب شريط الكتابة متل المرجع تماماً: زر الإرفاق (+) بأقصى اليسار،
      صندوق النص بالنص، المايك، وزر الصوت/الإرسال الدائري بأقصى اليمين */
+=======
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   .chat-page__input-bar {
     padding: 6px 8px;
     gap: 6px;
   }
 
+<<<<<<< HEAD
   .chat-page__attach-wrap {
     order: -1;
   }
@@ -1566,6 +1632,8 @@
     max-width: calc(100vw - 32px);
   }
 
+=======
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   .chat-page__composer-input {
     font-size: 13.5px;
   }
@@ -1584,10 +1652,13 @@
     max-width: 100%;
   }
 
+<<<<<<< HEAD
   .chat-page__analysis-row .analysis-report {
     max-width: 100%;
   }
 
+=======
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   .chat-page__generated-image-wrap {
     max-width: 100%;
   }
@@ -1606,6 +1677,7 @@
     height: 36px;
   }
 }
+<<<<<<< HEAD
 
 /* تنبيه الاستهلاك */
 .chat-page__toast {
@@ -1647,3 +1719,5 @@
   border-color: #6b5518;
   color: var(--ai-gold-text);
 }
+=======
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92

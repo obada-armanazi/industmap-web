@@ -33,6 +33,7 @@ import {
   ThumbsUpIcon,
   ThumbsDownIcon,
   MenuIcon,
+<<<<<<< HEAD
   StopIcon,
   CameraIcon,
   VideoIcon,
@@ -40,11 +41,11 @@ import {
   WarningIcon,
   PencilIcon,
   MoreVerticalIcon,
+=======
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
 } from '../../components/Icons/Icons'
 import './Chat.css'
 
-// إملاء صوتي (Dictation): بيحوّل كلامك لحظياً لنص جوا صندوق الكتابة (بدون ما يرسل تلقائياً)،
-// عبر خاصية المتصفح المدمجة SpeechRecognition — منفصل تماماً عن وضع الصوت الكامل (VoiceMode).
 const SpeechRecognitionAPI =
   typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null
 const dictationSupported = Boolean(SpeechRecognitionAPI)
@@ -73,8 +74,6 @@ const SUGGESTIONS = [
   { icon: BarChartIcon, text: 'حلّل أداء المصنع خلال آخر 6 شهور', action: 'analysis-demo' },
 ]
 
-// بيحدد اتجاه سطر/فقرة حسب أول حرف قوي فيها (عربي = rtl، لاتيني = ltr) —
-// مشان رد الخبير يظبط اتجاهه تلقائياً حتى لو كان فيه جمل إنجليزية جوا رد عربي أو العكس.
 const LTR_CHAR = /[A-Za-z]/
 const RTL_CHAR = new RegExp('[\\u0591-\\u07FF\\uFB1D-\\uFDFD\\uFE70-\\uFEFC]')
 const detectDir = (text = '') => {
@@ -85,7 +84,6 @@ const detectDir = (text = '') => {
   return 'rtl'
 }
 
-// **نص عريض** جوا سطر — تحويل خفيف بدون مكتبة خارجية
 const renderInline = (text, keyPrefix) => {
   const parts = text.split(/(\*\*[^*]+\*\*)/g)
   return parts.map((part, i) =>
@@ -97,9 +95,6 @@ const renderInline = (text, keyPrefix) => {
   )
 }
 
-// تنسيق ردود الخبير (عناوين # ##، قوائم نقطية/مرقّمة، **عريض**) كنص عادي منسّق —
-// بدون مكتبة markdown خارجية، مشان يطلع شكله متل ChatGPT بدل نص خام فيه ** و #.
-// كل بلوك (فقرة/عنوان/عنصر قائمة) بياخد اتجاهه (rtl/ltr) لحاله حسب لغته.
 const renderAssistantContent = (text) => {
   if (!text) return null
   const lines = text.split('\n')
@@ -168,9 +163,9 @@ const renderAssistantContent = (text) => {
   return blocks
 }
 
-// مؤقت لحين ربط الصفحة بنظام auth حقيقي — بيوضح اسم المستخدم ونوع حسابه بالواجهة فقط
 const CURRENT_USER = { name: 'أحمد حسن', initials: 'أح', role: 'Factory' }
 
+<<<<<<< HEAD
 // ⚠️ Demo — الاستهلاك الحقيقي بيرجع من GET /api/industchat/subscription.
 // تبقى القيم متوافقة مع الباقة المختارة حتى لا تظهر نسبة أعلى من 100%.
 const USAGE_BY_PLAN = {
@@ -185,6 +180,8 @@ const USAGE_BY_PLAN = {
 const USER_EMAIL = 'ebaaarmanazi@gmail.com'
 
 // بيحول مدة المكالمة الصوتية (بالثواني) لنص مقروء بالعربي، متل "٢٨ ثانية" أو "1:04"
+=======
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
 const formatVoiceDuration = (seconds = 0) => {
   if (seconds < 60) return `${seconds} ثانية`
   const m = Math.floor(seconds / 60)
@@ -297,12 +294,15 @@ const Chat = () => {
     requestFactoryAnalysis,
   } = useExpertChat()
 
+<<<<<<< HEAD
   const searchPrompt = new URLSearchParams(location.search).get('prompt')
   useEffect(() => {
     if (searchPrompt?.trim()) setInput(searchPrompt.trim())
   }, [searchPrompt, setInput])
 
   // الحالة "الفارغة": ما في غير رسالة الترحيب، لسا المستخدم ما حكى.
+=======
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   const isEmpty = messages.length <= 1
 
   const applySuggestion = (suggestion) => {
@@ -340,9 +340,6 @@ const Chat = () => {
     })
   }
 
-  // وضع الصوت الكامل (متل ChatGPT): دائرة متحركة، محادثة صوتية بحتة بدون كتابة.
-  // كل رسالة متبادلة أثناء المكالمة بتنضاف عادي لسجل المحادثة (متل ChatGPT بالضبط)،
-  // ولما تسكر وضع الصوت — إذا صار تبادل رسالة وحدة ع الأقل — بيظهر كرت "انتهت المحادثة الصوتية".
   const [voiceModeOpen, setVoiceModeOpen] = useState(false)
   const voiceSessionRef = useRef(null)
   const openVoiceMode = () => {
@@ -350,7 +347,7 @@ const Chat = () => {
     setVoiceModeOpen(true)
   }
   const closeVoiceMode = () => {
-    if (isRecording) toggleRecording() // يوقف التسجيل إذا كان شغال قبل ما نطلع من الوضع
+    if (isRecording) toggleRecording()
     setVoiceModeOpen(false)
 
     const session = voiceSessionRef.current
@@ -361,7 +358,6 @@ const Chat = () => {
     }
   }
 
-  // صندوق تكبير الصور المولّدة (متل ChatGPT) — يفتح لما تضغط على الصورة بالشات
   const [lightboxImage, setLightboxImage] = useState(null)
   const openLightbox = (src, name = 'industmap-expert-image.png') => setLightboxImage({ src, name })
   const closeLightbox = () => setLightboxImage(null)
@@ -450,6 +446,7 @@ const Chat = () => {
   const imageInputRef = useRef(null)
   const [attachMenuOpen, setAttachMenuOpen] = useState(false)
 
+<<<<<<< HEAD
   // حقل الكتابة صار textarea قابل للتمدد بدل input سطر وحيد — Enter لوحده يرسل،
   // و Shift+Enter بيرجع للسلوك الافتراضي (سطر جديد) بدل الإرسال
   const composerRef = useRef(null)
@@ -542,6 +539,11 @@ const Chat = () => {
     setLiveSource(source)
   }
 
+=======
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const closeSidebar = () => setSidebarOpen(false)
+
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   const openFilePicker = () => {
     setAttachMenuOpen(false)
     fileInputRef.current?.click()
@@ -553,7 +555,7 @@ const Chat = () => {
   const handleFileChange = (e) => {
     const file = e.target.files?.[0]
     if (file) attachFile(file)
-    e.target.value = '' // يسمح تختار نفس الملف مرتين متتاليتين لو حبيت
+    e.target.value = ''
   }
   const handleImageChange = (e) => {
     const file = e.target.files?.[0]
@@ -561,7 +563,6 @@ const Chat = () => {
     e.target.value = ''
   }
 
-  // إملاء صوتي: يكتب اللي بتحكيه داخل صندوق النص لحظياً، وانت تراجعه وترسله يدوياً
   const [isDictating, setIsDictating] = useState(false)
   const recognitionRef = useRef(null)
 
@@ -604,7 +605,6 @@ const Chat = () => {
     return () => recognitionRef.current?.stop()
   }, [])
 
-  // سكّر قائمة الإرفاق لو ضغط المستخدم بأي مكان تاني بالصفحة
   const attachWrapRef = useRef(null)
   useEffect(() => {
     if (!attachMenuOpen) return
@@ -653,7 +653,10 @@ const Chat = () => {
         style={{ display: 'none' }}
       />
 
+<<<<<<< HEAD
       {/* ===== شريط علوي يظهر بالشاشات الصغيرة فقط، فيه زر فتح القائمة الجانبية ===== */}
+=======
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
       <div className="chat-page__mobile-topbar">
         <button
           type="button"
@@ -664,6 +667,7 @@ const Chat = () => {
         >
           <MenuIcon size={18} />
         </button>
+<<<<<<< HEAD
         <Logo markOnly size={30} />
         <div className="chat-page__mobile-topbar-actions">
           <button
@@ -688,13 +692,33 @@ const Chat = () => {
       </div>
 
       {/* خلفية داكنة تظهر خلف الدرج المنسدل بالموبايل، الضغط عليها بيسكره */}
+=======
+        <div className="chat-page__mobile-topbar-brand">
+          <span className="chat-page__mobile-topbar-brand-name">INDUSTMAP</span>
+          <span className="chat-page__mobile-topbar-brand-sub">IndustChat</span>
+        </div>
+        <button
+          type="button"
+          className="chat-page__mobile-new-btn"
+          onClick={resetConversation}
+          aria-label="محادثة جديدة"
+          title="محادثة جديدة"
+        >
+          <PlusIcon size={16} />
+        </button>
+      </div>
+
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
       <div
         className={`chat-page__sidebar-backdrop ${sidebarOpen ? 'is-open' : ''}`}
         onClick={closeSidebar}
         aria-hidden="true"
       />
 
+<<<<<<< HEAD
       {/* ===== الشريط الجانبي (يمين الصفحة) — بالموبايل بيصير درج منسدل ===== */}
+=======
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
       <aside className={`chat-page__sidebar ${sidebarOpen ? 'is-open' : ''}`}>
         <div className="chat-page__sidebar-top">
           <Logo markOnly size={34} />
@@ -733,6 +757,7 @@ const Chat = () => {
                   key={c.id}
                   className={`chat-page__history-item ${c.id === conversationId ? 'is-active' : ''} ${c.pinned ? 'is-pinned' : ''} ${openConvMenuId === c.id ? 'has-menu-open' : ''}`}
                 >
+<<<<<<< HEAD
                   {renamingId === c.id ? (
                     <input
                       type="text"
@@ -744,6 +769,35 @@ const Chat = () => {
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') commitRename()
                         if (e.key === 'Escape') cancelRename()
+=======
+                  <button
+                    type="button"
+                    className="chat-page__history-item-btn"
+                    onClick={() => {
+                      loadConversation(c.id)
+                      closeSidebar()
+                    }}
+                    title={c.title}
+                  >
+                    {c.pinned && <PinIcon size={12} className="chat-page__history-pin-mark" />}
+                    <span>{c.title}</span>
+                  </button>
+                  <div className="chat-page__history-item-actions">
+                    <button
+                      type="button"
+                      className={`chat-page__history-action ${c.pinned ? 'is-active' : ''}`}
+                      onClick={() => togglePinConversation(c.id)}
+                      title={c.pinned ? 'إلغاء التثبيت' : 'تثبيت المحادثة'}
+                      aria-label={c.pinned ? 'إلغاء التثبيت' : 'تثبيت المحادثة'}
+                    >
+                      <PinIcon size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      className="chat-page__history-action chat-page__history-action--danger"
+                      onClick={() => {
+                        if (window.confirm('حذف هاي المحادثة نهائياً؟')) deleteConversation(c.id)
+>>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
                       }}
                     />
                   ) : (
@@ -871,7 +925,6 @@ const Chat = () => {
         </div>
       </aside>
 
-      {/* ===== المحتوى الرئيسي (يسار الصفحة) ===== */}
       <div className="chat-page__main">
         <div className="chat-page__waves" aria-hidden="true" />
 
@@ -1061,7 +1114,6 @@ const Chat = () => {
           </main>
         )}
 
-        {/* ===== شريط الكتابة السفلي — موحّد لكل الحالات، متل التصميم المرجعي ===== */}
         <div className="chat-page__composer">
           {renderAttachmentChip()}
           <form className="chat-page__input-bar" dir="ltr" onSubmit={handleSend}>
