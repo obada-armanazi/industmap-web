@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import './HomeProductCard.css'
 
 // Figma node 134:6965 "Product Card" (Home Desktop، file INDUSTMAP - PROJECT)
@@ -23,18 +24,30 @@ const CheckIcon = () => (
 
 const COUNTRY_FLAG_EMOJI = { EG: '🇪🇬', SA: '🇸🇦', AE: '🇦🇪', TR: '🇹🇷' }
 
-const HomeProductCard = ({ product, onQuote }) => {
+// زر "طلب عرض سعر" مش هون — صار حصراً جوا صفحة تفاصيل المنتج (single product page).
+// الكرت كله صار رابط لهاي الصفحة (/product/:id) بدل زر بيفتح صفحة تسجيل الدخول.
+const HomeProductCard = ({ product }) => {
   const p = product || {}
 
   return (
-    <div className="hpc" dir="ltr">
+    <Link to={p.id ? `/product/${p.id}` : '#'} className="hpc" dir="ltr">
       <div className="hpc__image-wrap">
         {p.image && <img src={p.image} alt="" className="hpc__image" />}
         <div className="hpc__image-overlay">
-          <button type="button" className="hpc__visual-search" aria-label="بحث بالصورة">
+          <button
+            type="button"
+            className="hpc__visual-search"
+            aria-label="بحث بالصورة"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation() }}
+          >
             <CameraIcon />
           </button>
-          {p.highlight && <span className="hpc__highlight-badge">{p.highlight}</span>}
+          <div className="hpc__badge-stack">
+            {p.highlight && <span className="hpc__highlight-badge">{p.highlight}</span>}
+            {typeof p.matchScore === 'number' && (
+              <span className="hpc__match-badge" dir="auto">تطابق {p.matchScore}%</span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -63,7 +76,7 @@ const HomeProductCard = ({ product, onQuote }) => {
             <span className="hpc__meta-divider">|</span>
             <span className="hpc__meta-country">
               <span dir="auto">{p.countryName ?? 'مصر'}</span>
-              <span className="hpc__meta-flag">{COUNTRY_FLAG_EMOJI[p.countryCode ?? 'EG']}</span>
+              <span className="hpc__meta-flag">{p.countryFlag || COUNTRY_FLAG_EMOJI[p.countryCode ?? 'EG']}</span>
             </span>
           </div>
           <div className="hpc__rating">
@@ -80,11 +93,7 @@ const HomeProductCard = ({ product, onQuote }) => {
           <span className="hpc__moq" dir="auto">{p.moq ?? 'الحد الأدنى: 5 قطع'}</span>
         </div>
       </div>
-
-      <button type="button" className="hpc__cta" onClick={onQuote}>
-        طلب عرض سعر
-      </button>
-    </div>
+    </Link>
   )
 }
 

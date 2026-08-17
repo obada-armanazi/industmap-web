@@ -104,6 +104,26 @@
   transform: translateY(-1px);
 }
 
+.site-header__search-camera {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-gray-4);
+  border-radius: 10px;
+  background: var(--color-gray-3);
+  color: var(--color-teal-9);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.site-header__search-camera:hover {
+  background: var(--color-teal-1);
+  border-color: var(--color-teal-4);
+}
+
 .site-header__nav {
   display: flex;
   align-items: center;

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import SiteHeader from '../../components/SiteHeader/SiteHeader'
@@ -15,6 +15,7 @@ import forkliftImage from '../../assets/web-photos/products/forklift.jpg'
 import dieselGeneratorImage from '../../assets/web-photos/products/diesel-generator.jpg'
 import './Home.css'
 import { selectToken, selectUser } from '../../store/selectors/authSelector'
+import { fileToDataUri } from '../../hooks/useImageSearch'
 
 // Figma file: INDUSTMAP - PROJECT (E6vp995uUvIHIGlUje2TNl) — قسم "search"، شاشة "Home Desktop" (134:6858)
 // نفس القاعدة المتبعة بباقي كومبوننتس Figma بهاد المشروع: أي جزء منسوخ حرفياً عن
@@ -25,6 +26,13 @@ const SearchIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
     <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2" />
     <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+)
+
+const CameraIcon = () => (
+  <svg viewBox="0 0 24 24" width="19" height="19" fill="none">
+    <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    <circle cx="12" cy="14" r="3.2" stroke="currentColor" strokeWidth="1.6" />
   </svg>
 )
 
@@ -190,6 +198,7 @@ const INDUSTRIES = [
 
 const BEST_OFFERS = [
   {
+    id: 'industrial-water-pump',
     name: 'مضخة طرد مركزي صناعية',
     category: 'معدات السوائل',
     description: 'مضخة عالية الكفاءة مخصصة للمصانع ومعالجة المياه الشاقة بمواصفات مطابقة للمواصفة القياسية المصرية.',
@@ -204,6 +213,7 @@ const BEST_OFFERS = [
     image: waterPumpImage,
   },
   {
+    id: 'robot-arm',
     name: 'روبوت ذراع صناعي 6 محاور',
     category: 'الأتمتة الصناعية',
     description: 'دقة تكرار عالية لخطوط التجميع واللحام والتعبئة الآلية مع تحكم برمجي كامل.',
@@ -218,6 +228,7 @@ const BEST_OFFERS = [
     image: robotArmImage,
   },
   {
+    id: 'electric-motor',
     name: 'محرك كهربائي صناعي 3 فاز',
     category: 'المحركات الكهربائية',
     description: 'كفاءة طاقة عالية لتشغيل المعدات الثقيلة بشكل مستمر مع ضمان 3 سنوات.',
@@ -232,6 +243,7 @@ const BEST_OFFERS = [
     image: electricMotorImage,
   },
   {
+    id: 'air-compressor',
     name: 'ضاغط هواء صناعي',
     category: 'معدات الضغط',
     description: 'ضغط تشغيل ثابت وموثوق للورش والخطوط الإنتاجية متوسطة وكبيرة الحجم.',
@@ -249,6 +261,7 @@ const BEST_OFFERS = [
 
 const TOP_RATED = [
   {
+    id: 'storage-tank',
     name: 'خزان تخزين صناعي معدني',
     category: 'التخزين الصناعي',
     description: 'تخزين آمن للمواد الخام والسوائل الصناعية بمعايير سلامة معتمدة دولياً.',
@@ -263,6 +276,7 @@ const TOP_RATED = [
     image: storageTankImage,
   },
   {
+    id: 'electric-forklift',
     name: 'رافعة شوكية كهربائية',
     category: 'معدات المناولة',
     description: 'حمولة تشغيل عالية وبطارية طويلة العمر لمناولة البضائع داخل المستودعات.',
@@ -277,6 +291,7 @@ const TOP_RATED = [
     image: forkliftImage,
   },
   {
+    id: 'diesel-generator',
     name: 'مولد كهربائي صناعي ديزل',
     category: 'أنظمة الطاقة الاحتياطية',
     description: 'يوفر طاقة احتياطية موثوقة للمصانع والمنشآت الكبرى عند انقطاع الكهرباء.',
@@ -291,6 +306,7 @@ const TOP_RATED = [
     image: dieselGeneratorImage,
   },
   {
+    id: 'hydraulic-pump',
     name: 'مضخة هيدروليكية صناعية',
     category: 'الأنظمة الهيدروليكية',
     description: 'ضغط تشغيل ثابت للمعدات والآلات الثقيلة بكفاءة عالية وصيانة منخفضة.',
@@ -322,6 +338,17 @@ const Home = () => {
   const handleSearch = (e) => {
     e.preventDefault()
     navigate(`/search?q=${encodeURIComponent(query.trim() || ' ')}`)
+  }
+
+  // اختيار صورة للبحث بالصورة من شريط البحث الرئيسي بالهيرو — نفس فكرة الزر
+  // بالهيدر المضغوط، بس هون هي نقطة الدخول الأساسية للمستخدم
+  const imageSearchInputRef = useRef(null)
+  const handleImageSearchFile = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    const dataUri = await fileToDataUri(file)
+    navigate('/search', { state: { imageQuery: { dataUri, mimeType: file.type || 'image/jpeg' } } })
   }
 
   return (
@@ -357,6 +384,22 @@ const Home = () => {
             onChange={(e) => setQuery(e.target.value)}
             dir="rtl"
           />
+          <input
+            type="file"
+            accept="image/*"
+            ref={imageSearchInputRef}
+            onChange={handleImageSearchFile}
+            style={{ display: 'none' }}
+          />
+          <button
+            type="button"
+            className="home-hero__search-camera"
+            aria-label="بحث بالصورة"
+            title="بحث بالصورة"
+            onClick={() => imageSearchInputRef.current?.click()}
+          >
+            <CameraIcon />
+          </button>
         </form>
 
         <div className="home-hero__tags" dir="ltr">
@@ -483,7 +526,7 @@ const Home = () => {
           </div>
           <div className="home-products-grid">
             {BEST_OFFERS.map((product) => (
-              <HomeProductCard key={product.name} product={product} onQuote={() => navigate('/auth')} />
+              <HomeProductCard key={product.name} product={product} />
             ))}
           </div>
         </section>
@@ -496,7 +539,7 @@ const Home = () => {
           </div>
           <div className="home-products-grid">
             {TOP_RATED.map((product) => (
-              <HomeProductCard key={product.name} product={product} onQuote={() => navigate('/auth')} />
+              <HomeProductCard key={product.name} product={product} />
             ))}
           </div>
         </section>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import SiteHeader from '../../components/SiteHeader/SiteHeader'
+import { useImageSearch } from '../../hooks/useImageSearch'
 import SiteFooter from '../../components/SiteFooter/SiteFooter'
 import HomeProductCard from '../../components/HomeProductCard/HomeProductCard'
 import ManufacturerCardWeb from '../../components/ManufacturerCardWeb/ManufacturerCardWeb'
@@ -526,9 +527,95 @@ const SearchNoResult = ({ query, onRequestProduct, onBrowseCategories }) => (
   </div>
 )
 
+// نتائج البحث بالصورة — بديل كامل للـ tabs/pagination العادية، لأنه البحث
+// بالصورة بيرجع منتجات حقيقية من الكتالوج المشترك (src/data/products.js) عن
+// طريق workflow n8n، مرتّبة حسب نسبة التشابه (matchScore على كل كرت)
+const ImageSearchResults = ({ previewSrc, loading, error, products, onClear, onRetry }) => (
+  <div className="search-results" dir="rtl">
+    <div className="image-search-banner">
+      {previewSrc && <img src={previewSrc} alt="الصورة المرفوعة" className="image-search-banner__thumb" />}
+      <div className="image-search-banner__text">
+        <h2>نتائج البحث بالصورة</h2>
+        <p>
+          {loading
+            ? 'جاري تحليل الصورة وإيجاد أقرب المنتجات...'
+            : error
+              ? error
+              : `تم العثور على ${products?.length ?? 0} منتج مشابه`}
+        </p>
+      </div>
+      <button type="button" className="image-search-banner__clear" onClick={onClear}>
+        العودة للبحث النصي
+      </button>
+    </div>
+
+    {loading ? (
+      <SearchSkeleton />
+    ) : error ? (
+      <div className="search-state" dir="rtl">
+        <div className="search-state__panel search-state__panel--error">
+          <span className="search-state__icon"><SearchErrorIcon /></span>
+          <h2>حدث خطأ أثناء البحث بالصورة</h2>
+          <p>{error}</p>
+          <div className="search-state__actions">
+            <button type="button" className="search-state__primary" onClick={onRetry}>إعادة المحاولة</button>
+          </div>
+        </div>
+      </div>
+    ) : products && products.length ? (
+      <div className="search-results__grid">
+        {products.map((p) => (
+          <HomeProductCard key={p.id} product={p} />
+        ))}
+      </div>
+    ) : (
+      <div className="search-no-result" dir="rtl">
+        <div className="search-no-result__center">
+          <NoResultIllustration />
+          <p className="search-no-result__msg">
+            ما لقينا منتجات مشابهة لهاي الصورة.
+            <br />
+            جرّب صورة تانية أو تصفح الفئات.
+          </p>
+          <div className="search-no-result__actions">
+            <button type="button" className="search-no-result__cta" onClick={onClear}>العودة للبحث النصي</button>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+)
+
 const Search = () => {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const location = useLocation()
+  const { runSearch, loading: imageLoading, error: imageError } = useImageSearch()
+  const [imageQuery, setImageQuery] = useState(null)
+  const [imageResults, setImageResults] = useState(null)
+
+  // لو المستخدم اجى من زر "بحث بالصورة" (بالهيدر أو هيرو الرئيسية)، الصورة
+  // بتوصل عبر location.state — منمسحها من الـ history فوراً حتى الرجوع/الريفرش
+  // ما يعيد تشغيل البحث من جديد، ومنشغّل البحث الفعلي على workflow n8n
+  useEffect(() => {
+    const incoming = location.state?.imageQuery
+    if (!incoming) return
+    setImageQuery(incoming)
+    navigate(location.pathname + location.search, { replace: true, state: {} })
+    runSearch(incoming.dataUri, incoming.mimeType).then(setImageResults)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const clearImageSearch = () => {
+    setImageQuery(null)
+    setImageResults(null)
+  }
+
+  const retryImageSearch = () => {
+    if (!imageQuery) return
+    runSearch(imageQuery.dataUri, imageQuery.mimeType).then(setImageResults)
+  }
+
   const query = searchParams.get('q') ?? ''
   const [activeTab, setActiveTab] = useState('products')
   const [activeFilters, setActiveFilters] = useState([])
@@ -617,7 +704,18 @@ const Search = () => {
         onSearchChange={setHeaderSearchValue}
         onSearchSubmit={handleHeaderSearch}
       />
-      {isLoading
+      {imageQuery
+        ? (
+          <ImageSearchResults
+            previewSrc={imageQuery.dataUri}
+            loading={imageLoading}
+            error={imageError}
+            products={imageResults}
+            onClear={clearImageSearch}
+            onRetry={retryImageSearch}
+          />
+        )
+        : isLoading
         ? <SearchSkeleton />
         : isError
           ? <SearchError onRetry={() => navigate(`/search?q=${encodeURIComponent(query)}`)} onHome={() => navigate('/home')} />

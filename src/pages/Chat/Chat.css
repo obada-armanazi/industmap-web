@@ -508,6 +508,133 @@
   justify-content: center;
   padding: 24px;
   text-align: center;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* وميض/توهج خلفي متل Gemini — بقعة لون ناعمة عم تتنفس (تكبر/تصغر وتتحرك بهدوء)
+   وراء العنوان وبار الكتابة، بلون العلامة التجارية (تركوازي) بدل الأزرق الافتراضي */
+.chat-page__hero::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(720px, 90vw);
+  height: min(720px, 90vw);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(120, 185, 199, 0.85) 0%,
+    rgba(167, 205, 214, 0.6) 30%,
+    rgba(224, 240, 243, 0.4) 55%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  filter: blur(4px);
+  z-index: -1;
+  pointer-events: none;
+  animation: chat-hero-glow-breathe 6s ease-in-out infinite;
+}
+
+@keyframes chat-hero-glow-breathe {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(0.94);
+    opacity: 0.88;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.12);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-page__hero::before {
+    animation: none;
+  }
+}
+
+/* نسخة "خارجة" من شاشة الترحيب — بتظهر فوق بداية المحادثة أول ما المستخدم يبعت
+   أول رسالة، وبتتلاشى بانيميشن (وميض + أيقونة + عنوان) بدل ما تختفي فجأة */
+.chat-page__hero--exit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: #ffffff;
+  animation: chat-hero-exit-fade 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes chat-hero-exit-fade {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  55% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.98);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.98);
+    background: transparent;
+  }
+}
+
+/* بداية المحادثة الفعلية — بتظهر تحت شاشة الترحيب المتلاشية وبتتلاشى/تنزلق للداخل
+   بنفس التوقيت تقريباً، مشان الانتقال يحس متكامل بدل قفزة */
+.chat-page__body--entering {
+  animation: chat-body-enter-fade 1.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes chat-body-enter-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  45% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* بار الكتابة — عنصر ثابت المكان بالـ DOM، بس مكانه على الشاشة (منتصف/تحت) بيتحدد
+   بالـ transform مشان الانتقال بينهن يصير بانيميشن سلس (نفس مدة تلاشي الترحيب: 1.5s) */
+.chat-page__composer-slot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.chat-page__composer-slot--hero {
+  /* لازم max() هون مش min() — بدنا أصغر مسافة (أقل بالقيمة المطلقة) من الاثنين،
+     حتى ما "يطلع" بار الكتابة فوق العنوان وبغطّيه بشاشات قصيرة (طول قليل) */
+  transform: translateY(max(-38vh, -260px));
+}
+
+/* شكل بار الكتابة بشاشة الترحيب — بطاقة بيضاء عائمة بأسلوب Gemini، بدل الشريط
+   المسطّح الملزّق بأسفل الصفحة وقت المحادثة الفعلية */
+.chat-page__composer--hero {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.chat-page__composer--hero .chat-page__input-bar {
+  max-width: none;
+  background: #fff;
+  border: 1px solid #e6eaeb;
+  box-shadow: 0 10px 30px -14px rgba(23, 75, 89, 0.18);
+  border-radius: 26px;
+  padding: 8px 12px;
+  transition: background 1.5s ease, border-radius 1.5s ease, box-shadow 1.5s ease,
+    border-color 1.5s ease, padding 1.5s ease;
 }
 
 .chat-page__hero-icon {
@@ -600,7 +727,11 @@
 .chat-page__thread {
   max-width: 760px;
   margin: 0 auto;
-  padding: 28px 20px 24px;
+  /* بار الكتابة صار position:absolute (مشان انيميشن النزول لتحت)، فبيتراكب فوق
+     آخر جزء من المحادثة بدل ما ياخد مساحته الخاصة بالتخطيط — لهيك لازم نحجز له
+     مسافة تحت (~ ارتفاعه) + 20px إضافية مشان يضل في مسافة واضحة بينه وبين آخر
+     رسالة/صورة، بدل ما يلزقوا ببعض. */
+  padding: 28px 20px 112px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -1006,6 +1137,24 @@
   gap: 4px;
 }
 
+.chat-page__thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-page__thinking-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #8a99a0;
+  animation: chat-thinking-fade 0.35s ease;
+}
+
+@keyframes chat-thinking-fade {
+  0% { opacity: 0; transform: translateY(2px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
 .chat-page__typing {
   display: inline-flex;
   gap: 4px;
@@ -1052,6 +1201,76 @@
 @keyframes chat-page-caret-blink {
   0%, 49% { opacity: 1; }
   50%, 100% { opacity: 0; }
+}
+
+/* بطاقة "جاري إنشاء الصورة" — بديل نقاط الكتابة العادية وقت طلبات توليد الصور،
+   حتى تتميّز بصرياً عن الرد النصي العادي (زي تجربة ChatGPT). */
+@property --chat-image-gen-wave {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+.chat-page__image-gen-card {
+  width: min(100%, 280px);
+  background: #f4f5f6;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-page__image-gen-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #5b6a70;
+  text-align: right;
+}
+
+.chat-page__image-gen-dots {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background-image: radial-gradient(circle, #d7dade 1.4px, transparent 1.6px);
+  background-size: 20px 20px;
+}
+
+.chat-page__image-gen-dots::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, #174b59 1.6px, transparent 1.8px);
+  background-size: 20px 20px;
+  -webkit-mask-image: radial-gradient(
+    circle at center,
+    #000 0%,
+    #000 var(--chat-image-gen-wave),
+    transparent calc(var(--chat-image-gen-wave) + 18%)
+  );
+  mask-image: radial-gradient(
+    circle at center,
+    #000 0%,
+    #000 var(--chat-image-gen-wave),
+    transparent calc(var(--chat-image-gen-wave) + 18%)
+  );
+  animation: chat-image-gen-wave 2.6s ease-in-out infinite;
+}
+
+@keyframes chat-image-gen-wave {
+  0% {
+    --chat-image-gen-wave: 0%;
+    opacity: 0.95;
+  }
+  75% {
+    --chat-image-gen-wave: 90%;
+    opacity: 0.55;
+  }
+  100% {
+    --chat-image-gen-wave: 100%;
+    opacity: 0;
+  }
 }
 
 .chat-page__error {
@@ -1346,7 +1565,6 @@
   display: none;
 }
 
-<<<<<<< HEAD
 /* بيشمل الجوال والتابلت (لغاية 1024px) متل التصميم المرجعي */
 @media (max-width: 1024px) {
   /* بالديسكتوب الصفحة صف (شريط جانبي + محتوى) — بالجوال لازم تصير عمود:
@@ -1362,25 +1580,12 @@
 
   /* شريط علوي بسيط بدون خط فاصل متل المرجع: زر القائمة (بيفتح المحادثات القديمة)،
      العنوان بالنص، وزر محادثة جديدة عالطرف التاني */
-=======
-@media (max-width: 860px) {
-  .chat-page {
-    position: relative;
-    overflow: hidden;
-  }
-
->>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   .chat-page__mobile-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-<<<<<<< HEAD
     padding: 14px 18px;
-=======
-    padding: 12px 16px;
-    border-bottom: 1px solid #eef0f1;
->>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
     background: #ffffff;
     flex-shrink: 0;
     position: relative;
@@ -1407,18 +1612,11 @@
   }
 
   .chat-page__mobile-menu-btn,
-<<<<<<< HEAD
   .chat-page__mobile-new-btn,
   .chat-page__mobile-back-btn {
     flex-shrink: 0;
     width: 38px;
     height: 38px;
-=======
-  .chat-page__mobile-new-btn {
-    flex-shrink: 0;
-    width: 34px;
-    height: 34px;
->>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
     border-radius: 50%;
     border: none;
     background: #f1f4f5;
@@ -1430,7 +1628,6 @@
   }
 
   .chat-page__mobile-menu-btn:hover,
-<<<<<<< HEAD
   .chat-page__mobile-new-btn:hover,
   .chat-page__mobile-back-btn:hover {
     background: #e6ebec;
@@ -1444,12 +1641,6 @@
     flex-shrink: 0;
   }
 
-=======
-  .chat-page__mobile-new-btn:hover {
-    background: #e6ebec;
-  }
-
->>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   /* الشريط الجانبي بيصير درج منسدل من جهة اليمين فوق المحتوى بدل ما ياخد مساحة ثابتة */
   .chat-page__sidebar {
     position: fixed;
@@ -1483,7 +1674,6 @@
     pointer-events: auto;
   }
 
-<<<<<<< HEAD
   /* المرجع خلفيته نظيفة تماماً — منخفي الموجات بالجوال والتابلت */
   .chat-page__waves {
     display: none;
@@ -1494,50 +1684,26 @@
   /* جوال + تابلت: نفس بنية التصميم المرجعي بس بألواننا الفاتحة —
      الشاشة فاضية بالكامل بالنص، وقائمة الاقتراحات ملتصقة فوق شريط الكتابة تماماً */
   .chat-page__hero {
-    justify-content: flex-end;
+    justify-content: center;
     align-items: center;
     text-align: center;
     padding: 16px 20px 4px;
     gap: 0;
   }
 
-  /* الترحيب (أيقونة + عنوان + سطر) بيتوسّط بالفراغ فوق الاقتراحات:
-     margin-top:auto فوقه و margin-bottom:auto تحته بيوزعو الفراغ بالتساوي */
   .chat-page__hero-icon {
-    margin-top: auto;
     width: 60px;
     height: 60px;
     margin-bottom: 16px;
-=======
-  .chat-page__waves {
-    top: -200px;
-    right: -260px;
-    width: 640px;
-    height: 640px;
-  }
-}
-
-@media (max-width: 640px) {
-  .chat-page__hero {
-    padding: 20px 16px;
-  }
-
-  .chat-page__hero-icon {
-    width: 64px;
-    height: 64px;
-    margin-bottom: 18px;
->>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   }
 
   .chat-page__hero-title {
     font-size: 19px;
   }
 
-  .chat-page__hero-subtitle {
-<<<<<<< HEAD
-    font-size: 13px;
-    margin-bottom: auto;
-    padding-bottom: 18px;
+  .chat-page__composer--hero {
+    margin-top: 20px;
+    max-width: 100%;
   }
 
   /* قائمة الاقتراحات: صفوف عمودية بسيطة (أيقونة + نص) بدون خلفيات ولا فواصل،
@@ -1548,21 +1714,10 @@
     gap: 6px;
     width: 100%;
     max-width: 100%;
-=======
-    font-size: 13.5px;
-    margin-bottom: 20px;
-  }
-
-  .chat-page__suggestions {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
->>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   }
 
   .chat-page__suggestion-pill {
     justify-content: flex-start;
-<<<<<<< HEAD
     background: transparent;
     border: none;
     border-radius: 10px;
@@ -1579,12 +1734,10 @@
   .chat-page__suggestion-pill:hover,
   .chat-page__suggestion-pill:active {
     background: #f5f7f8;
-=======
->>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   }
 
   .chat-page__thread {
-    padding: 18px 14px 16px;
+    padding: 18px 14px 100px;
     gap: 14px;
   }
 
@@ -1605,17 +1758,13 @@
     max-width: 100%;
   }
 
-<<<<<<< HEAD
   /* ترتيب شريط الكتابة متل المرجع تماماً: زر الإرفاق (+) بأقصى اليسار،
      صندوق النص بالنص، المايك، وزر الصوت/الإرسال الدائري بأقصى اليمين */
-=======
->>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   .chat-page__input-bar {
     padding: 6px 8px;
     gap: 6px;
   }
 
-<<<<<<< HEAD
   .chat-page__attach-wrap {
     order: -1;
   }
@@ -1632,8 +1781,6 @@
     max-width: calc(100vw - 32px);
   }
 
-=======
->>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   .chat-page__composer-input {
     font-size: 13.5px;
   }
@@ -1652,13 +1799,10 @@
     max-width: 100%;
   }
 
-<<<<<<< HEAD
   .chat-page__analysis-row .analysis-report {
     max-width: 100%;
   }
 
-=======
->>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   .chat-page__generated-image-wrap {
     max-width: 100%;
   }
@@ -1677,7 +1821,6 @@
     height: 36px;
   }
 }
-<<<<<<< HEAD
 
 /* تنبيه الاستهلاك */
 .chat-page__toast {
@@ -1719,5 +1862,3 @@
   border-color: #6b5518;
   color: var(--ai-gold-text);
 }
-=======
->>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92

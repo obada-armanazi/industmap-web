@@ -10,6 +10,17 @@
   max-width: 424px;
   width: 100%;
   text-align: right;
+  /* الكرت كله صار <Link> (رابط) بدل <div> عادي — لازم نصفّر ستايل الرابط
+     الافتراضي (تسطير + لون أزرق) وإلا بيخرب شكل الكرت */
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.product-card-web:hover {
+  box-shadow: 0 12px 24px -12px rgba(23, 75, 89, 0.22);
+  transform: translateY(-2px);
 }
 
 .product-card-web--gold { border-color: #977547; }
@@ -166,20 +177,3 @@
   font-weight: 500;
 }
 
-.product-card-web__cta {
-  margin: 0 16px 16px;
-  height: 48px;
-  background: var(--color-teal-9);
-  color: white;
-  border: none;
-  border-radius: var(--radius-xl);
-  font-family: var(--sans);
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.product-card-web__cta:hover {
-  background: var(--color-teal-10);
-}

@@ -16,6 +16,22 @@ const VALID_MODES = ['signup', 'login', 'otp', 'forgot', 'checkEmail', 'reset', 
 // (نفس نمط CHAT_ENDPOINT بـ useExpertChat.js)
 const FORGOT_PASSWORD_ENDPOINT = 'https://n8n.teknovex.io/webhook/industmap/forgot-password'
 
+// ما في باك إند حقيقي هلق (ولا قاعدة بيانات مستخدمين) — لهيك الدخول/الحساب مقفول
+// على حساب رسمي واحد بس، مسجّل هون مباشرة بالكود، بدل ما أي بيانات عشوائية تنعتبر
+// حساب صحيح. أي محاولة دخول أو تسجيل برقم/كلمة مرور غير هدول بترفض برسالة خطأ واضحة.
+const AUTHORIZED_ACCOUNT = {
+  name: 'عبادة',
+  countryCode: 'ae',
+  dial: '+971',
+  phoneDigits: '509876543', // +971 50 987 6543
+  password: 'Obada2026!',
+}
+
+// رمز تحقق (OTP) عشوائي من 6 أرقام — بيتولّد من جديد بكل مرة يوصل المستخدم لخطوة
+// التحقق (مش رقم ثابت متل قبل)، لأنو ما في مزوّد SMS حقيقي مربوط لسا منعرضه بالشاشة
+// كبديل مؤقت (بدل ما يوصل فعلياً برسالة نصية)
+const generateOtpCode = () => String(Math.floor(100000 + Math.random() * 900000))
+
 const ArrowIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
     <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -158,12 +174,17 @@ const Auth = () => {
   const [email, setEmail] = useState('')
   const [facilityName, setFacilityName] = useState('')
   const [phone, setPhone] = useState('')
-  const [phoneCountry, setPhoneCountry] = useState(PHONE_COUNTRIES[0])
+  // افتراضي على دولة الحساب الرسمي (الإمارات +971) — هيك ما في خطوة إضافية لازم
+  // يبدّل رمز الدولة يدوياً حتى يقدر يدخل بحسابه هو
+  const [phoneCountry, setPhoneCountry] = useState(
+    PHONE_COUNTRIES.find((c) => c.code === AUTHORIZED_ACCOUNT.countryCode) || PHONE_COUNTRIES[0]
+  )
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [authError, setAuthError] = useState('')
   const [otp, setOtp] = useState('')
+  const [otpCode, setOtpCode] = useState('') // الرمز الصحيح الحالي — بيتغيّر بكل محاولة تحقق
   const [otpStatus, setOtpStatus] = useState('idle')
   const [authTransition, setAuthTransition] = useState(false)
   const otpInputRefs = useRef([])
@@ -237,16 +258,33 @@ const Auth = () => {
       if (password !== confirmPassword) return setAuthError('كلمتا المرور غير متطابقتين')
       if (!acceptedTerms) return setAuthError('يجب الموافقة على الشروط والأحكام للمتابعة')
     }
+
+    // ما في غير حساب رسمي واحد مسموح يدخل — أي رقم هاتف أو كلمة مرور غير هدول
+    // بترفض هون فوراً، قبل حتى ما توصل لخطوة رمز التحقق.
+    const enteredDigits = phone.replace(/\D/g, '')
+    const isAuthorized =
+      phoneCountry.dial === AUTHORIZED_ACCOUNT.dial &&
+      enteredDigits === AUTHORIZED_ACCOUNT.phoneDigits &&
+      password === AUTHORIZED_ACCOUNT.password
+    if (!isAuthorized) {
+      return setAuthError(
+        source === 'signup'
+          ? 'التسجيل غير متاح حالياً — هذه المنصة مخصصة لحساب رسمي واحد فقط.'
+          : 'رقم الهاتف أو كلمة المرور غير صحيحة.'
+      )
+    }
+
     setAuthError('')
     setOtp('')
     setOtpStatus('idle')
+    setOtpCode(generateOtpCode())
     setPendingAuth(source)
     setMode('otp')
   }
 
   const completePhoneVerification = (event) => {
     event.preventDefault()
-    if (otp !== '123456') return setAuthError('رمز التحقق غير صحيح. استخدم الرمز التجريبي الظاهر أدناه.')
+    if (otp !== otpCode) return setAuthError('رمز التحقق غير صحيح. استخدم الرمز الظاهر أدناه.')
     if (otpStatus !== 'idle') return
     setAuthError('')
     setOtpStatus('verifying')
@@ -257,7 +295,7 @@ const Auth = () => {
         window.setTimeout(() => {
           const mockToken = 'mock-token'
           dispatch(setUser({
-            name: facilityName || 'مستخدم Industmap',
+            name: AUTHORIZED_ACCOUNT.name,
             email: email || `${phone.replace(/\D/g, '')}@phone.industmap.local`,
             phone: `${phoneCountry.dial} ${phone}`,
           }))
@@ -363,7 +401,7 @@ const Auth = () => {
           <div className="auth-illustration" aria-hidden="true">✓</div>
           <h1 className="auth-heading auth-heading--gradient auth-heading--lg">تأكيد رقم الهاتف</h1>
           <p className="auth-subtext">أدخل رمز التحقق المرسل إلى <b dir="ltr">{phoneCountry.dial} {phone}</b></p>
-          <div className="auth-otp__demo">للتجربة فقط: رمز التحقق هو <strong dir="ltr">123456</strong></div>
+          <div className="auth-otp__demo">ما في مزوّد SMS حقيقي مربوط لسا — رمز التحقق الحالي هو <strong dir="ltr">{otpCode}</strong></div>
           <div className="auth-otp__input"><span>رمز التحقق</span><div className="auth-otp__digits" dir="ltr">{Array.from({ length: 6 }, (_, index) => <input key={index} ref={(element) => { otpInputRefs.current[index] = element }} autoFocus={index === 0} disabled={otpStatus !== 'idle'} inputMode="numeric" pattern="[0-9]*" maxLength="6" value={otp[index] || ''} onChange={(event) => updateOtpDigit(index, event.target.value)} onKeyDown={(event) => handleOtpKeyDown(index, event)} aria-label={`الرقم ${index + 1} من رمز التحقق`} required />)}</div></div>
           {authError && <p className="auth-field-error">{authError}</p>}
           {otpStatus !== 'idle' && <div className={`auth-otp__status is-${otpStatus}`}><i>{otpStatus === 'verifying' ? '' : '✓'}</i><span>{otpStatus === 'verifying' ? 'جارٍ تأكيد رقم الهاتف...' : 'تم تأكيد رقم الهاتف بنجاح'}</span></div>}

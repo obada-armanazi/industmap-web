@@ -55,6 +55,67 @@
   color: var(--color-text-secondary);
 }
 
+.image-search-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  margin-bottom: 24px;
+  background: var(--color-teal-1);
+  border: 1px solid var(--color-teal-4);
+  border-radius: var(--radius-xl);
+}
+
+.image-search-banner__thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.image-search-banner__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.image-search-banner__text h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-teal-10);
+}
+
+.image-search-banner__text p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--color-text-secondary);
+}
+
+.image-search-banner__clear {
+  flex-shrink: 0;
+  border: 1px solid var(--color-teal-8);
+  background: #fff;
+  color: var(--color-teal-9);
+  border-radius: var(--radius-full);
+  padding: 8px 16px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.image-search-banner__clear:hover {
+  background: var(--color-teal-1);
+}
+
+@media (max-width: 640px) {
+  .image-search-banner {
+    flex-wrap: wrap;
+  }
+}
+
 /* Figma node 96:10075 "Tabs Row" — dir="ltr" مقصودة (شرح بالتعليق جوا Search.jsx) */
 .search-tabs {
   display: flex;

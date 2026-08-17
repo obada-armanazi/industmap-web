@@ -6,6 +6,7 @@ import { selectUser } from '../../store/selectors/authSelector'
 import { logoutThunk } from '../../store/thunks/authThunk'
 import buyerAvatar from '../../assets/buyer-avatar.svg'
 import { showAppLoader } from '../../utils/appLoader'
+import { fileToDataUri } from '../../hooks/useImageSearch'
 import './SiteHeader.css'
 
 // Figma node 96:10532 "Search Bar Card" — شريط بحث مضغوط داخل الهيدر، مستخدم فقط
@@ -15,6 +16,16 @@ const SearchIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
     <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2" />
     <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+)
+
+// زر "البحث بالصورة" — بيفتح منتقي صور، وبعد ما المستخدم يختار صورة بتتحول
+// لـ data URI وبينتقل مباشرة لصفحة النتائج مع الصورة (بتشغّل workflow البحث
+// بالصورة تبع n8n هناك)
+const CameraIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+    <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    <circle cx="12" cy="14" r="3.2" stroke="currentColor" strokeWidth="1.6" />
   </svg>
 )
 
@@ -179,6 +190,17 @@ const SiteHeader = ({
     navigate('/auth')
   }
 
+  // اختيار صورة للبحث بالصورة — بيحولها لـ data URI وينتقل لصفحة النتائج
+  // ماشياً بالصورة عبر location state، بدون ما تنحفظ بالـ URL (كبيرة كتير)
+  const imageSearchInputRef = useRef(null)
+  const handleImageSearchFile = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    const dataUri = await fileToDataUri(file)
+    navigate('/search', { state: { imageQuery: { dataUri, mimeType: file.type || 'image/jpeg' } } })
+  }
+
   const accountRole = user?.role || user?.position || user?.jobTitle || 'مدير المشتريات'
   const accountAvatar = user?.avatarUrl || user?.avatar_url || user?.avatar || user?.profileImage || buyerAvatar
 
@@ -218,6 +240,22 @@ const SiteHeader = ({
               placeholder={searchPlaceholder}
               dir="rtl"
             />
+            <input
+              type="file"
+              accept="image/*"
+              ref={imageSearchInputRef}
+              onChange={handleImageSearchFile}
+              style={{ display: 'none' }}
+            />
+            <button
+              type="button"
+              className="site-header__search-camera"
+              aria-label="بحث بالصورة"
+              title="بحث بالصورة"
+              onClick={() => imageSearchInputRef.current?.click()}
+            >
+              <CameraIcon />
+            </button>
           </form>
         )}
 

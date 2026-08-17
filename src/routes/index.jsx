@@ -3,7 +3,9 @@ import Splash from '../pages/Splash'
 import Auth from '../pages/Auth/Auth'
 import Home from '../pages/Home/Home'
 import Search from '../pages/Search/Search'
+import Product from '../pages/Product/Product'
 import Chat from '../pages/Chat/Chat'
+import Messages from '../pages/Messages/Messages'
 import Onboarding from '../pages/Onboarding/Onboarding'
 import Features from '../pages/Features/Features'
 import Pricing from '../pages/Pricing/Pricing'
@@ -21,7 +23,6 @@ import Terms from '../pages/Terms'
 import Welcome from '../pages/Welcome/Welcome'
 import { Favorites, ShoppingCart } from '../pages/Commerce/Commerce'
 
-<<<<<<< HEAD
 // import.meta.env.BASE_URL بيجيب نفس قيمة "base" من vite.config.js تلقائياً —
 // لازم نمررها كـ basename وإلا react-router رح يفتش عن الروابط من غير مسار
 // الـ repo (/industmap-web/) وما رح يلاقي أي route مطابق (404 دايماً).
@@ -33,6 +34,7 @@ export const router = createBrowserRouter(
     { path: '/terms', element: <Terms /> },
     { path: '/home', element: <Home /> },
     { path: '/search', element: <Search /> },
+    { path: '/product/:id', element: <Product /> },
     { path: '/favorites', element: <Favorites /> },
     { path: '/cart', element: <ShoppingCart /> },
     { path: '/rfq', element: <RFQ /> },
@@ -43,6 +45,8 @@ export const router = createBrowserRouter(
     { path: '/rfq/checkout', element: <RFQCheckout /> },
     { path: '/orders', element: <Orders /> },
     { path: '/chat', element: <Chat /> },
+    { path: '/messages', element: <Messages /> },
+    { path: '/messages/:id', element: <Messages /> },
     { path: '/onboarding', element: <Onboarding /> },
     { path: '/features', element: <Features /> },
     { path: '/pricing', element: <Pricing /> },
@@ -52,19 +56,3 @@ export const router = createBrowserRouter(
   ],
   { basename: import.meta.env.BASE_URL }
 )
-=======
-// import.meta.env.BASE_URL mirrors the "base" set in vite.config.js.
-// Must pass it as basename or react-router looks for routes without the
-// repo subpath (/industmap-web/) and always falls through to 404.
-export const router = createBrowserRouter(
-    [
-      { path: '/', element: <Splash /> },
-      { path: '/auth', element: <Auth /> },
-      { path: '/home', element: <Home /> },
-      { path: '/search', element: <Search /> },
-      { path: '/chat', element: <Chat /> },
-      { path: '*', element: <NotFound /> },
-        ],
-  { basename: import.meta.env.BASE_URL }
-  )
->>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92

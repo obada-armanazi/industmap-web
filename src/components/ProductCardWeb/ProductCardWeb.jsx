@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import './ProductCardWeb.css'
 
 const StarIcon = () => (
@@ -21,11 +22,18 @@ const RANK_STYLES = {
   bronze: { badge: '#b45309', label: 'برونزي' },
 }
 
+// الكرت كله صار رابط لصفحة تفاصيل المنتج (/product/:id) بدل زر "طلب عرض سعر" اللي
+// كان مش رابط بشي أصلاً — طلب عرض السعر الفعلي صار جوا صفحة تفاصيل المنتج نفسها
 const ProductCardWeb = ({ rank, product }) => {
   const rankStyle = rank ? RANK_STYLES[rank] : null
+  const certs = product?.certs?.length ? product.certs : ['CE', 'EX', 'IE', 'RoHS']
 
   return (
-    <div className={`product-card-web ${rank ? `product-card-web--${rank}` : ''}`} dir="rtl">
+    <Link
+      to={product?.id ? `/product/${product.id}` : '#'}
+      className={`product-card-web ${rank ? `product-card-web--${rank}` : ''}`}
+      dir="rtl"
+    >
       <div className={`product-card-web__image${product?.image ? ' product-card-web__image--photo' : ''}`}>
         {product?.image && <img src={product.image} alt={product?.name ?? ''} />}
         {rankStyle && (
@@ -44,10 +52,9 @@ const ProductCardWeb = ({ rank, product }) => {
       <div className="product-card-web__body">
         <div className="product-card-web__certs">
           <span className="product-card-web__cert-label">معتمد</span>
-          <span className="product-card-web__cert-badge">CE</span>
-          <span className="product-card-web__cert-badge">EX</span>
-          <span className="product-card-web__cert-badge">IE</span>
-          <span className="product-card-web__cert-badge">RoHS</span>
+          {certs.map((cert) => (
+            <span className="product-card-web__cert-badge" key={cert}>{cert}</span>
+          ))}
         </div>
 
         <h3 className="product-card-web__name">
@@ -59,31 +66,27 @@ const ProductCardWeb = ({ rank, product }) => {
 
         <div className="product-card-web__rating">
           <StarIcon />
-          <span className="product-card-web__rating-value">4.4</span>
-          <span className="product-card-web__rating-count">(124)</span>
+          <span className="product-card-web__rating-value">{product?.rating ?? '4.4'}</span>
+          <span className="product-card-web__rating-count">({product?.reviewCount ?? 124})</span>
         </div>
 
         <div className="product-card-web__price-row">
-          <span className="product-card-web__moq">MOQ: 10</span>
+          <span className="product-card-web__moq">MOQ: {product?.moq ?? 10}</span>
           <span className="product-card-web__price">
             {product?.price ?? '150 – 180 ج.م'}
           </span>
         </div>
 
         <div className="product-card-web__origin">
-          <span>🇨🇳</span>
-          <span>(5 سنوات) · الصين</span>
+          <span>{product?.originFlag ?? '🇨🇳'}</span>
+          <span>({product?.warrantyYears ?? 5} سنوات) · {product?.originCountry ?? 'الصين'}</span>
         </div>
 
         <div className="product-card-web__lowest">
           <span>السعر الأقل بين المنتجات المتماثلة ↙</span>
         </div>
       </div>
-
-      <button type="button" className="product-card-web__cta">
-        طلب عرض سعر
-      </button>
-    </div>
+    </Link>
   )
 }
 
