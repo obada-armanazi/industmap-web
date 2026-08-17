@@ -1,0 +1,704 @@
+/* ===== بطاقة الدفع التفاعلية — مطابقة لموكاب industmap_card_mockup.html =====
+   القياس الأصلي 380×240px. منستخدم نِسَب مئوية بدل px حتى تضل مطابقة وتتجاوب
+   مع الشاشات الصغيرة (كل قيمة = القيمة الأصلية ÷ 380 أو ÷ 240). */
+
+.pcard {
+  --pc-gold: #d6c748;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+  direction: ltr;
+  font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.pcard__scene {
+  perspective: 1400px;
+  width: 100%;
+  aspect-ratio: 380 / 240;
+}
+
+.pcard__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 620ms cubic-bezier(0.4, 0.15, 0.2, 1), box-shadow 400ms ease;
+  will-change: transform;
+}
+
+.pcard__inner.is-flipped {
+  transform: rotateY(180deg) scale(0.985);
+}
+
+.pcard__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 20px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(135deg, #123f4c 0%, #1c5d70 55%, #2a7f96 100%);
+  box-shadow: 0 20px 40px rgba(28, 93, 112, 0.35);
+}
+
+/* الوهج الدائري بالزاوية */
+
+.pcard__glow {
+  position: absolute;
+  top: -25%;
+  right: -10.5%;
+  width: 57.9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(214, 199, 72, 0.12);
+  pointer-events: none;
+}
+
+/* ===== الوجه ===== */
+
+.pcard__brandname {
+  position: absolute;
+  top: 10%;
+  left: 7.4%;
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: 600;
+  color: var(--pc-gold);
+  opacity: 0.95;
+}
+
+/* شعار الشبكة (مكان SAMPLE بالموكاب) */
+
+.pcard__net {
+  position: absolute;
+  top: 8.5%;
+  right: 6.3%;
+  display: flex;
+  align-items: center;
+}
+
+/* كل الشعارات قبل ما يبلش يكتب — بحجم أصغر وشفافية خفيفة */
+
+.pcard__netall {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  opacity: 0.55;
+}
+
+.pcard__netall .pcard__brand--visa {
+  font-size: 15px;
+}
+
+.pcard__netall .pcard__brand--amex {
+  font-size: 10px;
+}
+
+.pcard__netall .pcard__brand--mc svg {
+  width: 30px;
+  height: 19px;
+}
+
+.pcard__brand {
+  display: inline-flex;
+  align-items: center;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+}
+
+.pcard__brand--visa {
+  font-size: 22px;
+  font-style: italic;
+  letter-spacing: 1px;
+}
+
+.pcard__brand--amex {
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.pcard__brand--up {
+  font-size: 14px;
+}
+
+.pcard__brand--none {
+  font-size: 10px;
+  letter-spacing: 2px;
+  opacity: 0.5;
+}
+
+.pcard__brand--mc svg {
+  display: block;
+  width: 44px;
+  height: 27px;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.28));
+}
+
+/* الشريحة الذهبية */
+
+.pcard__chip {
+  position: absolute;
+  top: 37.5%;
+  left: 7.4%;
+  width: 12.1%;
+  height: 14.2%;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  background-image: linear-gradient(135deg, #f2e9a8 0%, #d6c748 45%, #a8992e 100%),
+    linear-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 33.3%, 33.3% 100%;
+  background-position: 0 0, 0 3px, 3px 0;
+  background-repeat: no-repeat, repeat-y, repeat-x;
+}
+
+/* أيقونة الدفع اللاتلامسي — جنب الشريحة */
+
+.pcard__contactless {
+  position: absolute;
+  top: 39%;
+  left: 22.5%;
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* رقم البطاقة */
+
+.pcard__number {
+  position: absolute;
+  top: 62.5%;
+  left: 7.4%;
+  right: 7.4%;
+  font-size: 20px;
+  letter-spacing: 1px;
+  font-weight: 700;
+  padding: 3px 6px;
+  margin: -3px -6px;
+  border-radius: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: text-shadow 300ms ease;
+}
+
+/* اسم حامل البطاقة */
+
+.pcard__name {
+  position: absolute;
+  bottom: 10%;
+  left: 7.4%;
+  max-width: 58%;
+  font-size: 14px;
+  letter-spacing: 2px;
+  font-weight: 600;
+  padding: 3px 6px;
+  margin: -3px -6px;
+  border-radius: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: text-shadow 300ms ease;
+}
+
+/* تاريخ الانتهاء */
+
+.pcard__valid {
+  position: absolute;
+  bottom: 10%;
+  right: 7.4%;
+  text-align: right;
+  padding: 3px 6px;
+  margin: -3px -6px;
+  border-radius: 8px;
+  transition: text-shadow 300ms ease;
+}
+
+.pcard__valid-label {
+  display: block;
+  font-size: 7px;
+  opacity: 0.7;
+  letter-spacing: 1px;
+}
+
+.pcard__valid-value {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pc-gold);
+}
+
+/* تظليل الحقل المركّز عليه — بدون مربع: توهج ناعم على النص نفسه */
+
+.pcard__number.is-focused,
+.pcard__name.is-focused,
+.pcard__valid.is-focused {
+  text-shadow: 0 0 14px rgba(214, 199, 72, 0.85), 0 0 26px rgba(214, 199, 72, 0.45);
+}
+
+.pcard__valid.is-focused .pcard__valid-value {
+  text-shadow: 0 0 14px rgba(214, 199, 72, 0.9), 0 0 26px rgba(214, 199, 72, 0.5);
+}
+
+.pcard__cvv.is-focused {
+  box-shadow: -1px 0 2px rgba(0, 0, 0, 0.15), 0 0 16px rgba(214, 199, 72, 0.6);
+}
+
+/* ===== الظهر ===== */
+
+.pcard__back {
+  transform: rotateY(180deg);
+}
+
+.pcard__stripe {
+  position: absolute;
+  top: 10.8%;
+  left: 0;
+  width: 100%;
+  height: 15.8%;
+  background: #1a1a1a;
+}
+
+.pcard__sig-label {
+  position: absolute;
+  top: 34.2%;
+  left: 7.4%;
+  font-size: 7px;
+  letter-spacing: 1px;
+  opacity: 0.75;
+}
+
+.pcard__sig {
+  position: absolute;
+  top: 40%;
+  left: 7.4%;
+  width: 68.4%;
+  height: 14.2%;
+  border-radius: 2px 0 0 2px;
+  background: repeating-linear-gradient(0deg, #f4ecd8, #f4ecd8 3px, #e8dcc0 3px, #e8dcc0 4px);
+}
+
+.pcard__cvv {
+  position: absolute;
+  top: 40%;
+  left: 75.8%;
+  width: 16.8%;
+  height: 14.2%;
+  background: #fff;
+  color: #111;
+  border-radius: 0 2px 2px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  box-shadow: -1px 0 2px rgba(0, 0, 0, 0.15);
+  transition: box-shadow 300ms ease;
+}
+
+.pcard__back-logo {
+  position: absolute;
+  top: 62.5%;
+  right: 7.4%;
+  font-size: 10px;
+  letter-spacing: 2px;
+  opacity: 0.9;
+  color: var(--pc-gold);
+}
+
+/* شعار الشبكة عالظهر بحجم أصغر */
+.pcard__back-logo .pcard__brand--visa {
+  font-size: 15px;
+  color: var(--pc-gold);
+}
+
+.pcard__back-logo .pcard__brand--mc svg {
+  width: 30px;
+  height: 19px;
+}
+
+.pcard__back-logo .pcard__brand--amex,
+.pcard__back-logo .pcard__brand--up {
+  font-size: 11px;
+  color: var(--pc-gold);
+}
+
+.pcard__footnote {
+  position: absolute;
+  bottom: 10%;
+  left: 7.4%;
+  right: 7.4%;
+  margin: 0;
+  font-size: 8px;
+  line-height: 1.5;
+  opacity: 0.7;
+  direction: rtl;
+  text-align: right;
+}
+
+/* ============================================================
+   نسخة Paymera — أخضر وزيتي على كحلي غامق (ألوان شعارهم)
+   ============================================================ */
+
+.pcard--brand-paymera {
+  --pc-gold: #4ec27a; /* الأخضر بديل الذهبي بكل العناصر المميزة */
+}
+
+.pcard--brand-paymera .pcard__face {
+  background: linear-gradient(135deg, #16143a 0%, #1d5c46 52%, #2f7d4f 100%);
+  box-shadow: 0 20px 40px rgba(22, 20, 58, 0.4);
+}
+
+.pcard--brand-paymera .pcard__glow {
+  background: rgba(78, 194, 122, 0.16);
+}
+
+/* اسم البراند مع الشعار */
+.pcard--brand-paymera .pcard__brandname {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'Poppins', Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: lowercase;
+  color: #fff;
+}
+
+.pcard__blogo {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* وسم البطاقة المحلية مكان شعارات الشبكات */
+.pcard__local {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(78, 194, 122, 0.2);
+  border: 1px solid rgba(78, 194, 122, 0.45);
+  border-radius: 999px;
+  padding: 4px 11px;
+  white-space: nowrap;
+}
+
+/* الشريحة بتدرج زيتي بدل الذهبي */
+.pcard--brand-paymera .pcard__chip {
+  background-image: linear-gradient(135deg, #cfe3b4 0%, #9fb86a 45%, #7a9448 100%),
+    linear-gradient(rgba(0, 0, 0, 0.32) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.32) 1px, transparent 1px);
+}
+
+.pcard--brand-paymera .pcard__valid-value {
+  color: #6fdb96;
+}
+
+.pcard--brand-paymera .pcard__number.is-focused,
+.pcard--brand-paymera .pcard__name.is-focused,
+.pcard--brand-paymera .pcard__valid.is-focused {
+  text-shadow: 0 0 14px rgba(78, 194, 122, 0.9), 0 0 26px rgba(78, 194, 122, 0.5);
+}
+
+.pcard--brand-paymera .pcard__cvv.is-focused {
+  box-shadow: -1px 0 2px rgba(0, 0, 0, 0.15), 0 0 16px rgba(78, 194, 122, 0.65);
+}
+
+/* شعار الظهر */
+.pcard--brand-paymera .pcard__back-logo {
+  color: #6fdb96;
+}
+
+.pcard__blogo-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Poppins', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: lowercase;
+  letter-spacing: 0.3px;
+}
+
+.pcard__blogo-wrap .pcard__blogo {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+}
+
+.pcard--brand-paymera .pcard__stripe {
+  background: #100e2c;
+}
+
+/* حالات Paymera */
+.pcard--brand-paymera.pcard--processing .pcard__face {
+  box-shadow: 0 24px 48px rgba(22, 20, 58, 0.45), 0 0 34px rgba(78, 194, 122, 0.4);
+}
+
+.pcard--brand-paymera .pcard__spinner {
+  border-color: rgba(78, 194, 122, 0.3);
+  border-top-color: #2f7d4f;
+}
+
+/* ===== حالة المعالجة ===== */
+
+.pcard--processing .pcard__inner {
+  animation: pcard-breathe 2.6s ease-in-out infinite;
+}
+
+.pcard--processing .pcard__face {
+  box-shadow: 0 24px 48px rgba(28, 93, 112, 0.42), 0 0 34px rgba(214, 199, 72, 0.4);
+}
+
+@keyframes pcard-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.04);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.06);
+  }
+}
+
+.pcard__status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #4d6067;
+  direction: rtl;
+  font-family: var(--sans);
+}
+
+.pcard__spinner {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(214, 199, 72, 0.3);
+  border-top-color: var(--pc-gold);
+  animation: pcard-spin 0.7s linear infinite;
+}
+
+@keyframes pcard-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===== النجاح ===== */
+
+.pcard--success .pcard__inner {
+  transform: translateY(-8px) rotate(-1.2deg) scale(1.04);
+}
+
+.pcard--success .pcard__face {
+  box-shadow: 0 24px 52px rgba(28, 93, 112, 0.35), 0 0 40px rgba(27, 138, 90, 0.35);
+}
+
+.pcard--success .pcard__glow::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: pcard-sweep 900ms ease-out 180ms 1 both;
+}
+
+@keyframes pcard-sweep {
+  to {
+    left: 130%;
+  }
+}
+
+/* ===== الفشل ===== */
+
+.pcard--failed .pcard__inner {
+  animation: pcard-shake 430ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.pcard--failed .pcard__face {
+  box-shadow: 0 20px 44px rgba(28, 93, 112, 0.35), 0 0 32px rgba(201, 75, 75, 0.45);
+}
+
+@keyframes pcard-shake {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+  100% { transform: translateX(0); }
+}
+
+/* ===== نتيجة (نجاح/فشل) ===== */
+
+.pcard__result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 24px;
+  text-align: center;
+  direction: rtl;
+  font-family: var(--sans);
+  animation: pcard-fade-up 420ms ease both;
+}
+
+@keyframes pcard-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.pcard__result strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: #17303a;
+}
+
+.pcard__result span {
+  font-size: 13px;
+  color: #5c6f76;
+}
+
+.pcard__result-icon {
+  width: 54px;
+  height: 54px;
+  margin-bottom: 6px;
+  animation: pcard-pop 480ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+@keyframes pcard-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.pcard__result-circle {
+  fill: rgba(27, 138, 90, 0.1);
+  stroke: #1b8a5a;
+  stroke-width: 2.5;
+  animation: pcard-pulse 900ms ease-out 260ms 1 both;
+  transform-origin: center;
+}
+
+.pcard__result-check {
+  fill: none;
+  stroke: #1b8a5a;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: pcard-draw 520ms ease-out 180ms both;
+}
+
+.pcard__result-icon--fail .pcard__result-circle {
+  fill: rgba(201, 75, 75, 0.1);
+  stroke: #c94b4b;
+}
+
+.pcard__result-icon--fail .pcard__result-check {
+  stroke: #c94b4b;
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+}
+
+@keyframes pcard-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pcard-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  70%,
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+/* ===== شاشات صغيرة: تصغير الخطوط بنفس النِسَب ===== */
+
+@media (max-width: 400px) {
+  .pcard__number {
+    font-size: 17px;
+  }
+  .pcard__name {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+  }
+  .pcard__brandname {
+    font-size: 10.5px;
+    letter-spacing: 2.5px;
+  }
+  .pcard__cvv {
+    font-size: 14px;
+  }
+}
+
+/* ===== احترام تقليل الحركة ===== */
+
+@media (prefers-reduced-motion: reduce) {
+  .pcard__inner {
+    transition: opacity 200ms ease;
+  }
+  .pcard__inner.is-flipped {
+    transform: none;
+  }
+  .pcard__inner.is-flipped .pcard__front {
+    opacity: 0;
+  }
+  .pcard__inner.is-flipped .pcard__back {
+    transform: none;
+    opacity: 1;
+    z-index: 2;
+  }
+  .pcard__back {
+    opacity: 0;
+  }
+  .pcard--processing .pcard__inner,
+  .pcard--failed .pcard__inner,
+  .pcard--success .pcard__inner {
+    animation: none;
+    transform: none;
+  }
+  .pcard__result-icon,
+  .pcard__result-circle,
+  .pcard__result-check,
+  .pcard__result,
+  .pcard--success .pcard__glow::after {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  .pcard__spinner {
+    animation-duration: 1.6s;
+  }
+}

@@ -1,0 +1,137 @@
+.orders-page { background: #f4f7f8; min-height: 100vh; }
+
+.orders { max-width: 1100px; margin: 0 auto; padding: 40px 24px 90px; }
+
+.orders__head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 26px;
+  animation: ordersFadeDown .5s ease both;
+}
+.orders__head p { margin: 0 0 2px; font-size: 13px; color: #7c8a8d; font-weight: 600; }
+.orders__head h1 { margin: 0 0 4px; font-size: 26px; color: #12292d; }
+.orders__head small { color: #647275; font-size: 13px; }
+.orders__icon {
+  width: 56px; height: 56px; flex: none; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #124d5c, #1c93a8);
+  box-shadow: 0 10px 22px -8px rgba(18, 77, 92, .5);
+}
+.orders__icon svg { width: 28px; height: 28px; stroke: #fff; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.orders__tabs {
+  display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap;
+  animation: ordersFadeDown .5s ease both .05s;
+}
+.orders__tabs button {
+  border: 1px solid #dde5e6; background: #fff; color: #45565a;
+  padding: 9px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+  cursor: pointer; display: flex; align-items: center; gap: 6px;
+  transition: all .18s ease;
+}
+.orders__tabs button:hover { border-color: #1c93a8; color: #124d5c; }
+.orders__tabs button.is-active { background: #124d5c; border-color: #124d5c; color: #fff; }
+.orders__tabs button em { font-style: normal; background: rgba(0,0,0,.12); border-radius: 999px; padding: 1px 7px; font-size: 11.5px; }
+.orders__tabs button.is-active em { background: rgba(255,255,255,.22); }
+
+.orders__list { display: flex; flex-direction: column; gap: 16px; }
+
+.order-card {
+  position: relative;
+  background: #fff;
+  border: 1px solid #e6ecec;
+  border-radius: 18px;
+  padding: 20px 22px;
+  box-shadow: 0 6px 18px -12px rgba(15, 40, 45, .18);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+.order-card.is-in {
+  animation: orderCardIn .55s cubic-bezier(.2,.7,.2,1) forwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.order-card:hover { box-shadow: 0 14px 30px -14px rgba(15, 40, 45, .28); transform: translateY(-2px); }
+.order-card.is-new { border-color: #1c93a8; box-shadow: 0 0 0 3px rgba(28, 147, 168, .12), 0 14px 30px -14px rgba(15, 40, 45, .28); }
+
+.order-card__badge {
+  position: absolute; top: -11px; right: 20px;
+  background: linear-gradient(135deg, #124d5c, #1c93a8);
+  color: #fff; font-size: 11.5px; font-weight: 700;
+  padding: 5px 12px; border-radius: 999px;
+  display: flex; align-items: center; gap: 5px;
+  box-shadow: 0 6px 14px -6px rgba(18, 77, 92, .55);
+  animation: ordersPulse 2.4s ease-in-out infinite;
+}
+.order-card__badge svg { width: 13px; height: 13px; fill: #fff; stroke: none; }
+
+.order-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+.order-card__info strong { display: block; font-size: 16px; color: #12292d; margin-bottom: 3px; }
+.order-card__info small { color: #728084; font-size: 12.5px; }
+
+.order-card__status {
+  flex: none; display: flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+  white-space: nowrap;
+}
+.order-card__status svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.order-card__status--processing { background: #fff3d9; color: #9a6a05; }
+.order-card__status--shipping { background: #dbeefc; color: #145a94; }
+.order-card__status--delivered { background: #dcf3e4; color: #1a7a41; }
+
+.order-card__meta {
+  display: flex; flex-wrap: wrap; gap: 8px 20px;
+  font-size: 12.5px; color: #57696c; margin-bottom: 14px;
+  padding-bottom: 14px; border-bottom: 1px dashed #e6ecec;
+}
+.order-card__meta span { display: flex; align-items: center; gap: 5px; }
+.order-card__meta svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.order-card__meta b { color: #12292d; }
+
+.order-card__bottom { display: flex; align-items: center; justify-content: space-between; }
+.order-card__bottom b { font-size: 19px; color: #124d5c; }
+.order-card__btn {
+  border: 1px solid #124d5c; background: #fff; color: #124d5c;
+  padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .18s ease;
+}
+.order-card__btn:hover { background: #124d5c; color: #fff; }
+
+.order-card__track { display: flex; align-items: center; margin-top: 14px; }
+.order-card__dot { width: 10px; height: 10px; border-radius: 50%; background: #dfe6e7; flex: none; transition: background .3s ease; }
+.order-card__dot.is-done { background: #1c93a8; }
+.order-card__bar { flex: 1; height: 3px; background: #dfe6e7; margin: 0 -1px; transition: background .3s ease; }
+.order-card__bar.is-done { background: #1c93a8; }
+
+.orders__empty {
+  text-align: center; padding: 60px 20px; background: #fff;
+  border: 1px dashed #dde5e6; border-radius: 18px; animation: ordersFadeDown .5s ease both;
+}
+.orders__empty span { display: inline-flex; width: 54px; height: 54px; border-radius: 14px; background: #eef4f4; align-items: center; justify-content: center; margin-bottom: 14px; }
+.orders__empty svg { width: 26px; height: 26px; fill: none; stroke: #124d5c; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.orders__empty h2 { margin: 0 0 6px; font-size: 17px; color: #12292d; }
+.orders__empty p { margin: 0 0 18px; color: #647275; font-size: 13.5px; }
+.orders__empty button {
+  border: none; background: linear-gradient(135deg, #124d5c, #1c93a8); color: #fff;
+  padding: 10px 22px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+}
+
+@keyframes orderCardIn {
+  from { opacity: 0; transform: translateY(16px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ordersFadeDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ordersPulse {
+  0%, 100% { box-shadow: 0 6px 14px -6px rgba(18, 77, 92, .55); }
+  50% { box-shadow: 0 6px 20px -4px rgba(28, 147, 168, .8); }
+}
+
+@media (max-width: 620px) {
+  .orders { padding: 28px 16px 70px; }
+  .order-card__top { flex-direction: column; }
+  .order-card__meta { gap: 8px 14px; }
+}

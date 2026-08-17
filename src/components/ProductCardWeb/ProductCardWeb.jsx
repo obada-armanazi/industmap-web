@@ -26,7 +26,8 @@ const ProductCardWeb = ({ rank, product }) => {
 
   return (
     <div className={`product-card-web ${rank ? `product-card-web--${rank}` : ''}`} dir="rtl">
-      <div className="product-card-web__image">
+      <div className={`product-card-web__image${product?.image ? ' product-card-web__image--photo' : ''}`}>
+        {product?.image && <img src={product.image} alt={product?.name ?? ''} />}
         {rankStyle && (
           <span
             className="product-card-web__rank-badge"
@@ -45,6 +46,8 @@ const ProductCardWeb = ({ rank, product }) => {
           <span className="product-card-web__cert-label">معتمد</span>
           <span className="product-card-web__cert-badge">CE</span>
           <span className="product-card-web__cert-badge">EX</span>
+          <span className="product-card-web__cert-badge">IE</span>
+          <span className="product-card-web__cert-badge">RoHS</span>
         </div>
 
         <h3 className="product-card-web__name">

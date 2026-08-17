@@ -11,7 +11,9 @@
       سكريبت صغير بصفحة index.html بيرجّعه متل ما كان قبل ما React يشتغل.
     -->
     <script type="text/javascript">
-      var pathSegmentsToKeep = 0
+      // 1 لأن الموقع تحت مسار فرعي (obada-armanazi.github.io/industmap-web/)
+      // مش على الدومين الرئيسي مباشرة — لو صار عندنا دومين خاص لاحقاً خليها 0.
+      var pathSegmentsToKeep = 1
       var l = window.location
       l.replace(
         l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') +

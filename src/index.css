@@ -11,18 +11,20 @@
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
-  --sans: 'Cairo', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: 'Cairo', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --sans: 'IBM Plex Sans Arabic', 'Rubik', 'Cairo', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: 'IBM Plex Sans Arabic', 'Rubik', 'Cairo', system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
   /* INDUSTMAP design tokens */
   --color-teal-1: #f0f9fb;
   --color-teal-2: #e4f2f5;
+  --color-teal-4: #a7cdd6;
   --color-teal-8: #1c5d70;
   --color-teal-9: #174b59;
   --color-teal-10: #103844;
   --color-gold: #977547;
   --color-gold-1: #fffdf4;
+  --color-yellow: #d6c748;
   --color-text-primary: #262626;
   --color-text-secondary: #595959;
   --color-text-muted: #8c8c8c;
@@ -31,9 +33,13 @@
   --color-surface-base: #ffffff;
   --color-gray-3: #f5f5f5;
   --color-gray-4: #e8e8e8;
+  --color-gray-5: #d9d9d9;
   --color-gray-7: #8c8c8c;
   --color-red: #d93636;
+  --color-blue-1: #f2f7ff;
   --color-blue-dark: #002766;
+  --color-green-2: #dcf7e7;
+  --color-green-9: #115f2e;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 8px;
@@ -77,6 +83,7 @@
 
 body {
   margin: 0;
+  overflow-x: hidden;
 }
 
 /* المتصفحات افتراضياً ما بتورّث الخط ولا اللون لعناصر الفورم (input/button/select/textarea)،
@@ -88,6 +95,20 @@ select,
 textarea {
   font-family: inherit;
   color: inherit;
+}
+
+/* ترانزيشن عام وخفيف لكل الأزرار والروابط بالموقع — بيخلي أي تغيير هوفر (لون خلفية،
+   لون نص، حدود، ظل) يصير بسلاسة بدل قفزة فجائية. القيم الأثقل (transform مثلاً)
+   المعرّفة أصلاً بكومبوننتس معيّنة بتضل شغالة فوق هاد الأساس. */
+button,
+a {
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease,
+    box-shadow 0.18s ease, opacity 0.18s ease, transform 0.15s ease;
+}
+
+button:active,
+a:active {
+  transform: scale(0.98);
 }
 
 #root {

@@ -1,7 +1,11 @@
 .splash {
   width: 100%;
   min-height: 100svh;
-  background: var(--color-surface-base);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 16% 20%, rgba(214, 199, 72, 0.18), transparent 22%),
+    radial-gradient(circle at 84% 79%, rgba(39, 131, 151, 0.15), transparent 28%),
+    #f7fbfc;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -14,6 +18,19 @@
     opacity 0.5s ease,
     transform 0.5s ease;
 }
+
+.splash::before,
+.splash::after {
+  content: '';
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border: 1px solid rgba(28, 93, 112, 0.12);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.splash::before { top: -190px; right: -130px; box-shadow: 0 0 0 42px rgba(28,93,112,.025), 0 0 0 84px rgba(28,93,112,.018); }
+.splash::after { bottom: -250px; left: -125px; border-color: rgba(214,199,72,.2); box-shadow: 0 0 0 48px rgba(214,199,72,.03); }
 
 .splash__content--phase-1 {
   opacity: 1;

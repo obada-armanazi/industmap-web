@@ -1,406 +1,662 @@
+/* الصفحة الرئيسية — مبنية حسب Figma "Home Desktop" (134:6858)، ملف INDUSTMAP - PROJECT */
+
+/* Figma: خلفية الصفحة كلها var(--teal--1,#f3fafc) مش أبيض (شايفة بكل الأقسام
+   بـ get_design_context: "search" page، top bar، إلخ) */
 .home {
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
+  background: var(--color-teal-1);
 }
 
-.home__section {
+/* Figma: كل الأقسام (Frame1110/1113/1115/best-offers/top-rated) عندها نفس الهامش
+   الجانبي الحقيقي x=60 على حاوية عرضها 1320 من أصل 1440 — مو 80px متل ما كان مكتوب قبل */
+.home__container {
   max-width: 1440px;
   width: 100%;
   margin: 0 auto;
-  padding: 40px 60px;
+  padding: 0 60px;
   box-sizing: border-box;
-}
-
-/* Hero */
-.home__hero {
-  position: relative;
-  padding: 60px;
-  box-sizing: border-box;
-  background: linear-gradient(135deg, #f3fafc 0%, var(--color-teal-2, #e4f2f5) 100%);
-  border-radius: var(--radius-xl);
-  margin: 20px 60px;
-  overflow: hidden;
-  min-height: 500px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.home__hero-content {
-  max-width: 665px;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  gap: 80px;
+}
+
+/* كان ناقص فراغ بين نهاية الـ Hero وبداية بطاقات الثقة (كانوا ملتصقين ببعض تماماً).
+   Figma: هيرو ينتهي 788، البطاقات تبلش 856 يعني فرق 68px */
+.home__container--top {
+  padding-top: 68px;
+}
+
+.home__container--bottom {
+  padding-bottom: 96px;
+}
+
+/* ===== Hero — Figma node 134:6861 ===== */
+
+/* Figma: Hero Section ارتفاعها ثابت 640px بالضبط (134:6861)، والمحتوى يتمركز
+   عمودياً جواها بـ justify-content:center — مو padding عمودي مضاف */
+.home-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 32px;
-  text-align: right;
+  min-height: 720px;
+  padding: 40px 80px;
+  box-sizing: border-box;
+  background-size: cover;
+  background-position: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* لمسة حركة خفيفة بخلفية الهيرو — توهّج ذهبي ناعم يتحرك ويكبر/يصغر ببطء، بدون
+   ما يأثر على وضوح النص لأنه خلف المحتوى (z-index:0) وبشفافية قليلة جداً */
+.home-hero::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  right: -10%;
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(214, 199, 72, 0.25) 0%, rgba(214, 199, 72, 0) 70%);
+  z-index: 0;
+  animation: home-hero-glow 10s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.home-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -25%;
+  left: -10%;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(63, 125, 141, 0.35) 0%, rgba(63, 125, 141, 0) 70%);
+  z-index: 0;
+  animation: home-hero-glow 12s ease-in-out infinite alternate-reverse;
+  pointer-events: none;
+}
+
+.home-hero > * {
   position: relative;
   z-index: 1;
 }
 
-.home__hero-title {
-  margin: 0;
-  font-size: 48px;
-  line-height: 1.35;
-  font-weight: 700;
-  color: var(--color-teal-9);
-}
-
-.home__hero-subtitle {
-  margin: 0;
-  font-size: 20px;
-  line-height: 1.5;
-  color: var(--color-text-secondary);
-}
-
-.home__hero-trust {
-  display: flex;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-
-.home__hero-trust-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 18px;
-  font-weight: 500;
-  color: var(--color-text-primary);
-}
-
-.home__hero-trust-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--color-teal-9);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-}
-
-.home__hero-actions {
-  display: flex;
-  gap: 16px;
-}
-
-.home__hero-btn-primary,
-.home__hero-btn-secondary {
-  height: 56px;
-  padding: 0 32px;
-  border-radius: var(--radius-xl);
-  font-weight: 700;
-  font-size: 18px;
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.home__hero-btn-primary {
-  background: var(--color-teal-9);
-  color: white;
-  border: none;
-}
-
-.home__hero-btn-secondary {
-  background: transparent;
-  border: 1px solid var(--color-teal-9);
-  color: var(--color-teal-9);
-}
-
-/* Category bar + search */
-.home__category-row {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 24px;
-}
-
-.home__category-chips {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.home__category-chip {
-  padding: 10px 20px;
-  border-radius: var(--radius-full);
-  border: 1px solid #d9d9d9;
-  background: white;
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--color-text-primary);
-  cursor: pointer;
-}
-
-.home__category-chip--active {
-  background: var(--color-teal-9);
-  border-color: var(--color-teal-9);
-  color: white;
-}
-
-/* Trending section (3 columns) */
-.home__trending {
-  display: grid;
-  grid-template-columns: 484px 1fr 312px;
-  gap: 32px;
-  align-items: start;
-}
-
-@media (max-width: 1200px) {
-  .home__trending {
-    grid-template-columns: 1fr;
+@keyframes home-hero-glow {
+  from {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: translate(-30px, 30px) scale(1.15);
+    opacity: 1;
   }
 }
 
-.home__trending-card {
-  background: white;
-  border: 1px solid #e8e8e8;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-}
-
-.home__trending-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 21px;
-}
-
-.home__trending-card-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.home__trending-card-nav {
-  display: flex;
-  gap: 16px;
-}
-
-.home__trending-card-nav button {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid #e8e8e8;
-  background: white;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.home__trending-image {
-  height: 240px;
-  background: #e8e8e8;
-  margin: 0 21px;
-  border-radius: var(--radius-xl);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #b3b3b3;
-}
-
-.home__trending-body {
-  padding: 21px;
+.home-hero__text {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  text-align: right;
-}
-
-.home__trending-body h3 {
-  margin: 0;
-  font-size: 20px;
-  color: var(--color-text-primary);
-}
-
-.home__trending-body p {
-  margin: 0;
-  font-size: 16px;
-  color: var(--color-text-secondary);
-}
-
-.home__trending-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 17px 21px;
-  border-top: 1px solid #e8e8e8;
-}
-
-.home__trending-price-label {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  text-align: left;
-}
-
-.home__trending-price {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--color-teal-9);
-}
-
-.home__promo-card {
-  margin-top: 24px;
-  background: var(--color-teal-9);
-  border-radius: var(--radius-xl);
-  padding: 24px;
-  display: flex;
   align-items: center;
   gap: 16px;
-  color: white;
-  position: relative;
-  overflow: hidden;
+  max-width: 900px;
 }
 
-.home__promo-card-icon {
-  font-size: 24px;
-}
-
-.home__promo-card-text {
-  text-align: right;
-}
-
-.home__promo-card-text h4 {
-  margin: 0 0 4px;
-  font-size: 20px;
-}
-
-.home__promo-card-text p {
+.home-hero__text h1 {
   margin: 0;
-  font-size: 16px;
-  opacity: 0.9;
+  font-size: 44px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: #ffffff;
 }
 
-.home__carousel {
+.home-hero__text p {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--color-teal-1);
+}
+
+.home-hero__ctas {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 24px;
-  align-items: center;
 }
 
-.home__aside {
-  background: white;
-  border: 1px solid #e8e8e8;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-}
-
-.home__aside-header {
+.home-hero__btn {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 20px 24px;
-  border-bottom: 1px solid #e8e8e8;
-}
-
-.home__aside-title {
-  margin: 0;
+  justify-content: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 24px;
+  border-radius: var(--radius-xl);
+  font-family: var(--sans);
   font-size: 18px;
   font-weight: 700;
-  color: var(--color-text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+  box-sizing: border-box;
 }
 
-.home__aside-list {
-  list-style: none;
-  margin: 0;
-  padding: 8px;
+.home-hero__btn--outline {
+  border: 1px solid #ffffff;
+  color: #ffffff;
+  background: transparent;
+}
+
+.home-hero__btn--outline:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.home-hero__btn--gold {
+  border: none;
+  background: var(--color-yellow);
+  color: #ffffff;
+}
+
+.home-hero__btn--gold:hover {
+  background: #c7ba3f;
+}
+
+.home-hero__search {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 800px;
+  max-width: 100%;
+  padding: 8px 16px 8px 8px;
+  background: #ffffff;
+  border-radius: var(--radius-xl);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.03);
+  box-sizing: border-box;
+}
+
+.home-hero__search-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 20px;
+  background: var(--color-teal-9);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-xl);
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.home-hero__search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 16px;
+  color: var(--color-text-primary);
+  text-align: right;
+}
+
+.home-hero__search-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.home-hero__tags {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.home-hero__tag {
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-full);
+  color: #ffffff;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.home-hero__tag:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.home-hero__tags-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-yellow);
+  white-space: nowrap;
+}
+
+/* ===== Trust items — Figma node 134:6877 ===== */
+
+/* Figma: Frame 1109 — 4 بطاقات بعرض 305px وفجوة 32px (var(--spacing---xl))،
+   ما في أي تراكب مع الـ Hero (كان عندي margin-top سالب غلط، شلته) */
+.home-trust {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+}
+
+.home-trust__card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 16px;
+  background: #ffffff;
+  border: 1px solid var(--color-teal-4);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.03);
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.home-trust__text {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-.home__aside-list a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px;
-  border-radius: 12px;
-  text-decoration: none;
-  color: var(--color-text-primary);
-  font-size: 16px;
-}
-
-.home__aside-list a:hover {
-  background: #fafafa;
-}
-
-.home__aside-more {
-  width: 100%;
-  padding: 16px;
-  border: none;
-  background: none;
-  border-top: 1px solid #e8e8e8;
-  color: var(--color-teal-9);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-/* Quick actions */
-.home__quick-actions {
-  display: flex;
-  gap: 24px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.home__quick-action {
-  width: 312px;
-  max-width: 100%;
-  height: 214px;
-  border-radius: var(--radius-xl);
-  padding: 24px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: flex-end;
-  gap: 8px;
   text-align: right;
-  color: white;
-  cursor: pointer;
-  border: none;
 }
 
-.home__quick-action h3 {
+.home-trust__title {
   margin: 0;
-  font-size: 20px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-primary);
 }
 
-.home__quick-action p {
+.home-trust__sub {
   margin: 0;
   font-size: 14px;
-  opacity: 0.9;
+  font-weight: 500;
+  color: var(--color-text-secondary);
 }
 
-/* Product grid */
-.home__products-header {
+.home-trust__icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  background: var(--color-blue-1);
+}
+
+/* ===== Generic section header (categories / industries / offers) ===== */
+
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.home-section__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 24px;
 }
 
-.home__products-title {
+.home-section__header h2 {
   margin: 0;
   font-size: 24px;
   font-weight: 700;
+  line-height: 1.5;
   color: var(--color-text-primary);
 }
 
-.home__products-grid {
-  display: flex;
-  gap: 24px;
-  overflow-x: auto;
-  padding-bottom: 8px;
+.home-section__title-only {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 48px;
+  color: var(--color-text-primary);
+  text-align: right;
 }
 
-.home__products-grid > * {
-  flex: 0 0 auto;
+/* Figma: عنوان "تصفح حسب الفئة الصناعية" (134:6913) بالذات leading-[48px] بدل الـ 36
+   الافتراضي المستخدم بباقي العناوين متل "تصفح حسب الصناعة" (134:6937) */
+.home-section__header--lh48 h2 {
+  line-height: 48px;
+}
+
+.home-section__link {
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-brand);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.home-section__link--with-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.home-section__link--with-icon span {
+  text-decoration: underline;
+}
+
+/* ===== Category cards — Figma node 134:6910 ===== */
+
+.home-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.home-category-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid var(--color-gray-5);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.03);
+  cursor: pointer;
+  font-family: var(--sans);
+}
+
+.home-category-card:hover {
+  border-color: var(--color-teal-4);
+}
+
+.home-category-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: var(--color-gray-3);
+}
+
+.home-category-card p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  text-align: center;
+}
+
+/* ===== Promo banner — Figma node 134:6925 ===== */
+
+/* Figma: "Promo Section Wrapper" (134:6925) عرضها x=0 width=1440 — يعني full-bleed
+   بعرض الصفحة كامل زي الهيرو والفوتر تماماً، مش محصورة بهامش الـ 60px متل باقي
+   الأقسام. وعندها padding أفقي داخلي 80px، وجواها "Promo Banner Content" (134:6926)
+   بارتفاع ثابت 174px و padding 48px من كل جهة */
+.home-promo {
+  width: 100%;
+  max-width: none;
+  margin: 48px 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, #1c5d70 0%, #134658 45%, #0c2e3c 70%, #1c5d70 100%);
+  background-size: 200% 100%;
+  animation: home-promo-sheen 9s ease-in-out infinite alternate;
+  padding: 0 80px;
+  box-sizing: border-box;
+}
+
+@keyframes home-promo-sheen {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+/* ما لازم تلف/تتكدّس (flex-wrap) إلا بالشاشات الصغيرة فعلاً — كانت wrap دايماً
+   فبيضل الزر والنص يلفوا فوق بعض حتى بعرض ديسكتوب كامل، متل ما ظهر بالصورة */
+.home-promo__inner {
+  display: flex;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 80px;
+  min-height: 200px;
+  padding: 32px 0;
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+}
+
+.home-promo__btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 24px;
+  background: var(--color-yellow);
+  color: #ffffff;
+  border-radius: var(--radius-xl);
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.home-promo__btn:hover {
+  background: #c7ba3f;
+}
+
+.home-promo__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  text-align: right;
+}
+
+.home-promo__text h3 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.home-promo__text p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--color-teal-1);
+}
+
+/* ===== Quick actions — Figma node 134:7116 ===== */
+
+/* Figma: 4 بطاقات بعرض 305px موزّعة بـ justify-content:space-between على حاوية
+   1320px — الفجوة الفعلية بينهم ~33px (مو 20) */
+.home-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 33px;
+}
+
+.home-quick-action {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid var(--color-gray-5);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.03);
+  cursor: pointer;
+  font-family: var(--sans);
+  text-align: right;
+}
+
+.home-quick-action:hover {
+  border-color: var(--color-teal-4);
+}
+
+.home-quick-action__chevron {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.home-quick-action__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.home-quick-action__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.home-quick-action__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.home-quick-action__sub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.home-quick-action__icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: var(--color-gold-1);
+}
+
+/* ===== Industry cards — Figma node 134:6931 ===== */
+
+/* Figma: 6 بطاقات بعرض 196px بمواقع x فعلية (0, 224.8, 449.6...) يعني فجوة ~28.8px،
+   مو 20 */
+.home-industries-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 29px;
+}
+
+.home-industry-card {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 260px;
+  border: none;
+  border-radius: var(--radius-xl);
+  padding: 16px;
+  box-sizing: border-box;
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+/* طبقة التظليل التيل rgba(28,93,112,0.4) بـ mix-blend-mode:multiply فوق الصورة كاملة
+   (134:6939 aria-hidden layer) — كانت ناقصة، عندي بس التدرّج السفلي */
+.home-industry-card__tint {
+  position: absolute;
+  inset: 0;
+  background: rgba(28, 93, 112, 0.4);
+  mix-blend-mode: multiply;
+}
+
+.home-industry-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(16, 56, 68, 0.9) 100%);
+}
+
+.home-industry-card__label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+}
+
+/* ===== Product grids (best offers / top rated) ===== */
+
+/* Figma: بطاقات المنتجات بعرض 305px وفجوة 32px (var(--spacing---xl)) بين كل بطاقة */
+.home-products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+}
+
+/* ===== استجابة الشاشات المتوسطة/الصغيرة ===== */
+
+@media (max-width: 1200px) {
+  .home__container { padding-left: 40px; padding-right: 40px; }
+  .home__container--top { padding-top: 56px; }
+  .home__container--bottom { padding-bottom: 72px; }
+  .home-hero { padding: 72px 40px; }
+  .home-trust { grid-template-columns: repeat(2, 1fr); }
+  .home-categories-grid { grid-template-columns: repeat(2, 1fr); }
+  .home-quick-actions { grid-template-columns: repeat(2, 1fr); }
+  .home-industries-grid { grid-template-columns: repeat(3, 1fr); }
+  .home-products-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 720px) {
+  .home__container { padding-left: 20px; padding-right: 20px; gap: 48px; }
+  .home__container--top { padding-top: 40px; }
+  .home__container--bottom { padding-bottom: 56px; }
+  .home-promo { margin: 40px 0; }
+  .home-hero { padding: 56px 20px; }
+  .home-hero__text h1 { font-size: 30px; }
+  .home-hero__text p { font-size: 16px; }
+  .home-hero__ctas { flex-direction: column; width: 100%; }
+  .home-hero__btn { width: 100%; }
+  .home-hero__search { flex-direction: column; padding: 12px; height: auto; }
+  .home-hero__search-btn { width: 100%; }
+  .home-trust { grid-template-columns: 1fr; margin-top: 0; }
+  .home-categories-grid { grid-template-columns: 1fr 1fr; }
+  .home-quick-actions { grid-template-columns: 1fr; }
+  .home-industries-grid { grid-template-columns: repeat(2, 1fr); }
+  .home-products-grid { grid-template-columns: 1fr; }
+  .home-promo { padding: 0 24px; }
+  .home-promo__inner { flex-direction: column; align-items: flex-end; padding: 32px 24px; min-height: auto; }
+  .home-promo__text h3 { font-size: 24px; }
+  .home-section__header { flex-wrap: wrap; gap: 12px; }
 }

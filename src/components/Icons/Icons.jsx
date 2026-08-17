@@ -9,6 +9,46 @@ const base = {
   strokeLinejoin: 'round',
 }
 
+// أيقونات دخول عبر جهات خارجية (Google / Apple / Facebook) — بألوانها الحقيقية، مش currentColor
+export const GoogleIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className}>
+    <path
+      fill="#4285F4"
+      d="M23.52 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.87c2.27-2.09 3.58-5.17 3.58-8.82Z"
+    />
+    <path
+      fill="#34A853"
+      d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.08.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.09A11.998 11.998 0 0 0 12 24Z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.27 14.28a7.2 7.2 0 0 1 0-4.56V6.63H1.27a12.01 12.01 0 0 0 0 10.74l4-3.09Z"
+    />
+    <path
+      fill="#EA4335"
+      d="M12 4.75c1.76 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.27 6.63l4 3.09C6.22 6.86 8.87 4.75 12 4.75Z"
+    />
+  </svg>
+)
+
+export const FacebookIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className}>
+    <path
+      fill="#1877F2"
+      d="M24 12.07C24 5.71 18.63.5 12 .5S0 5.71 0 12.07C0 17.8 4.39 22.53 10.13 23.5v-8.06H7.08v-3.37h3.05V9.41c0-3.03 1.79-4.71 4.53-4.71 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.94-1.95 1.9v2.26h3.32l-.53 3.37h-2.79V23.5C19.61 22.53 24 17.8 24 12.07Z"
+    />
+  </svg>
+)
+
+export const AppleIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className}>
+    <path
+      fill="#111"
+      d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09Zm3.61-3.325c.833-1.014 1.404-2.424 1.245-3.831-1.207.052-2.662.805-3.52 1.818-.767.896-1.443 2.338-1.26 3.714 1.34.104 2.71-.688 3.535-1.701Z"
+    />
+  </svg>
+)
+
 export const MicIcon = ({ size = 18, className }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
     <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
@@ -17,9 +57,76 @@ export const MicIcon = ({ size = 18, className }) => (
   </svg>
 )
 
+export const CheckIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
+    <path d="M20 6 9 17l-5-5" />
+  </svg>
+)
+
+export const MailIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
+    <rect x="2.5" y="4.5" width="19" height="15" rx="3" />
+    <path d="m3.5 6 8.5 6.5L20.5 6" />
+  </svg>
+)
+
+export const CheckCircleIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
+    <circle cx="12" cy="12" r="9.5" />
+    <path d="m8 12.5 2.7 2.7L16.5 9" />
+  </svg>
+)
+
+export const LockIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
+    <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+    <path d="M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5" />
+    <path d="M12 14.5v3" />
+  </svg>
+)
+
+export const VideoIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
+    <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+    <rect x="2" y="6" width="14" height="12" rx="2" />
+  </svg>
+)
+
+export const RetakeIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+    <path d="M3 3v5h5" />
+  </svg>
+)
+
+export const ScreenShareIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <rect x="2.5" y="4" width="19" height="12.5" rx="2.5" />
+    <path d="M8.5 20.5h7" />
+    <path d="M12 16.5v4" />
+    <path d="M12 12.5V7.5" />
+    <path d="M9.5 10 12 7.5 14.5 10" />
+  </svg>
+)
+
+export const CameraIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
+    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+    <circle cx="12" cy="13" r="3" />
+  </svg>
+)
+
 export const StopIcon = ({ size = 18, className }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
     <rect x="6" y="6" width="12" height="12" rx="2" />
+  </svg>
+)
+
+export const WarningIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
+    <path d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+    <line x1="12" x2="12" y1="9" y2="13" />
+    <line x1="12" x2="12.01" y1="17" y2="17" />
   </svg>
 )
 
@@ -183,6 +290,13 @@ export const TrashIcon = ({ size = 16, className }) => (
   </svg>
 )
 
+export const PencilIcon = ({ size = 16, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
+    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+    <path d="m15 5 4 4" />
+  </svg>
+)
+
 export const MoreVerticalIcon = ({ size = 16, className }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
     <circle cx="12" cy="5" r="1" />
@@ -196,6 +310,46 @@ export const DownloadIcon = ({ size = 18, className }) => (
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
     <polyline points="7 10 12 15 17 10" />
     <line x1="12" x2="12" y1="15" y2="3" />
+  </svg>
+)
+
+export const ShareIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
+    <circle cx="18" cy="5" r="3" />
+    <circle cx="6" cy="12" r="3" />
+    <circle cx="18" cy="19" r="3" />
+    <line x1="8.6" x2="15.4" y1="10.5" y2="6.5" />
+    <line x1="8.6" x2="15.4" y1="13.5" y2="17.5" />
+  </svg>
+)
+
+export const ExternalLinkIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
+    <path d="M15 3h6v6" />
+    <path d="M10 14 21 3" />
+    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+  </svg>
+)
+
+export const BookmarkIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
+    <path d="M19 21 12 16l-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" />
+  </svg>
+)
+
+export const RefreshIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
+    <path d="M3 12a9 9 0 0 1 15.36-6.36L21 8" />
+    <path d="M21 3v5h-5" />
+    <path d="M21 12a9 9 0 0 1-15.36 6.36L3 16" />
+    <path d="M8 16H3v5" />
+  </svg>
+)
+
+export const CopyIcon = ({ size = 18, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className}>
+    <rect x="9" y="9" width="13" height="13" rx="2" />
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
   </svg>
 )
 

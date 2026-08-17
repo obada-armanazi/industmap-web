@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>IndustMap Card Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 40px;
+    background: #f4f4f6;
+    font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    justify-content: center;
+    align-items: center;
+  }
+  .card {
+    width: 380px;
+    height: 240px;
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #123f4c 0%, #1C5D70 55%, #2a7f96 100%);
+    box-shadow: 0 20px 40px rgba(28,93,112,0.35);
+    color: #fff;
+  }
+  .glow {
+    position: absolute;
+    top: -60px;
+    right: -40px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: rgba(214,199,72,0.12);
+  }
+  .brand {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    font-size: 12px;
+    letter-spacing: 3px;
+    opacity: 0.95;
+    font-weight: 600;
+    color: #D6C748;
+  }
+  .sample-tag {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    font-size: 9px;
+    letter-spacing: 1px;
+    opacity: 0.7;
+  }
+  .chip {
+    position: absolute;
+    top: 90px;
+    left: 28px;
+    width: 46px;
+    height: 34px;
+    border-radius: 6px;
+    background: linear-gradient(135deg,#f2e9a8 0%,#D6C748 45%,#a8992e 100%);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25), inset 0 1px 2px rgba(255,255,255,0.5);
+    background-image:
+      linear-gradient(135deg,#f2e9a8 0%,#D6C748 45%,#a8992e 100%),
+      linear-gradient(rgba(0,0,0,0.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.35) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 33.3%, 33.3% 100%;
+    background-position: 0 0, 0 3px, 3px 0;
+    background-repeat: no-repeat, repeat-y, repeat-x;
+  }
+  .number {
+    position: absolute;
+    top: 150px;
+    left: 28px;
+    font-size: 20px;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+  .name {
+    position: absolute;
+    bottom: 24px;
+    left: 28px;
+    font-size: 14px;
+    letter-spacing: 2px;
+    font-weight: 600;
+  }
+  .valid-bottom {
+    position: absolute;
+    bottom: 24px;
+    right: 28px;
+    text-align: right;
+  }
+  .valid-bottom .label { font-size: 7px; opacity: 0.7; letter-spacing: 1px; }
+  .valid-bottom .value { font-size: 13px; font-weight: 700; color: #D6C748; }
+  .stripe {
+    position: absolute;
+    top: 26px;
+    left: 0;
+    width: 100%;
+    height: 38px;
+    background: #1a1a1a;
+  }
+  .sig {
+    position: absolute;
+    top: 96px;
+    left: 28px;
+    width: 260px;
+    height: 34px;
+    background: repeating-linear-gradient(0deg, #f4ecd8, #f4ecd8 3px, #e8dcc0 3px, #e8dcc0 4px);
+    border-radius: 2px 0 0 2px;
+  }
+  .sig-label {
+    position: absolute;
+    top: 82px;
+    left: 28px;
+    font-size: 7px;
+    letter-spacing: 1px;
+    opacity: 0.75;
+  }
+  .cvv {
+    position: absolute;
+    top: 96px;
+    left: 288px;
+    width: 64px;
+    height: 34px;
+    background: #fff;
+    color: #111;
+    border-radius: 0 2px 2px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow: -1px 0 2px rgba(0,0,0,0.15);
+  }
+  .back-logo {
+    position: absolute;
+    top: 150px;
+    right: 28px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    opacity: 0.9;
+    color: #D6C748;
+  }
+  .footnote {
+    position: absolute;
+    bottom: 24px;
+    left: 28px;
+    right: 28px;
+    font-size: 8px;
+    line-height: 1.5;
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+
+  <!-- FRONT -->
+  <div class="card">
+    <div class="glow"></div>
+    <div class="brand">INDUSTMAP</div>
+    <div class="sample-tag">SAMPLE / معلومات مؤقتة</div>
+    <div class="chip"></div>
+    <div class="number">1234&nbsp;5678&nbsp;9123&nbsp;4567</div>
+    <div class="name">JOHN DOE</div>
+    <div class="valid-bottom">
+      <div class="label">VALID THRU</div>
+      <div class="value">10/28</div>
+    </div>
+  </div>
+
+  <!-- BACK -->
+  <div class="card">
+    <div class="stripe"></div>
+    <div class="sig-label">AUTHORISED SIGNATURE</div>
+    <div class="sig"></div>
+    <div class="cvv">123</div>
+    <div class="back-logo">INDUSTMAP</div>
+    <div class="footnote">
+      هذه بيانات مؤقتة لأغراض العرض فقط — Placeholder data for preview purposes only. Industrial mapping platform, sample card design.
+    </div>
+  </div>
+
+</body>
+</html>

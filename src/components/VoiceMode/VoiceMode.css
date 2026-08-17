@@ -1,124 +1,331 @@
+/* شاشة وضع الصوت الكاملة — متل ChatGPT بس بألوان Industmap الفاتحة:
+   شارة "مكالمة مباشرة" فوق + آخر تبادل من المحادثة + أفاتار الخبير بالنص + حالة/موجة + أزرار تحكم */
+
 .voice-mode {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 200;
+  z-index: 20;
   background: #ffffff;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 40px;
+  overflow: hidden;
+  padding: 24px 20px 0;
 }
 
-.voice-mode__close {
+/* لمسة خلفية ناعمة خفيفة (نفس روح خلفية صفحة الشات) — زخرفة بس، بدون تأثير على المحتوى */
+.voice-mode__waves {
   position: absolute;
-  top: 24px;
-  left: 24px;
-  background: #eef2f3;
-  border: none;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(240, 193, 75, 0.14), transparent 40%),
+    radial-gradient(circle at 95% 85%, rgba(23, 75, 89, 0.08), transparent 45%);
+}
+
+/* ===== شارة "مكالمة صوتية مباشرة" أعلى الشاشة (وسط) ===== */
+.voice-mode__badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f4f5;
   color: #174b59;
-  width: 40px;
-  height: 40px;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 999px;
+  z-index: 2;
+  flex-shrink: 0;
+  margin-bottom: 18px;
+}
+
+.voice-mode__badge-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
+  background: #1b8a5a;
+  animation: voice-badge-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes voice-badge-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ===== سجل المحادثة الجارية — تحت الحالة/الموجة، بياخد الباقي من المساحة وقابل للتمرير ===== */
+.voice-mode__transcript {
+  width: 100%;
+  max-width: 520px;
+  margin-top: 30px;
+  padding-bottom: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.voice-mode__transcript-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.voice-mode__transcript-row--user {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.voice-mode__transcript-row--assistant {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.voice-mode__transcript-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8a99a0;
+}
+
+.voice-mode__transcript-name-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1b8a5a;
+}
+
+.voice-mode__transcript-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #17303a;
+}
+
+/* ===== صورة الخبير (الأفاتار) بفريم دائري بنص الشاشة =====
+   ثابتة بالوضع العادي، وقت الحكي: الفريم والصورة بينبضو (بيكبرو وبيصغرو)
+   وبتطلع موجات اهتزاز (ripples) متمددة من حواليها */
+
+.voice-mode__avatar {
+  position: relative;
+  z-index: 2;
+  width: 130px;
+  height: 130px;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  flex-shrink: 0;
 }
 
-.voice-mode__close:hover {
-  background: #e2e8ea;
-}
-
-/* ===== الدائرة المتحركة ===== */
-
-.voice-mode__orb {
+/* الفريم الدائري: حلقة تركواز + حلقة ذهبية خفيفة من جوا */
+.voice-mode__avatar-frame {
   position: relative;
-  width: 260px;
-  height: 260px;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   overflow: hidden;
-  isolation: isolate;
-  box-shadow: 0 0 70px rgba(23, 75, 89, 0.14);
-  animation: voice-orb-breathe 2.6s ease-in-out infinite;
+  border: 4px solid #174b59;
+  box-shadow:
+    inset 0 0 0 3px #f0c14b,
+    0 8px 28px rgba(23, 75, 89, 0.25);
+  background: #ffffff;
+  transition: box-shadow 0.35s ease;
 }
 
-.voice-mode__orb::before {
-  content: '';
-  position: absolute;
-  inset: -25%;
-  background: conic-gradient(from 0deg, #f0c14b, #174b59, #1c5d70, #977547, #f0c14b);
-  filter: blur(18px) saturate(1.2);
-  animation: voice-orb-spin 6s linear infinite;
+.voice-mode__avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
-.voice-mode__orb-core {
+/* موجات الاهتزاز حوالي الفريم — مخفية افتراضياً، بتشتغل وقت الحكي */
+.voice-mode__ripple {
   position: absolute;
-  inset: 14%;
+  inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55) 60%);
-  backdrop-filter: blur(2px);
+  border: 3px solid rgba(23, 75, 89, 0.45);
+  opacity: 0;
+  pointer-events: none;
 }
 
-@keyframes voice-orb-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(-360deg);
-  }
-}
-
-@keyframes voice-orb-breathe {
+/* نبض الحجم (الفريم + الصورة سوا) */
+@keyframes voice-avatar-pulse {
   0%,
   100% {
     transform: scale(1);
   }
   50% {
-    transform: scale(1.06);
+    transform: scale(1.09);
   }
 }
 
-/* حالات مختلفة: بتسمع / عم يفكر / عم يحكي / خامل */
-.voice-mode__orb--idle {
-  opacity: 0.8;
-}
-.voice-mode__orb--idle::before {
-  animation-duration: 10s;
-}
-
-.voice-mode__orb--listening {
-  animation-duration: 1.6s;
-  box-shadow: 0 0 90px rgba(23, 75, 89, 0.22);
-}
-.voice-mode__orb--listening::before {
-  animation-duration: 5s;
+/* الموجة: بتبلش بحجم الفريم وبتتمدد لبرا وبتختفي */
+@keyframes voice-ripple-expand {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
 }
 
-.voice-mode__orb--thinking {
-  animation-duration: 1s;
-}
-.voice-mode__orb--thinking::before {
-  animation-duration: 2.2s;
+/* اهتزاز خفيف جداً للفريم وقت الحكي (يمين/يسار) */
+@keyframes voice-avatar-shake {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: 0.8deg;
+  }
+  75% {
+    rotate: -0.8deg;
+  }
 }
 
-.voice-mode__orb--speaking {
-  animation-duration: 1.2s;
-  box-shadow: 0 0 100px rgba(240, 193, 75, 0.35);
+/* ===== الحالات ===== */
+
+.voice-mode__avatar--idle {
+  opacity: 0.92;
 }
-.voice-mode__orb--speaking::before {
-  animation-duration: 3.2s;
+
+/* بيسمعك: توهج هادئ حوالي الفريم */
+.voice-mode__avatar--listening .voice-mode__avatar-frame {
+  box-shadow:
+    inset 0 0 0 4px #f0c14b,
+    0 0 60px rgba(23, 75, 89, 0.45);
+}
+
+/* عم يفكر: حلقة ذهبية بتنبض ببطء حوالي الفريم */
+.voice-mode__avatar--thinking .voice-mode__ripple--1 {
+  border-color: rgba(240, 193, 75, 0.6);
+  animation: voice-ripple-expand 1.6s ease-out infinite;
+}
+
+/* عم يحكي: نبض حجم + اهتزاز خفيف + 3 موجات متتالية حواليه */
+.voice-mode__avatar--speaking {
+  animation:
+    voice-avatar-pulse 1.1s ease-in-out infinite,
+    voice-avatar-shake 0.35s ease-in-out infinite;
+}
+
+.voice-mode__avatar--speaking .voice-mode__avatar-frame {
+  box-shadow:
+    inset 0 0 0 4px #f0c14b,
+    0 0 80px rgba(240, 193, 75, 0.5);
+}
+
+.voice-mode__avatar--speaking .voice-mode__ripple--1 {
+  animation: voice-ripple-expand 1.4s ease-out infinite;
+}
+
+.voice-mode__avatar--speaking .voice-mode__ripple--2 {
+  animation: voice-ripple-expand 1.4s ease-out 0.45s infinite;
+}
+
+.voice-mode__avatar--speaking .voice-mode__ripple--3 {
+  animation: voice-ripple-expand 1.4s ease-out 0.9s infinite;
+  border-color: rgba(240, 193, 75, 0.5);
 }
 
 .voice-mode__status {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   color: #6d7d83;
-  font-size: 16px;
-  margin: 0;
+  font-size: 15px;
+  margin: 26px 0 0;
+  text-align: center;
 }
 
-.voice-mode__mic {
-  width: 68px;
-  height: 68px;
+.voice-mode__status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #174b59;
+  flex-shrink: 0;
+}
+
+/* مؤشر الموجة الصوتية الصغير تحت الحالة مباشرة — كبسولة فيها أعمدة بتتحرك */
+.voice-mode__wave {
+  z-index: 2;
+  height: 40px;
+  min-width: 90px;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.voice-mode__wave span {
+  width: 4px;
+  height: 8px;
+  border-radius: 999px;
+  background: #174b59;
+  opacity: 0.35;
+}
+
+.voice-mode__wave.is-active span {
+  opacity: 1;
+  animation: voice-wave-bounce 0.9s ease-in-out infinite;
+}
+
+.voice-mode__wave.is-active span:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.voice-mode__wave.is-active span:nth-child(3) {
+  animation-delay: 0.24s;
+}
+.voice-mode__wave.is-active span:nth-child(4) {
+  animation-delay: 0.36s;
+}
+.voice-mode__wave.is-active span:nth-child(5) {
+  animation-delay: 0.48s;
+}
+
+@keyframes voice-wave-bounce {
+  0%,
+  100% {
+    height: 8px;
+  }
+  50% {
+    height: 22px;
+  }
+}
+
+/* ===== شريط التحكم السفلي: أزرار دائرية متل المرجع ===== */
+
+.voice-mode__controls {
+  position: absolute;
+  bottom: 36px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 20px;
+  z-index: 2;
+}
+
+.voice-mode__ctrl {
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   border: none;
   background: #f1f4f5;
@@ -127,18 +334,68 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: background 0.15s ease;
 }
 
-.voice-mode__mic:hover {
+.voice-mode__ctrl:hover {
   background: #e6ebec;
 }
 
-.voice-mode__mic.is-listening {
+.voice-mode__ctrl--mic.is-listening {
   background: #174b59;
   color: #fff;
 }
 
-.voice-mode__mic:disabled {
+.voice-mode__ctrl--mic:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.voice-mode__ctrl--close {
+  background: #17303a;
+  color: #fff;
+}
+
+.voice-mode__ctrl--close:hover {
+  background: #22424f;
+}
+
+/* ===================== الاستجابة للشاشات الصغيرة ===================== */
+
+@media (max-width: 480px) {
+  .voice-mode__badge {
+    font-size: 11.5px;
+    padding: 7px 12px;
+    margin-bottom: 14px;
+  }
+
+  .voice-mode__transcript {
+    max-width: 100%;
+    margin-top: 20px;
+    gap: 16px;
+  }
+
+  .voice-mode__transcript-text {
+    font-size: 13px;
+  }
+
+  .voice-mode__avatar {
+    width: 108px;
+    height: 108px;
+  }
+
+  .voice-mode__status {
+    font-size: 13.5px;
+    margin-top: 20px;
+  }
+
+  .voice-mode__controls {
+    bottom: 26px;
+    gap: 10px;
+  }
+
+  .voice-mode__ctrl {
+    width: 48px;
+    height: 48px;
+  }
 }

@@ -1,0 +1,246 @@
+/* Figma node 96:10092 "Manufacturer Card Item" — قيم مطابقة تماماً لما رجعه get_design_context */
+
+.mcw {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 32px;
+  width: 100%;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid var(--color-teal-4);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 4px 8px rgba(16, 56, 68, 0.05);
+  box-sizing: border-box;
+}
+
+.mcw__top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+  width: 100%;
+}
+
+.mcw__matching-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-blue-1);
+  color: var(--color-text-brand);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mcw__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+}
+
+.mcw__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+}
+
+.mcw__header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.mcw__trust-ratings {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mcw__review-count {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.mcw__rating-value-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  width: 36px;
+}
+
+.mcw__rating-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.mcw__name-stack {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mcw__verified-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-lg);
+  background: var(--color-green-2);
+  color: var(--color-green-9);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mcw__name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  max-width: 235px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mcw__origin-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mcw__category {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.mcw__divider {
+  font-size: 12px;
+  color: var(--color-gray-4);
+}
+
+.mcw__country {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mcw__country-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.mcw-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 14px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.mcw-flag__stripe {
+  width: 10px;
+  height: 2px;
+}
+
+.mcw__desc {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  max-width: 369px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mcw__certs-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mcw__cert-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-lg);
+  background: var(--color-blue-1);
+  color: var(--color-blue-dark);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mcw__certs-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-brand);
+  white-space: nowrap;
+}
+
+.mcw__avatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-gray-4);
+  overflow: hidden;
+}
+
+.mcw__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mcw__cta {
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 24px;
+  background: var(--color-teal-8);
+  color: var(--color-text-inverse);
+  border: none;
+  border-radius: var(--radius-xl);
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  box-sizing: border-box;
+}
+
+.mcw__cta:hover {
+  background: var(--color-teal-9);
+}
+
+/* الشاشات الصغيرة — الوصف والاسم ما بيصير عندهم عرض ثابت مشان ما يفيضوا عن حدود الكرت */
+@media (max-width: 640px) {
+  .mcw__name,
+  .mcw__desc {
+    max-width: 100%;
+    white-space: normal;
+  }
+}

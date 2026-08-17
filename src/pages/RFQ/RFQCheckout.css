@@ -1,0 +1,10 @@
+/* كرت "تفاصيل الطلب" أعلى خطوة الفوترة — عرض بسيط لاسم المنتج والمورد
+   والكمية، بنفس لغة الحدود والزوايا تبع بواقي كروت .checkout-card */
+.rfqk-product {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 18px; border: 1px solid #eef2f2; border-radius: 14px; background: #fafcfc;
+}
+.rfqk-product strong { display: block; color: #195766; font-size: 16px; }
+.rfqk-product small { color: #8a8f90; font-size: 13px; }
+.rfqk-product__qty { color: #43494b; font-weight: 700; font-size: 14px; white-space: nowrap; }
+@media (max-width: 560px) { .rfqk-product { flex-direction: column; align-items: flex-start; } }

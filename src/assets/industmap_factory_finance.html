@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Industmap — ماليات المصنع</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --teal-1:#123f4c; --teal-2:#1C5D70; --teal-3:#2a7f96;
+  --gold:#D6C748; --gold-2:#b8a938;
+  --ink:#17303a; --muted:#5c6f76; --soft:#97a5aa;
+  --line:#e4ebee; --bg:#eef3f8; --card:#fff;
+  --ok:#1b8a5a; --ok-bg:#e6f5ee;
+  --warn:#b8860b; --warn-bg:#fdf6e3;
+  --err:#c94b4b; --err-bg:#fbeaea;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 70px}
+
+/* رأس */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand__mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--teal-1),var(--teal-3));
+  display:grid;place-items:center;color:var(--gold);font-weight:800;font-family:'Poppins';font-size:18px}
+.brand__t h1{margin:0;font-size:20px;font-weight:800}
+.brand__t p{margin:2px 0 0;font-size:12.5px;color:var(--soft)}
+.who{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:6px 8px 6px 14px;font-size:13px;font-weight:700}
+.who span{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--teal-2),var(--teal-3));
+  color:#fff;display:grid;place-items:center;font-size:13px}
+
+/* ===== المحفظة: جيب + بطاقة طالعة منه ===== */
+.walletzone{display:grid;grid-template-columns:400px 1fr;gap:22px;align-items:start;margin-bottom:24px}
+.pocket{position:relative;padding-top:58px}
+/* البطاقة الطالعة من الجيب */
+.peek{position:absolute;top:0;left:16px;right:16px;height:150px;border-radius:16px;padding:16px 20px;color:#fff;
+  background:linear-gradient(135deg,#2a7f96 0%,#3d9db5 55%,#57b3c9 100%);
+  box-shadow:0 10px 22px rgba(28,93,112,.28)}
+.peek__row{display:flex;justify-content:space-between;align-items:flex-start}
+.peek__name{font-size:14px;font-weight:700;letter-spacing:.5px;opacity:.95}
+.peek__brand{font-family:'Poppins';font-size:11px;font-weight:700;letter-spacing:2px;color:var(--gold)}
+.peek__num{font-family:'Poppins';font-size:13px;letter-spacing:1.5px;margin-top:7px;opacity:.9}
+/* جسم الجيب */
+.pouch{position:relative;z-index:2;border-radius:20px;padding:24px 24px 22px;color:#fff;overflow:hidden;
+  background:linear-gradient(160deg,var(--teal-2) 0%,var(--teal-1) 100%);
+  box-shadow:0 20px 42px rgba(18,63,76,.4), inset 0 1px 0 rgba(255,255,255,.14)}
+.pouch::before{content:'';position:absolute;inset:9px;border:1.5px dashed rgba(255,255,255,.16);border-radius:14px;pointer-events:none}
+.pouch::after{content:'';position:absolute;top:-70px;left:-50px;width:220px;height:220px;border-radius:50%;
+  background:rgba(214,199,72,.13)}
+.pouch__lb{position:relative;z-index:1;font-size:12.5px;opacity:.8}
+.pouch__bal{position:relative;z-index:1;font-family:'Poppins';font-size:34px;font-weight:700;margin:4px 0 16px;letter-spacing:.5px}
+.pouch__bal small{font-size:15px;opacity:.7;font-weight:500}
+.pouch__acts{position:relative;z-index:1;display:flex;align-items:center;gap:9px}
+.iconbtn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);
+  color:#fff;cursor:pointer;display:grid;place-items:center;font-size:15px;transition:.18s}
+.iconbtn:hover{background:rgba(255,255,255,.24)}
+
+/* بطاقات جانبية للمحفظة */
+.wside{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.wcard small{font-size:12px;color:var(--soft);font-weight:600;display:flex;align-items:center;gap:6px}
+.wcard b{display:block;font-family:'Poppins';font-size:22px;font-weight:600;margin-top:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot--hold{background:var(--warn)}.dot--wd{background:var(--teal-3)}
+.dot--in{background:var(--ok)}.dot--out{background:var(--err)}
+
+/* أزرار */
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:13.5px;border-radius:999px;
+  padding:11px 20px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.18s;white-space:nowrap}
+.btn--gold{background:linear-gradient(90deg,var(--gold-2),var(--gold));color:#1a1a1a}
+.btn--gold:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn--ghostw{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn--ghostw:hover{background:rgba(255,255,255,.26)}
+.btn--line{background:#fff;color:var(--teal-2);border:1.5px solid var(--teal-2)}
+.btn--line:hover{background:var(--teal-2);color:#fff}
+.btn--soft{background:#f1f5f7;color:var(--muted)}
+.btn--soft:hover{background:#e6edf0}
+.btn--sm{padding:7px 14px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:none}
+
+/* تبويبات */
+.tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px;
+  margin-bottom:18px;width:fit-content;max-width:100%;overflow-x:auto}
+.tab{border:none;background:transparent;font-family:inherit;font-size:13px;font-weight:700;color:var(--muted);
+  padding:9px 18px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.18s}
+.tab.on{background:linear-gradient(135deg,var(--teal-1),var(--teal-3));color:#fff}
+
+/* لوح */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:18px}
+.panel__h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel__h h2{margin:0;font-size:16px;font-weight:800}
+.panel__h p{margin:3px 0 0;font-size:12.5px;color:var(--soft)}
+
+/* رسم بياني */
+.chart{display:flex;align-items:flex-end;gap:10px;height:180px;padding-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bar i{width:100%;max-width:42px;border-radius:8px 8px 3px 3px;display:block;position:relative;cursor:pointer;
+  background:linear-gradient(180deg,var(--teal-3),var(--teal-1));transition:height .7s cubic-bezier(.2,.9,.3,1),filter .2s}
+.bar i:hover{filter:brightness(1.18)}
+.bar i::after{content:attr(data-v);position:absolute;top:-24px;left:50%;transform:translateX(-50%);background:var(--ink);
+  color:#fff;font-size:10.5px;padding:3px 7px;border-radius:6px;white-space:nowrap;opacity:0;transition:.18s;font-family:'Poppins'}
+.bar i:hover::after{opacity:1}
+.bar span{font-size:11.5px;color:var(--soft);font-weight:600}
+
+/* أدوات */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{display:flex;align-items:center;gap:8px;background:#f7fafb;border:1px solid var(--line);border-radius:10px;
+  padding:8px 13px;min-width:200px;flex:1;max-width:280px}
+.search input{border:none;background:transparent;outline:none;font-family:inherit;font-size:13px;width:100%;color:var(--ink)}
+.seg{display:flex;gap:4px;background:#f1f5f7;border-radius:999px;padding:4px}
+.seg button{border:none;background:transparent;font-family:inherit;font-size:12px;font-weight:700;color:var(--muted);
+  padding:6px 14px;border-radius:999px;cursor:pointer;transition:.15s}
+.seg button.on{background:#fff;color:var(--teal-2);box-shadow:0 1px 4px rgba(0,0,0,.07)}
+
+/* جداول */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f7fafb;color:var(--muted);font-weight:800;font-size:12.5px;text-align:right;padding:12px 14px;white-space:nowrap}
+td{padding:12px 14px;border-top:1px solid #f0f4f5;white-space:nowrap}
+tbody tr:hover{background:#fafcfd}
+tfoot td{background:#f7fafb;font-weight:800;border-top:2px solid var(--line)}
+.amt{font-family:'Poppins';font-weight:600}
+.amt--in{color:var(--ok)}.amt--out{color:var(--err)}
+.st{font-size:11.5px;font-weight:700;padding:3px 11px;border-radius:999px;display:inline-block}
+.st--ok{background:var(--ok-bg);color:var(--ok)}
+.st--wait{background:var(--warn-bg);color:var(--warn)}
+.st--no{background:var(--err-bg);color:var(--err)}
+.st--hold{background:#eef2f4;color:var(--muted)}
+.empty{text-align:center;padding:34px;color:var(--soft);font-size:13px}
+/* سهم الاتجاه بجدول الأرباح */
+.trend{display:inline-flex;align-items:center;gap:4px;font-family:'Poppins';font-weight:600;font-size:12.5px}
+.trend--up{color:var(--ok)}.trend--down{color:var(--err)}.trend--flat{color:var(--soft)}
+.spark{display:inline-block;width:64px;height:20px;vertical-align:middle}
+
+/* ===== صفحة إنشاء طلب سحب ===== */
+.steps{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.stp{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--soft)}
+.stp b{width:26px;height:26px;border-radius:50%;background:#e4ebee;color:var(--soft);display:grid;place-items:center;font-size:12px}
+.stp.on{color:var(--ink)} .stp.on b{background:linear-gradient(135deg,var(--teal-1),var(--teal-3));color:#fff}
+.stp.done b{background:var(--ok);color:#fff}
+.stpline{flex:1;max-width:60px;height:2px;background:var(--line);border-radius:2px}
+
+.f{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.f label{font-size:12.5px;font-weight:700;color:var(--muted)}
+.f input,.f select{height:46px;border:1.5px solid var(--line);border-radius:11px;padding:0 14px;font-family:inherit;
+  font-size:14px;color:var(--ink);outline:none;background:#fff;transition:.18s;width:100%}
+.f input:focus,.f select:focus{border-color:var(--teal-2);box-shadow:0 0 0 3px rgba(28,93,112,.1)}
+.f .err{font-size:11.5px;color:var(--err);font-weight:600;display:none}
+.f.bad input{border-color:var(--err)} .f.bad .err{display:block}
+.bigamt{font-family:'Poppins';font-size:26px!important;font-weight:600;height:62px!important;text-align:center;letter-spacing:1px}
+.quick{display:flex;gap:7px;flex-wrap:wrap}
+.quick button{border:1px solid var(--line);background:#f7fafb;font-family:inherit;font-size:12px;font-weight:700;
+  color:var(--muted);padding:7px 15px;border-radius:999px;cursor:pointer;transition:.15s}
+.quick button:hover{border-color:var(--teal-2);color:var(--teal-2);background:#fff}
+
+/* اختيار طريقة السحب */
+.mlist{display:flex;flex-direction:column;gap:11px}
+.m{display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid var(--line);border-radius:15px;
+  padding:15px 17px;cursor:pointer;transition:.18s;text-align:right;font-family:inherit;width:100%}
+.m:hover{border-color:#cbd6da;transform:translateY(-1px);box-shadow:0 6px 16px rgba(23,48,58,.07)}
+.m.on{border-color:var(--teal-2);background:rgba(28,93,112,.04);box-shadow:0 6px 18px rgba(28,93,112,.1)}
+.m__ic{width:44px;height:44px;border-radius:12px;background:#f1f5f7;display:grid;place-items:center;font-size:19px;flex-shrink:0;transition:.18s}
+.m.on .m__ic{background:linear-gradient(135deg,var(--teal-1),var(--teal-3));color:#fff}
+.m__t{flex:1;min-width:0}
+.m__t b{display:block;font-size:14px;font-weight:800}
+.m__t small{font-size:12px;color:var(--soft)}
+.m__r{width:20px;height:20px;border-radius:50%;border:2px solid #cfd9de;flex-shrink:0;position:relative;transition:.18s}
+.m.on .m__r{border-color:var(--teal-2)}
+.m.on .m__r::after{content:'';position:absolute;inset:3px;border-radius:50%;background:linear-gradient(135deg,var(--teal-1),var(--teal-3))}
+
+.rev{background:#f7fafb;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.rev__r{display:flex;justify-content:space-between;padding:7px 0;font-size:13.5px;color:var(--muted)}
+.rev__r b{color:var(--ink);font-weight:700}
+.rev__t{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:14px;
+  border-top:2px solid var(--line);font-size:14px;color:var(--muted)}
+.rev__t b{font-family:'Poppins';font-size:24px;font-weight:700;color:var(--teal-2)}
+.note{background:var(--warn-bg);border:1px solid #f0e2bb;color:#6b5518;font-size:12.5px;line-height:1.8;
+  padding:12px 15px;border-radius:12px;margin-bottom:18px}
+.acts{display:flex;gap:11px}
+.acts .btn{flex:1}
+
+/* نجاح */
+.done{text-align:center;padding:20px 10px}
+.done__ic{width:64px;height:64px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;
+  font-size:30px;margin:0 auto 16px;animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+.done h3{margin:0 0 6px;font-size:19px;font-weight:800}
+.done p{margin:0 0 20px;font-size:13.5px;color:var(--muted);line-height:1.8}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);
+  color:#fff;padding:13px 22px;border-radius:999px;font-size:13.5px;font-weight:600;z-index:60;transition:.3s;
+  pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--ok)}
+.hide{display:none!important}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
+@media(max-width:980px){
+  .walletzone{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .wside{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="brand">
+      <div class="brand__mark">IM</div>
+      <div class="brand__t"><h1>ماليات المصنع</h1><p>المحفظة · الإيرادات · الأرباح · السحوبات</p></div>
+    </div>
+    <div class="who"><span>م</span> مصنع الأمل للأثاث</div>
+  </div>
+
+  <!-- ===== المحفظة ===== -->
+  <div class="walletzone">
+    <div class="pocket">
+      <!-- البطاقة الطالعة من الجيب -->
+      <div class="peek">
+        <div class="peek__row">
+          <span class="peek__name">مصنع الأمل للأثاث</span>
+          <span class="peek__brand">INDUSTPAY</span>
+        </div>
+        <div class="peek__num">•••• •••• •••• 4192</div>
+      </div>
+      <!-- جسم الجيب -->
+      <div class="pouch">
+        <div class="pouch__lb">الرصيد المتاح للسحب</div>
+        <div class="pouch__bal" id="balBox">$<span id="avail">0.00</span></div>
+        <div class="pouch__acts">
+          <button class="btn btn--gold" id="btnWd">↓ طلب سحب</button>
+          <button class="iconbtn" id="btnEye" title="إخفاء / إظهار الرصيد">👁</button>
+          <button class="iconbtn" id="btnCsv" title="تصدير كشف حساب CSV">⤓</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wside">
+      <div class="wcard"><small><i class="dot dot--hold"></i> رصيد معلّق</small><b>$<span id="pend">0</span></b></div>
+      <div class="wcard"><small><i class="dot dot--wd"></i> قيد السحب</small><b>$<span id="inwd">0</span></b></div>
+      <div class="wcard"><small><i class="dot dot--in"></i> إيرادات هذا الشهر</small><b>$<span id="mRev">0</span></b></div>
+      <div class="wcard"><small><i class="dot dot--out"></i> مصاريف هذا الشهر</small><b>$<span id="mExp">0</span></b></div>
+    </div>
+  </div>
+
+  <!-- تبويبات -->
+  <div class="tabs">
+    <button class="tab on" data-tab="rev">الإيرادات</button>
+    <button class="tab" data-tab="prf">الأرباح</button>
+    <button class="tab" data-tab="lg">حركات المحفظة</button>
+    <button class="tab" data-tab="wd">طلبات السحب</button>
+    <button class="tab" data-tab="new">＋ طلب سحب</button>
+    <button class="tab" data-tab="stm">📄 كشف حساب</button>
+  </div>
+
+  <!-- ===== 1) الإيرادات ===== -->
+  <section id="rev">
+    <div class="panel">
+      <div class="panel__h">
+        <div><h2>الإيرادات الشهرية</h2><p>إجمالي مبيعات الطلبات قبل أي خصومات</p></div>
+        <div class="seg" id="segChart"><button class="on" data-c="6">6 شهور</button><button data-c="12">سنة</button></div>
+      </div>
+      <div class="chart" id="chart"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel__h"><div><h2>مصادر الإيراد</h2><p>توزيع المبيعات حسب فئة المنتج</p></div></div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>الفئة</th><th>الطلبات</th><th>الإيراد</th><th>الحصة</th></tr></thead>
+            <tbody id="srcBody"></tbody></table>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel__h"><div><h2>أعلى الطلبات</h2><p>أكبر 5 طلبات هذا الشهر</p></div></div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>الطلب</th><th>التاريخ</th><th>القيمة</th></tr></thead>
+            <tbody id="topBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2) الأرباح ===== -->
+  <section id="prf" class="hide">
+    <div class="panel">
+      <div class="panel__h">
+        <div><h2>أرباح الشهور</h2><p>الإيراد ناقص المصاريف (اشتراكات ورسوم) — والسهم بيبيّن التغيّر عن الشهر يلي قبله</p></div>
+        <button class="btn btn--soft btn--sm" id="btnCsvPrf">⤓ تصدير</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>الشهر</th><th>الإيراد</th><th>المصاريف</th><th>صافي الربح</th><th>هامش الربح</th><th>التغيّر</th><th>الاتجاه</th></tr></thead>
+          <tbody id="prfBody"></tbody>
+          <tfoot id="prfFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3) حركات المحفظة ===== -->
+  <section id="lg" class="hide">
+    <div class="panel">
+      <div class="panel__h">
+        <div><h2>حركات المحفظة</h2><p>كل ما دخل وخرج من محفظتك</p></div>
+        <div class="tools">
+          <div class="search">🔍<input id="lgSearch" placeholder="ابحث بالبيان أو المرجع..."/></div>
+          <div class="seg" id="segLg">
+            <button class="on" data-f="all">الكل</button><button data-f="in">وارد</button><button data-f="out">صادر</button>
+          </div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>التاريخ</th><th>البيان</th><th>النوع</th><th>المرجع</th><th>الحالة</th><th>المبلغ</th></tr></thead>
+          <tbody id="lgBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4) طلبات السحب ===== -->
+  <section id="wd" class="hide">
+    <div class="panel">
+      <div class="panel__h">
+        <div><h2>طلبات السحب</h2><p>بتتم المعالجة خلال 48 ساعة عمل</p></div>
+        <button class="btn btn--line btn--sm" data-goto="new">＋ طلب سحب جديد</button>
+      </div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>الرقم</th><th>التاريخ</th><th>الطريقة</th><th>الوجهة</th><th>الحالة</th><th>المبلغ</th><th></th></tr></thead>
+          <tbody id="wdBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5) إنشاء طلب سحب ===== -->
+  <section id="new" class="hide">
+    <div class="panel" style="max-width:620px;margin-inline:auto">
+      <div class="steps">
+        <span class="stp on" data-s="1"><b>1</b> المبلغ</span><span class="stpline"></span>
+        <span class="stp" data-s="2"><b>2</b> طريقة السحب</span><span class="stpline"></span>
+        <span class="stp" data-s="3"><b>3</b> تأكيد</span>
+      </div>
+
+      <!-- خطوة 1 -->
+      <div id="s1">
+        <div class="panel__h"><div><h2>كم بدك تسحب؟</h2><p>المتاح: <b id="s1Avail">$0</b> · الحد الأدنى $50</p></div></div>
+        <div class="f" id="fAmt">
+          <input type="number" id="amt" class="bigamt" placeholder="0.00" min="50" step="0.01"/>
+          <span class="err" id="amtErr"></span>
+        </div>
+        <div class="quick">
+          <button data-q="50">$50</button><button data-q="100">$100</button>
+          <button data-q="250">$250</button><button data-q="500">$500</button><button data-q="all">كل الرصيد</button>
+        </div>
+        <div class="acts" style="margin-top:22px">
+          <button class="btn btn--soft" data-goto="wd">إلغاء</button>
+          <button class="btn btn--gold" id="go2">التالي ←</button>
+        </div>
+      </div>
+
+      <!-- خطوة 2 -->
+      <div id="s2" class="hide">
+        <div class="panel__h"><div><h2>وين بدك يوصلك المبلغ؟</h2><p>اختار الطريقة وعبّي بياناتها</p></div></div>
+        <div class="mlist" id="mlist">
+          <button type="button" class="m on" data-m="bank">
+            <span class="m__ic">🏦</span>
+            <span class="m__t"><b>تحويل بنكي</b><small>يوصل خلال 1-3 أيام عمل</small></span><span class="m__r"></span>
+          </button>
+          <button type="button" class="m" data-m="sham">
+            <span class="m__ic">💸</span>
+            <span class="m__t"><b>شام كاش</b><small>يوصل خلال ساعات</small></span><span class="m__r"></span>
+          </button>
+          <button type="button" class="m" data-m="wallet">
+            <span class="m__ic">📱</span>
+            <span class="m__t"><b>محفظة إلكترونية أخرى</b><small>حسب المزوّد</small></span><span class="m__r"></span>
+          </button>
+        </div>
+        <div class="f" style="margin-top:18px" id="fDest">
+          <label id="destL">رقم الحساب / IBAN</label>
+          <input type="text" id="dest" placeholder="SY00 0000 0000 0000"/>
+          <span class="err">لازم تدخل وجهة التحويل</span>
+        </div>
+        <div class="f" id="fHolder">
+          <label>اسم صاحب الحساب</label>
+          <input type="text" id="holder" placeholder="الاسم كما هو مسجّل بالحساب"/>
+          <span class="err">لازم تدخل اسم صاحب الحساب</span>
+        </div>
+        <div class="acts">
+          <button class="btn btn--soft" id="back1">→ رجوع</button>
+          <button class="btn btn--gold" id="go3">التالي ←</button>
+        </div>
+      </div>
+
+      <!-- خطوة 3 -->
+      <div id="s3" class="hide">
+        <div class="panel__h"><div><h2>راجع الطلب</h2><p>تأكد من البيانات قبل الإرسال</p></div></div>
+        <div class="rev">
+          <div class="rev__r"><span>المبلغ المطلوب</span><b id="rAmt">$0</b></div>
+          <div class="rev__r"><span>طريقة السحب</span><b id="rM">—</b></div>
+          <div class="rev__r"><span>الوجهة</span><b id="rD" dir="ltr">—</b></div>
+          <div class="rev__r"><span>صاحب الحساب</span><b id="rH">—</b></div>
+          <div class="rev__r"><span>رسوم التحويل</span><b>$0.00</b></div>
+          <div class="rev__t"><span>الصافي المستلم</span><b id="rNet">$0</b></div>
+        </div>
+        <div class="note">بعد الإرسال بينخصم المبلغ من رصيدك المتاح ويتحوّل لحالة «قيد المعالجة». إذا انلغى الطلب بيرجع المبلغ لرصيدك تلقائياً.</div>
+        <div class="acts">
+          <button class="btn btn--soft" id="back2">→ رجوع</button>
+          <button class="btn btn--gold" id="submitWd">تأكيد وإرسال الطلب</button>
+        </div>
+      </div>
+
+      <!-- نجاح طلب السحب -->
+      <div id="s4" class="hide">
+        <div class="done">
+          <div class="done__ic">✓</div>
+          <h3>تم إرسال طلب السحب</h3>
+          <p>رقم الطلب <b id="okId"></b><br/>رح يوصلك إشعار أول ما يتحوّل المبلغ.</p>
+          <div class="acts" style="max-width:340px;margin-inline:auto">
+            <button class="btn btn--line" data-goto="wd">متابعة الطلبات</button>
+            <button class="btn btn--soft" id="againBtn">طلب جديد</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6) طلب كشف حساب ===== -->
+  <section id="stm" class="hide">
+    <div class="panel" style="max-width:640px;margin-inline:auto">
+      <div class="panel__h">
+        <div><h2>طلب كشف حساب</h2><p>اختار الفترة والمحتوى — وبينزل الملف فوراً</p></div>
+      </div>
+
+      <div class="f">
+        <label>الفترة</label>
+        <select id="stPeriod">
+          <option value="30">آخر 30 يوم</option>
+          <option value="90">آخر 3 شهور</option>
+          <option value="180" selected>آخر 6 شهور</option>
+          <option value="365">آخر سنة</option>
+          <option value="custom">فترة مخصصة</option>
+        </select>
+      </div>
+
+      <div class="grid2 hide" id="stCustom" style="gap:12px">
+        <div class="f"><label>من تاريخ</label><input type="date" id="stFrom"/></div>
+        <div class="f"><label>إلى تاريخ</label><input type="date" id="stTo"/></div>
+      </div>
+
+      <div class="f">
+        <label>المحتوى</label>
+        <select id="stScope">
+          <option value="all">كل الحركات</option>
+          <option value="in">الوارد فقط (المبيعات)</option>
+          <option value="out">الصادر فقط (اشتراكات وسحوبات)</option>
+          <option value="wd">طلبات السحب فقط</option>
+        </select>
+      </div>
+
+      <div class="f">
+        <label>صيغة الملف</label>
+        <select id="stFmt">
+          <option value="pdf">كشف مطبوع (HTML/PDF)</option>
+          <option value="csv">جدول بيانات (CSV)</option>
+        </select>
+      </div>
+
+      <div class="rev">
+        <div class="rev__r"><span>عدد الحركات بالكشف</span><b id="stCount">0</b></div>
+        <div class="rev__r"><span>إجمالي الوارد</span><b id="stIn">$0</b></div>
+        <div class="rev__r"><span>إجمالي الصادر</span><b id="stOut">$0</b></div>
+        <div class="rev__t"><span>صافي الحركة</span><b id="stNet">$0</b></div>
+      </div>
+
+      <div class="note">الكشف بيتضمّن ختم المنصة ورقم مرجعي، وبيصلح يتقدّم للجهات الرسمية أو المحاسب.</div>
+
+      <div class="acts">
+        <button class="btn btn--soft" data-goto="lg">رجوع</button>
+        <button class="btn btn--gold" id="stDownload">⤓ تنزيل كشف الحساب</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ⚠️ نموذج تجريبي — بيانات بالذاكرة (بترجع بالتحديث).
+   بالإطلاق: GET /api/factory/wallet · /ledger · POST /withdrawals
+   حسب IndustPay-Wallet-Requirements.md
+   ملاحظة: ما في عمولات منصة — الصادر = اشتراكات + سحوبات فقط.
+   ============================================================ */
+const S = {
+  available: 4820.50, pending: 1340.00, hidden:false,
+  /* الحركات: النوع type = order | sub | wd | refund */
+  ledger:[
+    {d:'2026-07-19', t:'دفعة طلب #ORD-2291', type:'order', ref:'ORD-2291', amt:+920, st:'done'},
+    {d:'2026-07-18', t:'اشتراك IndustChat — باقة PRO', type:'sub', ref:'IND-7K2M9', amt:-50, st:'done'},
+    {d:'2026-07-17', t:'دفعة طلب #ORD-2284', type:'order', ref:'ORD-2284', amt:+1340, st:'hold'},
+    {d:'2026-07-15', t:'سحب رصيد', type:'wd', ref:'WD-8842', amt:-2000, st:'done'},
+    {d:'2026-07-12', t:'دفعة طلب #ORD-2270', type:'order', ref:'ORD-2270', amt:+1760, st:'done'},
+    {d:'2026-07-08', t:'دفعة طلب #ORD-2255', type:'order', ref:'ORD-2255', amt:+640, st:'done'},
+    {d:'2026-07-03', t:'دفعة طلب #ORD-2241', type:'order', ref:'ORD-2241', amt:+1180, st:'done'},
+    {d:'2026-06-18', t:'اشتراك IndustChat — باقة PRO', type:'sub', ref:'IND-5T8P1', amt:-50, st:'done'},
+  ],
+  withdrawals:[
+    {id:'WD-8842', d:'2026-07-15', m:'bank', dest:'SY00 ••• 3456', amt:2000, st:'paid'},
+    {id:'WD-8790', d:'2026-06-28', m:'sham', dest:'0094 ••• 3344', amt:1500, st:'paid'},
+  ],
+  /* أرباح شهرية: إيراد ومصاريف */
+  months:[
+    {m:'فبراير', rev:3200, exp:190}, {m:'مارس', rev:4100, exp:210},
+    {m:'أبريل', rev:3850, exp:200}, {m:'مايو', rev:5200, exp:250},
+    {m:'يونيو', rev:4900, exp:230}, {m:'يوليو', rev:6180, exp:270},
+  ],
+  months12:[
+    {m:'أغسطس',rev:2100,exp:120},{m:'سبتمبر',rev:2650,exp:140},{m:'أكتوبر',rev:2400,exp:150},
+    {m:'نوفمبر',rev:3050,exp:170},{m:'ديسمبر',rev:2800,exp:160},{m:'يناير',rev:3400,exp:180},
+    {m:'فبراير',rev:3200,exp:190},{m:'مارس',rev:4100,exp:210},{m:'أبريل',rev:3850,exp:200},
+    {m:'مايو',rev:5200,exp:250},{m:'يونيو',rev:4900,exp:230},{m:'يوليو',rev:6180,exp:270},
+  ],
+  sources:[
+    {c:'أثاث مكتبي', n:14, v:2480}, {c:'كراسي', n:11, v:1720},
+    {c:'طاولات', n:8, v:1180}, {c:'خزائن', n:5, v:800},
+  ],
+  lgFilter:'all', lgQuery:'',
+  draft:{amt:0, m:'bank', dest:'', holder:''}
+};
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const money=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const int=n=>Math.round(n).toLocaleString('en-US');
+const ST={done:['مكتملة','ok'],hold:['معلّقة','hold'],paid:['تم التحويل','ok'],wait:['قيد المعالجة','wait'],no:['ملغاة','no']};
+const TYPE={order:'مبيعات',sub:'اشتراك',wd:'سحب',refund:'إرجاع'};
+const MTH={bank:'تحويل بنكي',sham:'شام كاش',wallet:'محفظة إلكترونية'};
+
+function toast(m,k=''){const t=$('#toast');t.textContent=m;t.className='toast on '+k;
+  clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast '+k,2600)}
+
+/* ===== عرض عام ===== */
+function render(){
+  const inWd = S.withdrawals.filter(w=>w.st==='wait').reduce((a,b)=>a+b.amt,0);
+  $('#avail').textContent = money(S.available);
+  $('#pend').textContent  = int(S.pending);
+  $('#inwd').textContent  = int(inWd);
+  const July = S.ledger.filter(l=>l.d.startsWith('2026-07'));
+  $('#mRev').textContent = int(July.filter(l=>l.amt>0).reduce((a,b)=>a+b.amt,0));
+  $('#mExp').textContent = int(Math.abs(July.filter(l=>l.amt<0&&l.type==='sub').reduce((a,b)=>a+b.amt,0)));
+  drawChart(); drawSources(); drawTop(); drawProfit(); drawLedger(); drawWd();
+}
+
+/* إخفاء الرصيد */
+$('#btnEye').onclick=()=>{
+  S.hidden=!S.hidden;
+  $('#balBox').innerHTML = S.hidden ? '••••••' : '$<span id="avail">'+money(S.available)+'</span>';
+  $('#btnEye').textContent = S.hidden ? '🙈' : '👁';
+};
+
+/* ===== الإيرادات ===== */
+let range=6;
+function drawChart(){
+  const d = range===6?S.months:S.months12, max=Math.max(...d.map(x=>x.rev));
+  $('#chart').innerHTML = d.map(x=>`<div class="bar"><i style="height:${(x.rev/max*100).toFixed(1)}%" data-v="$${int(x.rev)}"></i><span>${x.m}</span></div>`).join('');
+}
+$('#segChart').onclick=e=>{if(!e.target.dataset.c)return;
+  $$('#segChart button').forEach(b=>b.classList.toggle('on',b===e.target));range=+e.target.dataset.c;drawChart()};
+
+function drawSources(){
+  const tot=S.sources.reduce((a,b)=>a+b.v,0);
+  $('#srcBody').innerHTML=S.sources.map(s=>`<tr><td><b>${s.c}</b></td><td>${s.n}</td>
+    <td class="amt">$${int(s.v)}</td><td>${(s.v/tot*100).toFixed(1)}%</td></tr>`).join('');
+}
+function drawTop(){
+  const top=S.ledger.filter(l=>l.type==='order').sort((a,b)=>b.amt-a.amt).slice(0,5);
+  $('#topBody').innerHTML=top.map(l=>`<tr><td><b>${l.ref}</b></td><td>${l.d}</td>
+    <td class="amt amt--in">$${int(l.amt)}</td></tr>`).join('');
+}
+
+/* ===== الأرباح: جدول مع سهم الاتجاه + خط صغير (sparkline) ===== */
+function spark(vals){
+  const max=Math.max(...vals), min=Math.min(...vals), rng=(max-min)||1;
+  const pts=vals.map((v,i)=>`${(i/(vals.length-1)*60+2).toFixed(1)},${(18-((v-min)/rng*14)).toFixed(1)}`).join(' ');
+  const up=vals[vals.length-1]>=vals[0];
+  return `<svg class="spark" viewBox="0 0 64 20"><polyline points="${pts}" fill="none"
+    stroke="${up?'#1b8a5a':'#c94b4b'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function drawProfit(){
+  const rows=S.months.map((x,i)=>{
+    const net=x.rev-x.exp, prev=i? S.months[i-1].rev-S.months[i-1].exp : null;
+    const chg=prev? ((net-prev)/prev*100) : null;
+    return {...x, net, chg};
+  });
+  $('#prfBody').innerHTML=rows.map((r,i)=>{
+    const cls = r.chg===null?'flat':(r.chg>0?'up':(r.chg<0?'down':'flat'));
+    const arrow = r.chg===null?'—':(r.chg>0?'▲':(r.chg<0?'▼':'●'));
+    const txt = r.chg===null?'':` ${Math.abs(r.chg).toFixed(1)}%`;
+    return `<tr>
+      <td><b>${r.m}</b></td>
+      <td class="amt amt--in">$${int(r.rev)}</td>
+      <td class="amt amt--out">$${int(r.exp)}</td>
+      <td class="amt">$${int(r.net)}</td>
+      <td>${(r.net/r.rev*100).toFixed(1)}%</td>
+      <td><span class="trend trend--${cls}">${arrow}${txt}</span></td>
+      <td>${spark(S.months.slice(0,i+1).map(m=>m.rev-m.exp))}</td>
+    </tr>`}).join('');
+  const tRev=rows.reduce((a,b)=>a+b.rev,0), tExp=rows.reduce((a,b)=>a+b.exp,0), tNet=tRev-tExp;
+  $('#prfFoot').innerHTML=`<tr><td>الإجمالي</td><td class="amt amt--in">$${int(tRev)}</td>
+    <td class="amt amt--out">$${int(tExp)}</td><td class="amt">$${int(tNet)}</td>
+    <td>${(tNet/tRev*100).toFixed(1)}%</td><td colspan="2"></td></tr>`;
+}
+$('#btnCsvPrf').onclick=()=>{
+  const rows=S.months.map((x,i)=>{const net=x.rev-x.exp,prev=i?S.months[i-1].rev-S.months[i-1].exp:null;
+    return [x.m,x.rev,x.exp,net,(net/x.rev*100).toFixed(1)+'%',prev?((net-prev)/prev*100).toFixed(1)+'%':'—']});
+  csv(['الشهر','الإيراد','المصاريف','صافي الربح','الهامش','التغيّر'],rows,'Profits');
+};
+
+/* ===== الحركات ===== */
+function drawLedger(){
+  const rows=S.ledger.filter(l=>{
+    const f=S.lgFilter==='all'||(S.lgFilter==='in'?l.amt>0:l.amt<0);
+    const q=S.lgQuery.trim();
+    return f && (!q || l.t.includes(q) || l.ref.toLowerCase().includes(q.toLowerCase()));
+  });
+  $('#lgBody').innerHTML = rows.length? rows.map(l=>`<tr>
+    <td>${l.d}</td><td>${l.t}</td><td>${TYPE[l.type]}</td><td>${l.ref}</td>
+    <td><span class="st st--${ST[l.st][1]}">${ST[l.st][0]}</span></td>
+    <td class="amt ${l.amt>0?'amt--in':'amt--out'}">${l.amt>0?'+':'−'}$${money(Math.abs(l.amt))}</td></tr>`).join('')
+    : `<tr><td colspan="6" class="empty">ما في حركات مطابقة</td></tr>`;
+}
+$('#segLg').onclick=e=>{if(!e.target.dataset.f)return;
+  $$('#segLg button').forEach(b=>b.classList.toggle('on',b===e.target));S.lgFilter=e.target.dataset.f;drawLedger()};
+$('#lgSearch').oninput=e=>{S.lgQuery=e.target.value;drawLedger()};
+
+/* ===== طلبات السحب ===== */
+function drawWd(){
+  $('#wdBody').innerHTML = S.withdrawals.length? S.withdrawals.map(w=>`<tr>
+    <td><b>${w.id}</b></td><td>${w.d}</td><td>${MTH[w.m]}</td><td dir="ltr">${w.dest}</td>
+    <td><span class="st st--${ST[w.st][1]}">${ST[w.st][0]}</span></td>
+    <td class="amt">$${money(w.amt)}</td>
+    <td>${w.st==='wait'?`<button class="btn btn--soft btn--sm" data-cancel="${w.id}">إلغاء</button>`:''}</td></tr>`).join('')
+    : `<tr><td colspan="7" class="empty">ما في طلبات سحب بعد</td></tr>`;
+}
+$('#wdBody').onclick=e=>{
+  const id=e.target.dataset?.cancel; if(!id)return;
+  const w=S.withdrawals.find(x=>x.id===id); if(!w)return;
+  S.available+=w.amt; w.st='no';
+  S.ledger.unshift({d:today(),t:'إلغاء طلب سحب (إرجاع رصيد)',type:'refund',ref:id,amt:+w.amt,st:'done'});
+  render(); toast(`تم إلغاء ${id} وإرجاع $${money(w.amt)} لرصيدك`);
+};
+
+/* ===== تبويبات ===== */
+function go(tab){
+  $$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  ['rev','prf','lg','wd','new','stm'].forEach(id=>$('#'+id).classList.toggle('hide',id!==tab));
+  if(tab==='new') resetWizard();
+  if(tab==='stm') stPreview();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$$('.tab').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+document.body.addEventListener('click',e=>{const g=e.target.dataset?.goto; if(g) go(g)});
+$('#btnWd').onclick=()=>go('new');
+
+/* ===== معالج طلب السحب ===== */
+function step(n){
+  ['s1','s2','s3','s4'].forEach((id,i)=>$('#'+id).classList.toggle('hide',i!==n-1));
+  $$('.stp').forEach(s=>{const v=+s.dataset.s;
+    s.classList.toggle('on',v===n); s.classList.toggle('done',v<n)});
+}
+function resetWizard(){
+  S.draft={amt:0,m:'bank',dest:'',holder:''};
+  $('#amt').value=''; $('#dest').value=''; $('#holder').value='';
+  $('#s1Avail').textContent='$'+money(S.available);
+  $('#fAmt').classList.remove('bad'); $('#fDest').classList.remove('bad'); $('#fHolder').classList.remove('bad');
+  $$('.m').forEach(m=>m.classList.toggle('on',m.dataset.m==='bank'));
+  step(1);
+}
+$$('.quick button').forEach(b=>b.onclick=()=>{
+  $('#amt').value = b.dataset.q==='all'? S.available.toFixed(2) : b.dataset.q;
+  $('#fAmt').classList.remove('bad');
+});
+$('#amt').oninput=()=>$('#fAmt').classList.remove('bad');
+
+$('#go2').onclick=()=>{
+  const v=parseFloat($('#amt').value)||0;
+  if(v<50){$('#amtErr').textContent='الحد الأدنى للسحب $50';$('#fAmt').classList.add('bad');return}
+  if(v>S.available){$('#amtErr').textContent='المبلغ أكبر من رصيدك المتاح';$('#fAmt').classList.add('bad');return}
+  S.draft.amt=v; step(2);
+};
+$('#mlist').onclick=e=>{
+  const b=e.target.closest('.m'); if(!b)return;
+  $$('.m').forEach(m=>m.classList.toggle('on',m===b));
+  S.draft.m=b.dataset.m;
+  const L={bank:['رقم الحساب / IBAN','SY00 0000 0000 0000'],
+           sham:['رقم محفظة شام كاش','0094 0000 0000'],
+           wallet:['رقم/معرّف المحفظة','ادخل معرّف المحفظة']}[S.draft.m];
+  $('#destL').textContent=L[0]; $('#dest').placeholder=L[1];
+};
+$('#back1').onclick=()=>step(1);
+$('#go3').onclick=()=>{
+  let bad=false;
+  if(!$('#dest').value.trim()){$('#fDest').classList.add('bad');bad=true}else $('#fDest').classList.remove('bad');
+  if(!$('#holder').value.trim()){$('#fHolder').classList.add('bad');bad=true}else $('#fHolder').classList.remove('bad');
+  if(bad)return;
+  S.draft.dest=$('#dest').value.trim(); S.draft.holder=$('#holder').value.trim();
+  $('#rAmt').textContent='$'+money(S.draft.amt);
+  $('#rM').textContent=MTH[S.draft.m];
+  $('#rD').textContent=S.draft.dest;
+  $('#rH').textContent=S.draft.holder;
+  $('#rNet').textContent='$'+money(S.draft.amt);
+  step(3);
+};
+$('#back2').onclick=()=>step(2);
+
+$('#submitWd').onclick=()=>{
+  const {amt,m,dest}=S.draft;
+  if(amt>S.available){toast('الرصيد ما عاد يكفي','no');step(1);return}
+  const id='WD-'+Math.floor(1000+Math.random()*9000);
+  const masked=dest.length>6? dest.slice(0,4)+' ••• '+dest.slice(-4):dest;
+  S.available-=amt;
+  S.withdrawals.unshift({id,d:today(),m,dest:masked,amt,st:'wait'});
+  S.ledger.unshift({d:today(),t:'طلب سحب رصيد',type:'wd',ref:id,amt:-amt,st:'hold'});
+  $('#okId').textContent=id;
+  render(); step(4); toast('تم إرسال طلب السحب '+id,'ok');
+};
+$('#againBtn').onclick=resetWizard;
+
+/* أدوات */
+function today(){return new Date().toISOString().slice(0,10)}
+function csv(head,rows,name){
+  const c='﻿'+[head,...rows].map(r=>r.map(x=>`"${x}"`).join(',')).join('\n');
+  const u=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=u;a.download=`Industmap-${name}-${today()}.csv`;
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);
+  toast('تم تنزيل الملف','ok');
+}
+$('#btnCsv').onclick=()=>csv(['التاريخ','البيان','النوع','المرجع','الحالة','المبلغ'],
+  S.ledger.map(l=>[l.d,l.t,TYPE[l.type],l.ref,ST[l.st][0],l.amt]),'Wallet');
+
+/* ============================================================
+   كشف الحساب — فلترة حسب الفترة والمحتوى + تنزيل فوري
+   ⚠️ بالإطلاق: GET /api/factory/statement?from&to&scope → PDF موقّع من الباك اند
+   ============================================================ */
+function stRange(){
+  const p=$('#stPeriod').value;
+  if(p==='custom'){
+    const f=$('#stFrom').value, t=$('#stTo').value;
+    return {from:f||'1970-01-01', to:t||today()};
+  }
+  const d=new Date(); d.setDate(d.getDate()-(+p));
+  return {from:d.toISOString().slice(0,10), to:today()};
+}
+function stRows(){
+  const {from,to}=stRange(), sc=$('#stScope').value;
+  if(sc==='wd'){
+    return S.withdrawals.filter(w=>w.d>=from&&w.d<=to)
+      .map(w=>({d:w.d, t:'طلب سحب — '+MTH[w.m], type:'wd', ref:w.id, st:w.st, amt:-w.amt}));
+  }
+  return S.ledger.filter(l=>{
+    if(l.d<from||l.d>to) return false;
+    if(sc==='in') return l.amt>0;
+    if(sc==='out') return l.amt<0;
+    return true;
+  }).sort((a,b)=>a.d.localeCompare(b.d));
+}
+function stPreview(){
+  const r=stRows();
+  const inn=r.filter(x=>x.amt>0).reduce((a,b)=>a+b.amt,0);
+  const out=Math.abs(r.filter(x=>x.amt<0).reduce((a,b)=>a+b.amt,0));
+  $('#stCount').textContent=r.length;
+  $('#stIn').textContent='$'+money(inn);
+  $('#stOut').textContent='$'+money(out);
+  $('#stNet').textContent='$'+money(inn-out);
+}
+$('#stPeriod').onchange=()=>{
+  $('#stCustom').classList.toggle('hide',$('#stPeriod').value!=='custom');
+  stPreview();
+};
+['stScope','stFrom','stTo'].forEach(id=>$('#'+id).onchange=stPreview);
+
+$('#stDownload').onclick=()=>{
+  const r=stRows();
+  if(!r.length){toast('ما في حركات بهالفترة','no');return}
+  const {from,to}=stRange();
+  const ref='ST-'+Math.floor(100000+Math.random()*900000);
+  const inn=r.filter(x=>x.amt>0).reduce((a,b)=>a+b.amt,0);
+  const out=Math.abs(r.filter(x=>x.amt<0).reduce((a,b)=>a+b.amt,0));
+
+  if($('#stFmt').value==='csv'){
+    csv(['التاريخ','البيان','النوع','المرجع','الحالة','المبلغ'],
+      r.map(l=>[l.d,l.t,TYPE[l.type],l.ref,ST[l.st][0],l.amt]),'Statement');
+    return;
+  }
+
+  /* كشف مطبوع — ملف HTML جاهز للطباعة PDF */
+  let bal=0;
+  const body=r.map(l=>{bal+=l.amt;return `<tr>
+    <td>${l.d}</td><td>${l.t}</td><td>${TYPE[l.type]}</td><td>${l.ref}</td>
+    <td class="${l.amt>0?'i':'o'}">${l.amt>0?'+':'−'}$${money(Math.abs(l.amt))}</td>
+    <td>$${money(bal)}</td></tr>`}).join('');
+
+  const html=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<title>كشف حساب ${ref}</title><style>
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f7f9fa;color:#17303a;padding:36px;margin:0}
+.p{max-width:820px;margin:0 auto;background:#fff;border:1px solid #e4ebee;border-radius:16px;padding:34px}
+.h{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1C5D70;padding-bottom:16px;margin-bottom:8px}
+.b{font-size:22px;font-weight:800;color:#1C5D70;letter-spacing:2px}
+.s{font-size:12px;color:#8a99a0;margin-top:3px}
+.meta{display:flex;gap:26px;flex-wrap:wrap;font-size:12.5px;color:#5c6f76;margin:18px 0 22px}
+.meta b{color:#17303a}
+.cards{display:flex;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.c{flex:1;min-width:150px;background:#f7fafb;border:1px solid #e4ebee;border-radius:12px;padding:12px 15px}
+.c small{font-size:11.5px;color:#8a99a0;display:block}
+.c b{font-size:19px;display:block;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:#1C5D70;color:#fff;padding:10px;text-align:right;font-weight:700}
+td{padding:9px 10px;border-bottom:1px solid #f0f4f5}
+tr:nth-child(even) td{background:#fafcfd}
+.i{color:#1b8a5a;font-weight:700}.o{color:#c94b4b;font-weight:700}
+.tot{display:flex;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:3px solid #1C5D70;font-size:16px}
+.tot b{font-size:22px;color:#1C5D70}
+.ft{margin-top:26px;padding-top:16px;border-top:1px solid #e4ebee;font-size:10.5px;color:#97a5aa;line-height:1.9;text-align:center}
+.stamp{display:inline-block;margin-top:10px;border:2px solid #D6C748;color:#b8a938;border-radius:10px;
+  padding:7px 18px;font-size:11px;font-weight:800;letter-spacing:1px;transform:rotate(-3deg)}
+@media print{body{background:#fff;padding:0}.p{border:none}}
+</style></head><body><div class="p">
+<div class="h"><div><div class="b">INDUSTMAP</div><div class="s">كشف حساب محفظة IndustPay</div></div>
+<div style="text-align:left"><div class="s">رقم الكشف</div><b>${ref}</b></div></div>
+<div class="meta">
+  <span>المصنع: <b>مصنع الأمل للأثاث</b></span>
+  <span>الفترة: <b>${from} ← ${to}</b></span>
+  <span>تاريخ الإصدار: <b>${new Date().toLocaleDateString('ar-EG')}</b></span>
+  <span>عدد الحركات: <b>${r.length}</b></span>
+</div>
+<div class="cards">
+  <div class="c"><small>إجمالي الوارد</small><b class="i">$${money(inn)}</b></div>
+  <div class="c"><small>إجمالي الصادر</small><b class="o">$${money(out)}</b></div>
+  <div class="c"><small>صافي الحركة</small><b>$${money(inn-out)}</b></div>
+  <div class="c"><small>الرصيد الحالي</small><b>$${money(S.available)}</b></div>
+</div>
+<table><thead><tr><th>التاريخ</th><th>البيان</th><th>النوع</th><th>المرجع</th><th>المبلغ</th><th>الرصيد التراكمي</th></tr></thead>
+<tbody>${body}</tbody></table>
+<div class="tot"><span>صافي الحركة للفترة</span><b>$${money(inn-out)}</b></div>
+<div class="ft">هذا كشف صادر إلكترونياً من منصة Industmap ولا يحتاج توقيعاً يدوياً.<br/>
+للاستفسار: finance@industmap.com<div class="stamp">INDUSTMAP · ${ref}</div></div>
+</div></body></html>`;
+
+  const u=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=u; a.download=`Industmap-Statement-${ref}.html`;
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+  toast('تم تنزيل كشف الحساب '+ref,'ok');
+};
+
+render();
+</script>
+</body>
+</html>

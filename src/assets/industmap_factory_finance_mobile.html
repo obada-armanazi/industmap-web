@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<meta name="theme-color" content="#123f4c" />
+<title>Industmap — ماليات المصنع (جوال)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --teal-1:#123f4c; --teal-2:#1C5D70; --teal-3:#2a7f96;
+  --gold:#D6C748; --gold-2:#b8a938;
+  --ink:#17303a; --muted:#5c6f76; --soft:#97a5aa;
+  --line:#e8eef1; --bg:#f2f6f9; --card:#fff;
+  --ok:#1b8a5a; --ok-bg:#e6f5ee;
+  --warn:#b8860b; --warn-bg:#fdf6e3;
+  --err:#c94b4b; --err-bg:#fbeaea;
+  --nav:72px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior-y:none}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;font-size:15px}
+
+/* إطار الجوال للعرض على الديسكتوب */
+.phone{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;
+  box-shadow:0 0 60px rgba(18,63,76,.12)}
+.scr{padding:0 16px calc(var(--nav) + 28px)}
+
+/* ===== الهيدر ===== */
+.hd{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 16px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hd__t{display:flex;align-items:center;gap:10px}
+.hd__t b{font-size:17px;font-weight:800}
+.hd__t small{display:block;font-size:11px;color:var(--soft);font-weight:600}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--teal-2),var(--teal-3));
+  color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;flex-shrink:0}
+.ib{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);
+  display:grid;place-items:center;font-size:16px;cursor:pointer}
+
+/* ===== المحفظة الجلدية: بطاقتين طالعين من جيب ===== */
+.pocket{position:relative;margin:6px 2px 20px;padding-top:74px;
+  filter:drop-shadow(0 18px 26px rgba(18,63,76,.22))}
+
+/* البطاقة الخلفية (بس طرفها باين) */
+.peek2{position:absolute;top:0;left:26px;right:26px;height:96px;border-radius:16px 16px 8px 8px;
+  background:linear-gradient(180deg,#67b6c9,#4c9fb5)}
+
+/* البطاقة الأمامية الطالعة */
+.peek{position:absolute;top:12px;left:16px;right:16px;height:96px;border-radius:16px 16px 8px 8px;
+  padding:16px 20px 0;color:#fff;
+  background:linear-gradient(165deg,#78c3d4 0%,#57aac1 55%,#4499b1 100%);
+  box-shadow:0 6px 14px rgba(18,63,76,.2), inset 0 1px 0 rgba(255,255,255,.4)}
+.peek__r{display:flex;justify-content:space-between;align-items:center}
+.peek__n{font-size:14px;font-weight:700;color:rgba(255,255,255,.92)}
+.peek__b{font-family:'Poppins';font-size:12px;font-weight:700;letter-spacing:2px;color:#fff}
+.peek__num{display:flex;justify-content:space-between;align-items:center;margin-top:9px;
+  font-family:'Poppins';font-size:11px;letter-spacing:1.2px;color:rgba(255,255,255,.8)}
+
+/* جسم المحفظة (الجيب الجلدي) */
+.pouch{position:relative;z-index:2;border-radius:20px;padding:22px 22px 20px;color:#fff;overflow:hidden;
+  background:
+    radial-gradient(120% 90% at 20% 0%, rgba(255,255,255,.16), transparent 55%),
+    linear-gradient(180deg,#1f6b80 0%,var(--teal-2) 45%,var(--teal-1) 100%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.22), inset 0 -14px 26px rgba(0,0,0,.16)}
+/* خياطة الجلد */
+.pouch::before{content:'';position:absolute;inset:7px;border:1.6px dashed rgba(255,255,255,.28);
+  border-radius:14px;pointer-events:none}
+/* وهج ذهبي ناعم */
+.pouch::after{content:'';position:absolute;top:-70px;right:-50px;width:190px;height:190px;border-radius:50%;
+  background:rgba(214,199,72,.13);pointer-events:none}
+
+.pouch__l{position:relative;z-index:1;font-size:13px;color:rgba(255,255,255,.82);font-weight:600}
+.pouch__b{position:relative;z-index:1;font-family:'Poppins';font-size:30px;font-weight:700;margin:4px 0 16px;
+  letter-spacing:.3px}
+.pouch__b small{font-size:14px;font-weight:600;opacity:.75;margin-inline-start:5px}
+.pouch__a{position:relative;z-index:1;display:flex;gap:10px;align-items:center}
+/* زر الشحن الطويل */
+.pouch__a .btn--pill{flex:1;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.28);
+  backdrop-filter:blur(6px);font-size:14px;padding:12px 18px}
+.pouch__a .btn--pill:active{background:rgba(255,255,255,.3)}
+.cbtn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.26);flex-shrink:0;
+  background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer;transition:.16s}
+.cbtn:active{background:rgba(255,255,255,.28)}
+
+/* شرائح صغيرة */
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.chip small{font-size:11.5px;color:var(--soft);font-weight:600;display:flex;align-items:center;gap:5px}
+.chip b{display:block;font-family:'Poppins';font-size:17px;font-weight:600;margin-top:4px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot--h{background:var(--warn)}.dot--w{background:var(--teal-3)}
+.dot--i{background:var(--ok)}.dot--o{background:var(--err)}
+
+/* أزرار */
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:14px;border-radius:14px;
+  padding:14px 18px;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;transition:.16s}
+.btn:active{transform:scale(.98)}
+.btn--gold{background:linear-gradient(90deg,var(--gold-2),var(--gold));color:#1a1a1a}
+.btn--line{background:#fff;color:var(--teal-2);border:1.5px solid var(--teal-2)}
+.btn--soft{background:#eef2f4;color:var(--muted)}
+.btn--pill{border-radius:999px;padding:11px 18px;width:auto;font-size:13px}
+.btn:disabled{opacity:.5}
+
+/* عناوين الأقسام */
+.sh{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 11px}
+.sh h2{margin:0;font-size:15.5px;font-weight:800}
+.sh a{font-size:12.5px;color:var(--teal-2);font-weight:700;text-decoration:none;cursor:pointer}
+
+/* بطاقات القائمة */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid #f2f6f7}
+.row:last-child{border-bottom:none}
+.row__ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:15px;flex-shrink:0}
+.ic--in{background:var(--ok-bg);color:var(--ok)}
+.ic--out{background:var(--err-bg);color:var(--err)}
+.ic--wd{background:#e9f1f4;color:var(--teal-2)}
+.row__t{flex:1;min-width:0}
+.row__t b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row__t small{font-size:11.5px;color:var(--soft)}
+.row__v{font-family:'Poppins';font-weight:600;font-size:14px;white-space:nowrap}
+.v--in{color:var(--ok)}.v--out{color:var(--err)}
+.st{font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:999px;display:inline-block;margin-top:3px}
+.st--ok{background:var(--ok-bg);color:var(--ok)}
+.st--wait{background:var(--warn-bg);color:var(--warn)}
+.st--no{background:var(--err-bg);color:var(--err)}
+.st--hold{background:#eef2f4;color:var(--muted)}
+.empty{text-align:center;padding:30px 16px;color:var(--soft);font-size:13px}
+
+/* رسم بياني */
+.chart{display:flex;align-items:flex-end;gap:7px;height:150px;padding:14px 14px 0}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.bar i{width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--teal-3),var(--teal-1));
+  transition:height .7s cubic-bezier(.2,.9,.3,1)}
+.bar.on i{background:linear-gradient(180deg,var(--gold),var(--gold-2))}
+.bar span{font-size:10.5px;color:var(--soft);font-weight:600}
+.chart-ft{display:flex;justify-content:space-between;padding:12px 16px 14px;border-top:1px solid #f2f6f7;margin-top:10px}
+.chart-ft div{text-align:center;flex:1}
+.chart-ft small{font-size:11px;color:var(--soft);display:block}
+.chart-ft b{font-family:'Poppins';font-size:15px;font-weight:600}
+
+/* الأرباح — بطاقة لكل شهر */
+.pf{padding:13px 15px;border-bottom:1px solid #f2f6f7}
+.pf:last-child{border-bottom:none}
+.pf__h{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.pf__h b{font-size:14px;font-weight:800}
+.trend{display:inline-flex;align-items:center;gap:3px;font-family:'Poppins';font-weight:600;font-size:12px;
+  padding:2px 9px;border-radius:999px}
+.trend--up{color:var(--ok);background:var(--ok-bg)}
+.trend--down{color:var(--err);background:var(--err-bg)}
+.trend--flat{color:var(--soft);background:#f1f5f7}
+.pf__g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:9px}
+.pf__g div{background:#f7fafb;border-radius:9px;padding:8px 10px}
+.pf__g small{font-size:10.5px;color:var(--soft);display:block}
+.pf__g b{font-family:'Poppins';font-size:13.5px;font-weight:600}
+.pbar{height:6px;border-radius:999px;background:#eef2f4;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal-2),var(--teal-3));
+  transition:width .7s cubic-bezier(.2,.9,.3,1)}
+
+/* بحث وفلاتر */
+.srch{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:13px;
+  padding:12px 14px;margin-bottom:11px}
+.srch input{border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;width:100%;color:var(--ink)}
+.segs{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;margin-bottom:13px;scrollbar-width:none}
+.segs::-webkit-scrollbar{display:none}
+.seg{border:1px solid var(--line);background:#fff;font-family:inherit;font-size:12.5px;font-weight:700;
+  color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.seg.on{background:linear-gradient(135deg,var(--teal-1),var(--teal-3));color:#fff;border-color:transparent}
+
+/* نماذج */
+.f{margin-bottom:15px}
+.f label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.f input,.f select{width:100%;height:52px;border:1.5px solid var(--line);border-radius:14px;padding:0 15px;
+  font-family:inherit;font-size:15px;color:var(--ink);outline:none;background:#fff;transition:.16s}
+.f input:focus,.f select:focus{border-color:var(--teal-2);box-shadow:0 0 0 3px rgba(28,93,112,.1)}
+.f .err{font-size:11.5px;color:var(--err);font-weight:600;display:none;margin-top:5px}
+.f.bad input{border-color:var(--err)}.f.bad .err{display:block}
+.bigin{height:78px!important;font-family:'Poppins';font-size:30px!important;font-weight:600;text-align:center}
+.qk{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin-bottom:18px}
+.qk::-webkit-scrollbar{display:none}
+.qk button{border:1px solid var(--line);background:#fff;font-family:inherit;font-size:12.5px;font-weight:700;
+  color:var(--muted);padding:9px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.qk button:active{border-color:var(--teal-2);color:var(--teal-2)}
+
+/* اختيار الطريقة */
+.m{display:flex;align-items:center;gap:13px;background:#fff;border:1.5px solid var(--line);border-radius:16px;
+  padding:14px 15px;margin-bottom:10px;cursor:pointer;width:100%;text-align:right;font-family:inherit;transition:.16s}
+.m.on{border-color:var(--teal-2);background:rgba(28,93,112,.04)}
+.m:active{transform:scale(.99)}
+.m__i{width:42px;height:42px;border-radius:12px;background:#f1f5f7;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.m.on .m__i{background:linear-gradient(135deg,var(--teal-1),var(--teal-3));color:#fff}
+.m__t{flex:1;min-width:0}
+.m__t b{display:block;font-size:14px;font-weight:800}
+.m__t small{font-size:12px;color:var(--soft)}
+.m__r{width:20px;height:20px;border-radius:50%;border:2px solid #cfd9de;flex-shrink:0;position:relative}
+.m.on .m__r{border-color:var(--teal-2)}
+.m.on .m__r::after{content:'';position:absolute;inset:3px;border-radius:50%;
+  background:linear-gradient(135deg,var(--teal-1),var(--teal-3))}
+
+/* مراجعة */
+.rev{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 17px;margin-bottom:15px}
+.rev__r{display:flex;justify-content:space-between;padding:8px 0;font-size:13.5px;color:var(--muted)}
+.rev__r b{color:var(--ink);font-weight:700}
+.rev__t{display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding-top:13px;
+  border-top:2px solid var(--line);font-size:14px;color:var(--muted)}
+.rev__t b{font-family:'Poppins';font-size:22px;font-weight:700;color:var(--teal-2)}
+.note{background:var(--warn-bg);border:1px solid #f0e2bb;color:#6b5518;font-size:12.5px;line-height:1.75;
+  padding:12px 14px;border-radius:13px;margin-bottom:15px}
+
+/* خطوات */
+.steps{display:flex;align-items:center;gap:7px;margin-bottom:18px}
+.stp{flex:1;height:4px;border-radius:999px;background:var(--line)}
+.stp.on{background:linear-gradient(90deg,var(--teal-2),var(--teal-3))}
+.stp.done{background:var(--ok)}
+.stitle{font-size:12px;color:var(--soft);font-weight:700;margin-bottom:14px}
+
+/* نجاح */
+.done{text-align:center;padding:34px 12px}
+.done__i{width:72px;height:72px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;
+  place-items:center;font-size:34px;margin:0 auto 16px;animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+.done h3{margin:0 0 7px;font-size:19px;font-weight:800}
+.done p{margin:0 0 22px;font-size:13.5px;color:var(--muted);line-height:1.8}
+
+/* ===== شريط التنقل السفلي ===== */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:var(--nav);
+  background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-around;padding:0 6px 6px;z-index:30}
+.nb{border:none;background:none;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:var(--soft);font-size:10.5px;font-weight:700;cursor:pointer;padding:8px 4px;flex:1;transition:.16s}
+.nb i{font-size:19px;font-style:normal;line-height:1}
+.nb.on{color:var(--teal-2)}
+.nb.on i{transform:translateY(-1px)}
+/* زر السحب البارز بالنص */
+.nb--fab{position:relative;top:-16px;flex:0 0 auto}
+.nb--fab i{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--gold-2),var(--gold));
+  color:#1a1a1a;display:grid;place-items:center;font-size:22px;box-shadow:0 8px 20px rgba(184,169,56,.45)}
+.nb--fab span{margin-top:2px}
+
+/* شيت منبثق */
+.sheet{position:fixed;inset:0;z-index:40;display:none}
+.sheet.on{display:block}
+.sheet__bg{position:absolute;inset:0;background:rgba(11,26,33,.5);animation:fade .25s}
+.sheet__b{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;
+  background:#fff;border-radius:24px 24px 0 0;padding:10px 18px 26px;max-height:88vh;overflow-y:auto;
+  animation:up .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translate(-50%,100%)}}
+.sheet__h{width:42px;height:4px;border-radius:999px;background:#dbe3e6;margin:0 auto 16px}
+.sheet__t{font-size:17px;font-weight:800;margin:0 0 4px}
+.sheet__s{font-size:12.5px;color:var(--soft);margin:0 0 18px}
+
+.toast{position:fixed;bottom:calc(var(--nav) + 16px);left:50%;transform:translateX(-50%) translateY(16px);opacity:0;
+  background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:600;z-index:60;
+  transition:.28s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--ok)}.toast.no{background:var(--err)}
+.hide{display:none!important}
+
+/* ===== أيقونات SVG ===== */
+.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round;display:block}
+.row__ic .ico{width:18px;height:18px}
+.m__i .ico{width:20px;height:20px}
+.cbtn .ico,.ib .ico{width:18px;height:18px}
+.nb i .ico{width:21px;height:21px}
+.nb--fab i .ico{width:24px;height:24px;stroke-width:2.4}
+.done__i .ico{width:34px;height:34px;stroke-width:2.6}
+.btn .ico{width:17px;height:17px}
+.srch .ico{width:17px;height:17px;color:var(--soft);flex-shrink:0}
+</style>
+</head>
+<body>
+
+<!-- مكتبة الأيقونات (SVG sprite) -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-6h5v6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v17h18"/><path d="M7 15l3.5-4 3 2.5L20 7"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v5c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 11v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9.5 8h5M9.5 12h5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7.5 11 12 15.5 16.5 11"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M9.9 5.7A9.6 9.6 0 0 1 12 5.5c6.4 0 10 6.5 10 6.5a17 17 0 0 1-3.3 4"/><path d="M6.3 7.9A16.6 16.6 0 0 0 2 12s3.6 6.5 10 6.5c1.4 0 2.6-.3 3.7-.7"/><path d="M9.6 9.9a2.6 2.6 0 0 0 3.6 3.6"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.3L20.5 8H6"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="17.5" cy="20" r="1.2"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4.5"/><circle cx="12" cy="3.5" r="1.2"/><path d="M9.2 12.5v1.6M14.8 12.5v1.6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v14"/><path d="M6 12.5 12 18.5 18 12.5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h11a5 5 0 0 1 0 10h-3"/><path d="M8 5 4 9l4 4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.5A2.5 2.5 0 0 0 7 9M17 6h2.5A2.5 2.5 0 0 1 17 9"/><path d="M12 14v3M8.5 20h7"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6"/><path d="M5 10v9M19 10v9M9 10v9M15 10v9"/><path d="M3 20h18"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-8-8-4L21 3z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div class="phone">
+
+  <!-- الهيدر -->
+  <div class="hd">
+    <div class="hd__t">
+      <div class="av">م</div>
+      <div><b id="pgTitle">ماليات المصنع</b><small>مصنع الأمل للأثاث</small></div>
+    </div>
+    <button class="ib" id="btnStm" title="كشف حساب"><svg class="ico"><use href="#i-doc"/></svg></button>
+  </div>
+
+  <div class="scr">
+
+    <!-- ===== الرئيسية ===== -->
+    <section id="home">
+      <div class="pocket">
+        <div class="peek2"></div>
+        <div class="peek">
+          <div class="peek__r"><span class="peek__n">مصنع الأمل للأثاث</span><span class="peek__b">INDUSTPAY</span></div>
+          <div class="peek__num"><span>•••• •••• •••• 4192</span><span>Valid: 09/29</span></div>
+        </div>
+        <div class="pouch">
+          <div class="pouch__l">الرصيد المتاح للسحب</div>
+          <div class="pouch__b" id="balBox">$<span id="avail">0.00</span><small>USD</small></div>
+          <div class="pouch__a">
+            <button class="btn btn--pill" data-go="new"><svg class="ico"><use href="#i-arrow-down"/></svg> طلب سحب</button>
+            <button class="cbtn" id="btnEye"><svg class="ico"><use href="#i-eye"/></svg></button>
+            <button class="cbtn" id="btnCsv"><svg class="ico"><use href="#i-download"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chips">
+        <div class="chip"><small><i class="dot dot--h"></i> رصيد معلّق</small><b>$<span id="pend">0</span></b></div>
+        <div class="chip"><small><i class="dot dot--w"></i> قيد السحب</small><b>$<span id="inwd">0</span></b></div>
+        <div class="chip"><small><i class="dot dot--i"></i> إيراد الشهر</small><b>$<span id="mRev">0</span></b></div>
+        <div class="chip"><small><i class="dot dot--o"></i> مصاريف الشهر</small><b>$<span id="mExp">0</span></b></div>
+      </div>
+
+      <div class="sh"><h2>آخر الحركات</h2><a data-go="lg">عرض الكل</a></div>
+      <div class="card" id="homeLg"></div>
+    </section>
+
+    <!-- ===== الإيرادات ===== -->
+    <section id="rev" class="hide">
+      <div class="segs" id="segChart">
+        <button class="seg on" data-c="6">6 شهور</button>
+        <button class="seg" data-c="12">سنة</button>
+      </div>
+      <div class="card">
+        <div class="chart" id="chart"></div>
+        <div class="chart-ft">
+          <div><small>الإجمالي</small><b>$<span id="cTot">0</span></b></div>
+          <div><small>المتوسط</small><b>$<span id="cAvg">0</span></b></div>
+          <div><small>الأعلى</small><b>$<span id="cMax">0</span></b></div>
+        </div>
+      </div>
+
+      <div class="sh"><h2>مصادر الإيراد</h2></div>
+      <div class="card" id="srcList"></div>
+
+      <div class="sh"><h2>أعلى الطلبات</h2></div>
+      <div class="card" id="topList"></div>
+    </section>
+
+    <!-- ===== الأرباح ===== -->
+    <section id="prf" class="hide">
+      <div class="chips" style="grid-template-columns:1fr 1fr">
+        <div class="chip"><small>إجمالي الإيراد</small><b>$<span id="pRev">0</span></b></div>
+        <div class="chip"><small>صافي الربح</small><b>$<span id="pNet">0</span></b></div>
+      </div>
+      <div class="sh"><h2>أرباح الشهور</h2><a id="pCsv" style="display:inline-flex;align-items:center;gap:5px"><svg class="ico" style="width:14px;height:14px"><use href="#i-download"/></svg> تصدير</a></div>
+      <div class="card" id="prfList"></div>
+    </section>
+
+    <!-- ===== الحركات ===== -->
+    <section id="lg" class="hide">
+      <div class="srch"><svg class="ico"><use href="#i-search"/></svg><input id="q" placeholder="ابحث بالبيان أو المرجع..."/></div>
+      <div class="segs" id="segLg">
+        <button class="seg on" data-f="all">الكل</button>
+        <button class="seg" data-f="in">وارد</button>
+        <button class="seg" data-f="out">صادر</button>
+      </div>
+      <div class="card" id="lgList"></div>
+    </section>
+
+    <!-- ===== طلبات السحب ===== -->
+    <section id="wd" class="hide">
+      <button class="btn btn--line" data-go="new" style="margin-bottom:15px"><svg class="ico"><use href="#i-plus"/></svg> طلب سحب جديد</button>
+      <div class="card" id="wdList"></div>
+    </section>
+
+    <!-- ===== إنشاء طلب سحب ===== -->
+    <section id="new" class="hide">
+      <div class="steps"><span class="stp on" data-s="1"></span><span class="stp" data-s="2"></span><span class="stp" data-s="3"></span></div>
+
+      <div id="s1">
+        <div class="stitle">الخطوة 1 من 3 · المبلغ</div>
+        <div class="sh" style="margin-top:0"><h2>كم بدك تسحب؟</h2></div>
+        <p style="margin:0 0 14px;font-size:13px;color:var(--muted)">المتاح: <b id="s1Av">$0</b> · الحد الأدنى $50</p>
+        <div class="f" id="fAmt">
+          <input type="number" id="amt" class="bigin" placeholder="0.00" inputmode="decimal"/>
+          <span class="err" id="amtErr"></span>
+        </div>
+        <div class="qk">
+          <button data-q="50">$50</button><button data-q="100">$100</button>
+          <button data-q="250">$250</button><button data-q="500">$500</button><button data-q="all">كل الرصيد</button>
+        </div>
+        <button class="btn btn--gold" id="go2">التالي</button>
+      </div>
+
+      <div id="s2" class="hide">
+        <div class="stitle">الخطوة 2 من 3 · طريقة السحب</div>
+        <div class="sh" style="margin-top:0"><h2>وين بدك يوصلك المبلغ؟</h2></div>
+        <div id="mlist">
+          <button type="button" class="m on" data-m="bank"><span class="m__i"><svg class="ico"><use href="#i-bank"/></svg></span>
+            <span class="m__t"><b>تحويل بنكي</b><small>1-3 أيام عمل</small></span><span class="m__r"></span></button>
+          <button type="button" class="m" data-m="sham"><span class="m__i"><svg class="ico"><use href="#i-send"/></svg></span>
+            <span class="m__t"><b>شام كاش</b><small>خلال ساعات</small></span><span class="m__r"></span></button>
+          <button type="button" class="m" data-m="wallet"><span class="m__i"><svg class="ico"><use href="#i-phone"/></svg></span>
+            <span class="m__t"><b>محفظة إلكترونية</b><small>حسب المزوّد</small></span><span class="m__r"></span></button>
+        </div>
+        <div class="f" style="margin-top:16px" id="fDest">
+          <label id="destL">رقم الحساب / IBAN</label>
+          <input type="text" id="dest" placeholder="SY00 0000 0000 0000"/>
+          <span class="err">لازم تدخل وجهة التحويل</span>
+        </div>
+        <div class="f" id="fHold">
+          <label>اسم صاحب الحساب</label>
+          <input type="text" id="holder" placeholder="الاسم كما هو مسجّل"/>
+          <span class="err">لازم تدخل اسم صاحب الحساب</span>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn--soft" id="b1">رجوع</button>
+          <button class="btn btn--gold" id="go3">التالي</button>
+        </div>
+      </div>
+
+      <div id="s3" class="hide">
+        <div class="stitle">الخطوة 3 من 3 · المراجعة</div>
+        <div class="sh" style="margin-top:0"><h2>راجع الطلب</h2></div>
+        <div class="rev">
+          <div class="rev__r"><span>المبلغ</span><b id="rA">$0</b></div>
+          <div class="rev__r"><span>الطريقة</span><b id="rM">—</b></div>
+          <div class="rev__r"><span>الوجهة</span><b id="rD" dir="ltr">—</b></div>
+          <div class="rev__r"><span>صاحب الحساب</span><b id="rH">—</b></div>
+          <div class="rev__r"><span>رسوم التحويل</span><b>$0.00</b></div>
+          <div class="rev__t"><span>الصافي المستلم</span><b id="rN">$0</b></div>
+        </div>
+        <div class="note">بينخصم المبلغ من رصيدك فوراً ويتحوّل لحالة «قيد المعالجة». إذا انلغى الطلب بيرجع تلقائياً.</div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn--soft" id="b2">رجوع</button>
+          <button class="btn btn--gold" id="send">تأكيد وإرسال</button>
+        </div>
+      </div>
+
+      <div id="s4" class="hide">
+        <div class="done">
+          <div class="done__i"><svg class="ico"><use href="#i-check"/></svg></div>
+          <h3>تم إرسال الطلب</h3>
+          <p>رقم الطلب <b id="okId"></b><br/>رح يوصلك إشعار أول ما يتحوّل المبلغ.</p>
+          <button class="btn btn--line" data-go="wd" style="margin-bottom:10px">متابعة الطلبات</button>
+          <button class="btn btn--soft" id="again">طلب جديد</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- شريط التنقل -->
+  <nav class="nav">
+    <button class="nb on" data-go="home"><i><svg class="ico"><use href="#i-home"/></svg></i><span>الرئيسية</span></button>
+    <button class="nb" data-go="rev"><i><svg class="ico"><use href="#i-chart"/></svg></i><span>الإيرادات</span></button>
+    <button class="nb nb--fab" data-go="new"><i><svg class="ico"><use href="#i-arrow-down"/></svg></i><span>سحب</span></button>
+    <button class="nb" data-go="prf"><i><svg class="ico"><use href="#i-coins"/></svg></i><span>الأرباح</span></button>
+    <button class="nb" data-go="lg"><i><svg class="ico"><use href="#i-receipt"/></svg></i><span>الحركات</span></button>
+  </nav>
+</div>
+
+<!-- شيت كشف الحساب -->
+<div class="sheet" id="stmSheet">
+  <div class="sheet__bg" data-close></div>
+  <div class="sheet__b">
+    <div class="sheet__h"></div>
+    <h3 class="sheet__t">طلب كشف حساب</h3>
+    <p class="sheet__s">اختار الفترة والمحتوى — وبينزل الملف فوراً</p>
+
+    <div class="f"><label>الفترة</label>
+      <select id="stP"><option value="30">آخر 30 يوم</option><option value="90">آخر 3 شهور</option>
+        <option value="180" selected>آخر 6 شهور</option><option value="365">آخر سنة</option></select></div>
+    <div class="f"><label>المحتوى</label>
+      <select id="stS"><option value="all">كل الحركات</option><option value="in">الوارد فقط</option>
+        <option value="out">الصادر فقط</option><option value="wd">طلبات السحب فقط</option></select></div>
+    <div class="f"><label>الصيغة</label>
+      <select id="stF"><option value="pdf">كشف مطبوع (PDF)</option><option value="csv">جدول بيانات (CSV)</option></select></div>
+
+    <div class="rev">
+      <div class="rev__r"><span>عدد الحركات</span><b id="stC">0</b></div>
+      <div class="rev__r"><span>إجمالي الوارد</span><b id="stI">$0</b></div>
+      <div class="rev__r"><span>إجمالي الصادر</span><b id="stO">$0</b></div>
+      <div class="rev__t"><span>الصافي</span><b id="stN">$0</b></div>
+    </div>
+    <button class="btn btn--gold" id="stDl"><svg class="ico"><use href="#i-download"/></svg> تنزيل كشف الحساب</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ⚠️ نموذج تجريبي — بيانات بالذاكرة. بالإطلاق: GET /api/factory/wallet · POST /withdrawals */
+const S={
+  available:4820.50, pending:1340.00, hidden:false,
+  ledger:[
+    {d:'2026-07-19',t:'دفعة طلب #ORD-2291',type:'order',ref:'ORD-2291',amt:+920,st:'done'},
+    {d:'2026-07-18',t:'اشتراك IndustChat — PRO',type:'sub',ref:'IND-7K2M9',amt:-50,st:'done'},
+    {d:'2026-07-17',t:'دفعة طلب #ORD-2284',type:'order',ref:'ORD-2284',amt:+1340,st:'hold'},
+    {d:'2026-07-15',t:'سحب رصيد',type:'wd',ref:'WD-8842',amt:-2000,st:'done'},
+    {d:'2026-07-12',t:'دفعة طلب #ORD-2270',type:'order',ref:'ORD-2270',amt:+1760,st:'done'},
+    {d:'2026-07-08',t:'دفعة طلب #ORD-2255',type:'order',ref:'ORD-2255',amt:+640,st:'done'},
+    {d:'2026-07-03',t:'دفعة طلب #ORD-2241',type:'order',ref:'ORD-2241',amt:+1180,st:'done'},
+    {d:'2026-06-18',t:'اشتراك IndustChat — PRO',type:'sub',ref:'IND-5T8P1',amt:-50,st:'done'},
+  ],
+  withdrawals:[
+    {id:'WD-8842',d:'2026-07-15',m:'bank',dest:'SY00 ••• 3456',amt:2000,st:'paid'},
+    {id:'WD-8790',d:'2026-06-28',m:'sham',dest:'0094 ••• 3344',amt:1500,st:'paid'},
+  ],
+  months:[{m:'فبراير',rev:3200,exp:190},{m:'مارس',rev:4100,exp:210},{m:'أبريل',rev:3850,exp:200},
+          {m:'مايو',rev:5200,exp:250},{m:'يونيو',rev:4900,exp:230},{m:'يوليو',rev:6180,exp:270}],
+  months12:[{m:'أغسطس',rev:2100,exp:120},{m:'سبتمبر',rev:2650,exp:140},{m:'أكتوبر',rev:2400,exp:150},
+            {m:'نوفمبر',rev:3050,exp:170},{m:'ديسمبر',rev:2800,exp:160},{m:'يناير',rev:3400,exp:180},
+            {m:'فبراير',rev:3200,exp:190},{m:'مارس',rev:4100,exp:210},{m:'أبريل',rev:3850,exp:200},
+            {m:'مايو',rev:5200,exp:250},{m:'يونيو',rev:4900,exp:230},{m:'يوليو',rev:6180,exp:270}],
+  sources:[{c:'أثاث مكتبي',n:14,v:2480},{c:'كراسي',n:11,v:1720},{c:'طاولات',n:8,v:1180},{c:'خزائن',n:5,v:800}],
+  f:'all', q:'', draft:{amt:0,m:'bank',dest:'',holder:''}
+};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const money=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const int=n=>Math.round(n).toLocaleString('en-US');
+const ST={done:['مكتملة','ok'],hold:['معلّقة','hold'],paid:['تم التحويل','ok'],wait:['قيد المعالجة','wait'],no:['ملغاة','no']};
+const TYPE={order:'مبيعات',sub:'اشتراك',wd:'سحب',refund:'إرجاع'};
+const MTH={bank:'تحويل بنكي',sham:'شام كاش',wallet:'محفظة إلكترونية'};
+const TITLES={home:'ماليات المصنع',rev:'الإيرادات',prf:'الأرباح',lg:'حركات المحفظة',wd:'طلبات السحب',new:'طلب سحب'};
+const today=()=>new Date().toISOString().slice(0,10);
+function toast(m,k=''){const t=$('#toast');t.textContent=m;t.className='toast on '+k;
+  clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast '+k,2500)}
+
+/* أيقونة SVG جاهزة */
+const ic=n=>`<svg class="ico"><use href="#i-${n}"/></svg>`;
+
+/* صف حركة */
+function lgRow(l){
+  const cls=l.type==='wd'?'ic--wd':(l.amt>0?'ic--in':'ic--out');
+  const em={order:'cart',sub:'bot',wd:'arrow-down',refund:'undo'}[l.type];
+  return `<div class="row"><div class="row__ic ${cls}">${ic(em)}</div>
+    <div class="row__t"><b>${l.t}</b><small>${l.d} · ${l.ref}</small></div>
+    <div style="text-align:left"><div class="row__v ${l.amt>0?'v--in':'v--out'}">${l.amt>0?'+':'−'}$${money(Math.abs(l.amt))}</div>
+    <span class="st st--${ST[l.st][1]}">${ST[l.st][0]}</span></div></div>`;
+}
+
+function render(){
+  const inWd=S.withdrawals.filter(w=>w.st==='wait').reduce((a,b)=>a+b.amt,0);
+  $('#avail').textContent=money(S.available);
+  $('#pend').textContent=int(S.pending);
+  $('#inwd').textContent=int(inWd);
+  const J=S.ledger.filter(l=>l.d.startsWith('2026-07'));
+  $('#mRev').textContent=int(J.filter(l=>l.amt>0).reduce((a,b)=>a+b.amt,0));
+  $('#mExp').textContent=int(Math.abs(J.filter(l=>l.amt<0&&l.type==='sub').reduce((a,b)=>a+b.amt,0)));
+  $('#homeLg').innerHTML=S.ledger.slice(0,4).map(lgRow).join('');
+  drawChart();drawSrc();drawTop();drawPrf();drawLg();drawWd();
+}
+$('#btnEye').onclick=()=>{S.hidden=!S.hidden;
+  $('#balBox').innerHTML=S.hidden?'••••••<small>USD</small>'
+    :'$<span id="avail">'+money(S.available)+'</span><small>USD</small>';
+  $('#btnEye').innerHTML=ic(S.hidden?'eye-off':'eye')};
+
+/* الإيرادات */
+let range=6;
+function drawChart(){
+  const d=range===6?S.months:S.months12,max=Math.max(...d.map(x=>x.rev));
+  $('#chart').innerHTML=d.map((x,i)=>`<div class="bar ${i===d.length-1?'on':''}">
+    <i style="height:${(x.rev/max*100).toFixed(1)}%"></i><span>${x.m.slice(0,3)}</span></div>`).join('');
+  const tot=d.reduce((a,b)=>a+b.rev,0);
+  $('#cTot').textContent=int(tot);$('#cAvg').textContent=int(tot/d.length);$('#cMax').textContent=int(max);
+}
+$('#segChart').onclick=e=>{if(!e.target.dataset.c)return;
+  $$('#segChart .seg').forEach(b=>b.classList.toggle('on',b===e.target));range=+e.target.dataset.c;drawChart()};
+function drawSrc(){
+  const t=S.sources.reduce((a,b)=>a+b.v,0);
+  $('#srcList').innerHTML=S.sources.map(s=>`<div class="row">
+    <div class="row__ic ic--in">${ic('box')}</div><div class="row__t"><b>${s.c}</b><small>${s.n} طلب · ${(s.v/t*100).toFixed(0)}% من الإيراد</small></div>
+    <div class="row__v">$${int(s.v)}</div></div>`).join('');
+}
+function drawTop(){
+  $('#topList').innerHTML=S.ledger.filter(l=>l.type==='order').sort((a,b)=>b.amt-a.amt).slice(0,5)
+    .map(l=>`<div class="row"><div class="row__ic ic--in">${ic('trophy')}</div>
+      <div class="row__t"><b>${l.ref}</b><small>${l.d}</small></div>
+      <div class="row__v v--in">$${int(l.amt)}</div></div>`).join('');
+}
+
+/* الأرباح — بطاقة لكل شهر مع سهم وشريط */
+function drawPrf(){
+  const rows=S.months.map((x,i)=>{const net=x.rev-x.exp,prev=i?S.months[i-1].rev-S.months[i-1].exp:null;
+    return {...x,net,chg:prev?((net-prev)/prev*100):null}});
+  const maxNet=Math.max(...rows.map(r=>r.net));
+  $('#prfList').innerHTML=rows.slice().reverse().map(r=>{
+    const cls=r.chg===null?'flat':(r.chg>0?'up':(r.chg<0?'down':'flat'));
+    const ar=r.chg===null?'—':(r.chg>0?'▲':'▼');
+    const tx=r.chg===null?'':' '+Math.abs(r.chg).toFixed(1)+'%';
+    return `<div class="pf">
+      <div class="pf__h"><b>${r.m}</b><span class="trend trend--${cls}">${ar}${tx}</span></div>
+      <div class="pf__g">
+        <div><small>الإيراد</small><b class="v--in">$${int(r.rev)}</b></div>
+        <div><small>المصاريف</small><b class="v--out">$${int(r.exp)}</b></div>
+        <div><small>الهامش</small><b>${(r.net/r.rev*100).toFixed(0)}%</b></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px">
+        <span style="color:var(--soft)">صافي الربح</span><b style="font-family:'Poppins'">$${int(r.net)}</b></div>
+      <div class="pbar"><i style="width:${(r.net/maxNet*100).toFixed(0)}%"></i></div>
+    </div>`}).join('');
+  $('#pRev').textContent=int(rows.reduce((a,b)=>a+b.rev,0));
+  $('#pNet').textContent=int(rows.reduce((a,b)=>a+b.net,0));
+}
+$('#pCsv').onclick=()=>{
+  const rows=S.months.map((x,i)=>{const net=x.rev-x.exp,p=i?S.months[i-1].rev-S.months[i-1].exp:null;
+    return [x.m,x.rev,x.exp,net,(net/x.rev*100).toFixed(1)+'%',p?((net-p)/p*100).toFixed(1)+'%':'—']});
+  csv(['الشهر','الإيراد','المصاريف','صافي الربح','الهامش','التغيّر'],rows,'Profits');
+};
+
+/* الحركات */
+function drawLg(){
+  const r=S.ledger.filter(l=>{const f=S.f==='all'||(S.f==='in'?l.amt>0:l.amt<0);
+    const q=S.q.trim();return f&&(!q||l.t.includes(q)||l.ref.toLowerCase().includes(q.toLowerCase()))});
+  $('#lgList').innerHTML=r.length?r.map(lgRow).join(''):'<div class="empty">ما في حركات مطابقة</div>';
+}
+$('#segLg').onclick=e=>{if(!e.target.dataset.f)return;
+  $$('#segLg .seg').forEach(b=>b.classList.toggle('on',b===e.target));S.f=e.target.dataset.f;drawLg()};
+$('#q').oninput=e=>{S.q=e.target.value;drawLg()};
+
+/* السحوبات */
+function drawWd(){
+  $('#wdList').innerHTML=S.withdrawals.length?S.withdrawals.map(w=>`<div class="row">
+    <div class="row__ic ic--wd">${ic('arrow-down')}</div>
+    <div class="row__t"><b>${w.id} · ${MTH[w.m]}</b><small dir="ltr">${w.dest}</small>
+      <span class="st st--${ST[w.st][1]}">${ST[w.st][0]}</span></div>
+    <div style="text-align:left"><div class="row__v">$${money(w.amt)}</div>
+    ${w.st==='wait'?`<button class="seg" style="margin-top:5px;padding:4px 11px;font-size:11px" data-cancel="${w.id}">إلغاء</button>`:''}
+    </div></div>`).join(''):'<div class="empty">ما في طلبات سحب بعد</div>';
+}
+$('#wdList').onclick=e=>{const id=e.target.dataset?.cancel;if(!id)return;
+  const w=S.withdrawals.find(x=>x.id===id);if(!w)return;
+  S.available+=w.amt;w.st='no';
+  S.ledger.unshift({d:today(),t:'إلغاء طلب سحب (إرجاع رصيد)',type:'refund',ref:id,amt:+w.amt,st:'done'});
+  render();toast(`تم إلغاء ${id} وإرجاع $${money(w.amt)}`)};
+
+/* تنقل */
+function go(t){
+  ['home','rev','prf','lg','wd','new'].forEach(id=>$('#'+id).classList.toggle('hide',id!==t));
+  $$('.nb').forEach(b=>b.classList.toggle('on',b.dataset.go===t));
+  $('#pgTitle').textContent=TITLES[t]||'ماليات المصنع';
+  if(t==='new')reset();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.body.addEventListener('click',e=>{const g=e.target.closest('[data-go]')?.dataset.go;if(g)go(g)});
+
+/* معالج السحب */
+function step(n){['s1','s2','s3','s4'].forEach((id,i)=>$('#'+id).classList.toggle('hide',i!==n-1));
+  $$('.stp').forEach(s=>{const v=+s.dataset.s;s.classList.toggle('on',v===n);s.classList.toggle('done',v<n)})}
+function reset(){S.draft={amt:0,m:'bank',dest:'',holder:''};
+  $('#amt').value='';$('#dest').value='';$('#holder').value='';
+  $('#s1Av').textContent='$'+money(S.available);
+  ['fAmt','fDest','fHold'].forEach(i=>$('#'+i).classList.remove('bad'));
+  $$('.m').forEach(m=>m.classList.toggle('on',m.dataset.m==='bank'));step(1)}
+$$('.qk button').forEach(b=>b.onclick=()=>{
+  $('#amt').value=b.dataset.q==='all'?S.available.toFixed(2):b.dataset.q;$('#fAmt').classList.remove('bad')});
+$('#amt').oninput=()=>$('#fAmt').classList.remove('bad');
+$('#go2').onclick=()=>{const v=parseFloat($('#amt').value)||0;
+  if(v<50){$('#amtErr').textContent='الحد الأدنى للسحب $50';$('#fAmt').classList.add('bad');return}
+  if(v>S.available){$('#amtErr').textContent='المبلغ أكبر من رصيدك المتاح';$('#fAmt').classList.add('bad');return}
+  S.draft.amt=v;step(2)};
+$('#mlist').onclick=e=>{const b=e.target.closest('.m');if(!b)return;
+  $$('.m').forEach(m=>m.classList.toggle('on',m===b));S.draft.m=b.dataset.m;
+  const L={bank:['رقم الحساب / IBAN','SY00 0000 0000 0000'],sham:['رقم محفظة شام كاش','0094 0000 0000'],
+    wallet:['معرّف المحفظة','ادخل معرّف المحفظة']}[S.draft.m];
+  $('#destL').textContent=L[0];$('#dest').placeholder=L[1]};
+$('#b1').onclick=()=>step(1);$('#b2').onclick=()=>step(2);
+$('#go3').onclick=()=>{let bad=false;
+  if(!$('#dest').value.trim()){$('#fDest').classList.add('bad');bad=true}else $('#fDest').classList.remove('bad');
+  if(!$('#holder').value.trim()){$('#fHold').classList.add('bad');bad=true}else $('#fHold').classList.remove('bad');
+  if(bad)return;
+  S.draft.dest=$('#dest').value.trim();S.draft.holder=$('#holder').value.trim();
+  $('#rA').textContent='$'+money(S.draft.amt);$('#rM').textContent=MTH[S.draft.m];
+  $('#rD').textContent=S.draft.dest;$('#rH').textContent=S.draft.holder;
+  $('#rN').textContent='$'+money(S.draft.amt);step(3)};
+$('#send').onclick=()=>{const {amt,m,dest}=S.draft;
+  if(amt>S.available){toast('الرصيد ما عاد يكفي','no');step(1);return}
+  const id='WD-'+Math.floor(1000+Math.random()*9000);
+  const mk=dest.length>6?dest.slice(0,4)+' ••• '+dest.slice(-4):dest;
+  S.available-=amt;
+  S.withdrawals.unshift({id,d:today(),m,dest:mk,amt,st:'wait'});
+  S.ledger.unshift({d:today(),t:'طلب سحب رصيد',type:'wd',ref:id,amt:-amt,st:'hold'});
+  $('#okId').textContent=id;render();step(4);toast('تم إرسال طلب السحب '+id,'ok')};
+$('#again').onclick=reset;
+
+/* كشف الحساب */
+const sheet=$('#stmSheet');
+$('#btnStm').onclick=()=>{sheet.classList.add('on');stPrev()};
+sheet.addEventListener('click',e=>{if(e.target.dataset?.close!==undefined)sheet.classList.remove('on')});
+function stRange(){const d=new Date();d.setDate(d.getDate()-(+$('#stP').value));
+  return {from:d.toISOString().slice(0,10),to:today()}}
+function stRows(){const {from,to}=stRange(),sc=$('#stS').value;
+  if(sc==='wd')return S.withdrawals.filter(w=>w.d>=from&&w.d<=to)
+    .map(w=>({d:w.d,t:'طلب سحب — '+MTH[w.m],type:'wd',ref:w.id,st:w.st,amt:-w.amt}));
+  return S.ledger.filter(l=>l.d>=from&&l.d<=to&&(sc==='all'||(sc==='in'?l.amt>0:l.amt<0)))
+    .sort((a,b)=>a.d.localeCompare(b.d))}
+function stPrev(){const r=stRows();
+  const i=r.filter(x=>x.amt>0).reduce((a,b)=>a+b.amt,0),o=Math.abs(r.filter(x=>x.amt<0).reduce((a,b)=>a+b.amt,0));
+  $('#stC').textContent=r.length;$('#stI').textContent='$'+money(i);
+  $('#stO').textContent='$'+money(o);$('#stN').textContent='$'+money(i-o)}
+['stP','stS'].forEach(id=>$('#'+id).onchange=stPrev);
+
+$('#stDl').onclick=()=>{
+  const r=stRows();if(!r.length){toast('ما في حركات بهالفترة','no');return}
+  const {from,to}=stRange(),ref='ST-'+Math.floor(100000+Math.random()*900000);
+  const inn=r.filter(x=>x.amt>0).reduce((a,b)=>a+b.amt,0),out=Math.abs(r.filter(x=>x.amt<0).reduce((a,b)=>a+b.amt,0));
+  if($('#stF').value==='csv'){
+    csv(['التاريخ','البيان','النوع','المرجع','الحالة','المبلغ'],
+      r.map(l=>[l.d,l.t,TYPE[l.type],l.ref,ST[l.st][0],l.amt]),'Statement');
+    sheet.classList.remove('on');return}
+  let bal=0;
+  const body=r.map(l=>{bal+=l.amt;return `<tr><td>${l.d}</td><td>${l.t}</td><td>${TYPE[l.type]}</td><td>${l.ref}</td>
+    <td class="${l.amt>0?'i':'o'}">${l.amt>0?'+':'−'}$${money(Math.abs(l.amt))}</td><td>$${money(bal)}</td></tr>`}).join('');
+  const html=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>كشف حساب ${ref}</title><style>
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f7f9fa;color:#17303a;padding:26px;margin:0}
+.p{max-width:820px;margin:0 auto;background:#fff;border:1px solid #e4ebee;border-radius:16px;padding:28px}
+.h{display:flex;justify-content:space-between;border-bottom:3px solid #1C5D70;padding-bottom:14px}
+.b{font-size:21px;font-weight:800;color:#1C5D70;letter-spacing:2px}.s{font-size:12px;color:#8a99a0}
+.meta{display:flex;gap:20px;flex-wrap:wrap;font-size:12.5px;color:#5c6f76;margin:16px 0 18px}.meta b{color:#17303a}
+.cards{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.c{flex:1;min-width:130px;background:#f7fafb;border:1px solid #e4ebee;border-radius:12px;padding:11px 13px}
+.c small{font-size:11px;color:#8a99a0;display:block}.c b{font-size:17px;display:block;margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#1C5D70;color:#fff;padding:9px;text-align:right}td{padding:8px 9px;border-bottom:1px solid #f0f4f5}
+tr:nth-child(even) td{background:#fafcfd}.i{color:#1b8a5a;font-weight:700}.o{color:#c94b4b;font-weight:700}
+.tot{display:flex;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:3px solid #1C5D70;font-size:15px}
+.tot b{font-size:21px;color:#1C5D70}
+.ft{margin-top:22px;padding-top:14px;border-top:1px solid #e4ebee;font-size:10.5px;color:#97a5aa;text-align:center;line-height:1.9}
+.stamp{display:inline-block;margin-top:8px;border:2px solid #D6C748;color:#b8a938;border-radius:10px;padding:6px 16px;
+  font-size:11px;font-weight:800;transform:rotate(-3deg)}
+@media print{body{background:#fff;padding:0}.p{border:none}}</style></head><body><div class="p">
+<div class="h"><div><div class="b">INDUSTMAP</div><div class="s">كشف حساب محفظة IndustPay</div></div>
+<div style="text-align:left"><div class="s">رقم الكشف</div><b>${ref}</b></div></div>
+<div class="meta"><span>المصنع: <b>مصنع الأمل للأثاث</b></span><span>الفترة: <b>${from} ← ${to}</b></span>
+<span>الإصدار: <b>${new Date().toLocaleDateString('ar-EG')}</b></span><span>الحركات: <b>${r.length}</b></span></div>
+<div class="cards"><div class="c"><small>الوارد</small><b class="i">$${money(inn)}</b></div>
+<div class="c"><small>الصادر</small><b class="o">$${money(out)}</b></div>
+<div class="c"><small>الصافي</small><b>$${money(inn-out)}</b></div>
+<div class="c"><small>الرصيد الحالي</small><b>$${money(S.available)}</b></div></div>
+<table><thead><tr><th>التاريخ</th><th>البيان</th><th>النوع</th><th>المرجع</th><th>المبلغ</th><th>الرصيد</th></tr></thead>
+<tbody>${body}</tbody></table>
+<div class="tot"><span>صافي الحركة للفترة</span><b>$${money(inn-out)}</b></div>
+<div class="ft">كشف صادر إلكترونياً من منصة Industmap ولا يحتاج توقيعاً يدوياً.<br/>finance@industmap.com
+<div class="stamp">INDUSTMAP · ${ref}</div></div></div></body></html>`;
+  const u=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  const a=document.createElement('a');a.href=u;a.download=`Industmap-Statement-${ref}.html`;
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);
+  sheet.classList.remove('on');toast('تم تنزيل كشف الحساب '+ref,'ok')};
+
+function csv(head,rows,name){
+  const c='﻿'+[head,...rows].map(r=>r.map(x=>`"${x}"`).join(',')).join('\n');
+  const u=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=u;a.download=`Industmap-${name}-${today()}.csv`;
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);toast('تم تنزيل الملف','ok');
+}
+$('#btnCsv').onclick=()=>csv(['التاريخ','البيان','النوع','المرجع','الحالة','المبلغ'],
+  S.ledger.map(l=>[l.d,l.t,TYPE[l.type],l.ref,ST[l.st][0],l.amt]),'Wallet');
+
+render();
+</script>
+</body>
+</html>

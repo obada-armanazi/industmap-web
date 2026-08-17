@@ -1,0 +1,942 @@
+/* ===== نافذة إعدادات IndustChat (نمط Claude) ===== */
+
+.ais {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(11, 26, 33, 0.45);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  animation: ais-fade 0.18s ease both;
+}
+
+@keyframes ais-fade {
+  from { opacity: 0; }
+}
+
+.ais__box {
+  width: 100%;
+  max-width: 1000px;
+  height: min(720px, 88vh);
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.28);
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  overflow: hidden;
+  animation: ais-up 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes ais-up {
+  from { opacity: 0; transform: translateY(14px) scale(0.99); }
+}
+
+/* ===== السايدبار ===== */
+
+.ais__side {
+  background: #f7fafb;
+  border-inline-end: 1px solid #eef2f4;
+  padding: 16px 12px;
+  overflow-y: auto;
+}
+
+.ais__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #e4ebee;
+  border-radius: 10px;
+  padding: 8px 11px;
+  margin-bottom: 16px;
+}
+
+.ais__search svg {
+  width: 15px;
+  height: 15px;
+  color: #97a5aa;
+  flex-shrink: 0;
+}
+
+.ais__search input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  width: 100%;
+  color: #17303a;
+}
+
+.ais__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ais__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ais__group-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #97a5aa;
+  padding: 0 10px 6px;
+}
+
+.ais__nav-item {
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #4d6067;
+  text-align: right;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.ais__nav-item:hover {
+  background: #eef3f5;
+}
+
+.ais__nav-item.is-on {
+  background: #e6eef1;
+  color: #17303a;
+  font-weight: 800;
+}
+
+/* ===== المحتوى ===== */
+
+.ais__content {
+  position: relative;
+  overflow-y: auto;
+  padding: 28px 32px 34px;
+}
+
+/* شريط علوي: مؤشر الحفظ + الإغلاق */
+.ais__topbar {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 2;
+}
+
+.ais__saved {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1b8a5a;
+  background: #e6f5ee;
+  padding: 4px 12px;
+  border-radius: 999px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.ais__saved.is-on {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ais__empty {
+  font-size: 12.5px;
+  color: #97a5aa;
+  text-align: center;
+  padding: 18px 0;
+}
+
+.ais__counter {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #b7c1c4;
+  text-align: left;
+}
+
+.ais__avatar--img {
+  object-fit: cover;
+}
+
+.ais__close {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: #8a99a0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ais__close:hover {
+  background: #f1f5f7;
+  color: #17303a;
+}
+
+.ais__close svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ais__pane {
+  animation: ais-pane 0.24s ease both;
+}
+
+@keyframes ais-pane {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.ais__h {
+  margin: 0 0 20px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #17303a;
+}
+
+.ais__h--mt {
+  margin-top: 34px;
+  padding-top: 26px;
+  border-top: 1px solid #eef2f4;
+}
+
+/* ===== الصفوف ===== */
+
+.ais__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f4f7f8;
+}
+
+.ais__row:last-child {
+  border-bottom: none;
+}
+
+.ais__row--block {
+  display: block;
+}
+
+.ais__row--block > div {
+  margin-bottom: 10px;
+}
+
+.ais__row.is-locked {
+  opacity: 0.72;
+}
+
+.ais__row label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #17303a;
+}
+
+.ais__hint {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #8a99a0;
+  max-width: 380px;
+}
+
+.ais__hint--top {
+  margin: -12px 0 18px;
+}
+
+.ais__static {
+  font-size: 13.5px;
+  color: #5c6f76;
+}
+
+/* ===== الحقول ===== */
+
+.ais__input {
+  height: 40px;
+  min-width: 220px;
+  border: 1.5px solid #e4ebee;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: #17303a;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ais__input--sm {
+  min-width: 160px;
+}
+
+.ais__input:disabled {
+  background: #f4f7f8;
+  color: #6c8189;
+  cursor: not-allowed;
+}
+
+.ais__input:focus {
+  border-color: #1c5d70;
+  box-shadow: 0 0 0 3px rgba(28, 93, 112, 0.1);
+}
+
+.ais__textarea {
+  width: 100%;
+  border: 1.5px solid #e4ebee;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: #17303a;
+  background: #fff;
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ais__textarea:focus {
+  border-color: #1c5d70;
+  box-shadow: 0 0 0 3px rgba(28, 93, 112, 0.1);
+}
+
+/* ===== الأفاتار ===== */
+
+.ais__avatar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.ais__avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #174b59, #2a7f96);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* ===== الأزرار ===== */
+
+.ais__btn {
+  border: 1.5px solid #e4ebee;
+  background: #fff;
+  color: #4d6067;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.ais__btn:hover {
+  border-color: #cfdce1;
+  background: #f7fafb;
+}
+
+.ais__btn--primary {
+  background: linear-gradient(135deg, #123f4c, #1c5d70);
+  border-color: transparent;
+  color: #fff;
+}
+
+.ais__btn--primary:hover {
+  background: linear-gradient(135deg, #123f4c, #1c5d70);
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.ais__btn--ghost {
+  border-color: #cfdce1;
+  color: #1c5d70;
+}
+
+.ais__btn--danger {
+  border-color: #f2cccc;
+  color: #c94b4b;
+  background: #fff;
+}
+
+.ais__btn--danger:hover {
+  background: #c94b4b;
+  border-color: transparent;
+  color: #fff;
+}
+
+.ais__btn--full {
+  width: 100%;
+  margin-top: 20px;
+  border-radius: 12px;
+  padding: 13px 18px;
+  font-size: 14px;
+}
+
+/* ===== المفتاح (Toggle) ===== */
+
+.ais-toggle {
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  border: none;
+  background: #dbe4e8;
+  cursor: pointer;
+  padding: 3px;
+  flex-shrink: 0;
+  transition: background 0.22s ease;
+}
+
+.ais-toggle span {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transform: translateX(0);
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* RTL: المقبض بيتحرك لليسار */
+.ais-toggle.is-on {
+  background: linear-gradient(90deg, #1c5d70, #2a7f96);
+}
+
+.ais-toggle.is-on span {
+  transform: translateX(-18px);
+}
+
+/* ===== المجموعة المقسّمة (Segmented) ===== */
+
+.ais__seg {
+  display: inline-flex;
+  gap: 3px;
+  background: #f1f5f7;
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.ais__seg button {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #6d7d83;
+  padding: 7px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ais__seg button.is-on {
+  background: #fff;
+  color: #17303a;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* ===== الشرائح ===== */
+
+.ais__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ais__chip {
+  border: 1.5px solid #e4ebee;
+  background: #fff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #6d7d83;
+  padding: 8px 15px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ais__chip:hover {
+  border-color: #cfdce1;
+}
+
+.ais__chip.is-on {
+  background: linear-gradient(135deg, #1c5d70, #2a7f96);
+  border-color: transparent;
+  color: #fff;
+}
+
+/* ===== الاستهلاك ===== */
+
+.ais__usage-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.ais__usage-head .ais__h {
+  margin-bottom: 0;
+}
+
+.ais__usage-summary {
+  border: 1px solid #dce8eb;
+  background: linear-gradient(135deg, #f4fafb, #eef5f7);
+  border-radius: 16px;
+  padding: 22px;
+  text-align: center;
+}
+
+.ais__usage-summary strong {
+  display: block;
+  color: #174b59;
+  font-family: 'Poppins', sans-serif;
+  font-size: 40px;
+  line-height: 1;
+}
+
+.ais__usage-summary span {
+  display: block;
+  margin-top: 9px;
+  color: #5c6f76;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ais__usage-track {
+  height: 8px;
+  overflow: hidden;
+  margin-top: 18px;
+  border-radius: 999px;
+  background: #dce8eb;
+}
+
+.ais__usage-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #1c5d70, #2a7f96);
+  transition: width 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.ais__upgrade-card {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid #f0e2bb;
+  border-radius: 14px;
+  background: #fdf9ec;
+}
+
+.ais__upgrade-card strong {
+  display: block;
+  color: #765b17;
+  font-size: 13.5px;
+}
+
+.ais__upgrade-card p {
+  margin: 5px 0 0;
+  color: #8b7c54;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.ais-bar {
+  margin-bottom: 18px;
+}
+
+.ais-bar__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #33454c;
+}
+
+.ais-bar__val {
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8a99a0;
+}
+
+.ais-bar__track {
+  height: 7px;
+  border-radius: 999px;
+  background: #eef2f4;
+  overflow: hidden;
+}
+
+.ais-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.ais-bar__fill.is-ok { background: linear-gradient(90deg, #1c5d70, #2a7f96); }
+.ais-bar__fill.is-mid { background: linear-gradient(90deg, #b8a938, #d6c748); }
+.ais-bar__fill.is-high,
+.ais-bar__fill.is-full { background: linear-gradient(90deg, #c25f2e, #e08a4a); }
+
+/* ===== وسم الباقة ===== */
+
+.ais__plan-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.ais__plan-badge.is-free { background: #f1f5f7; color: #6d7d83; }
+.ais__plan-badge.is-plus { background: #e4f2f5; color: #0f7f9c; }
+.ais__plan-badge.is-pro { background: #fdf6e3; color: #8a6a1f; }
+.ais__plan-badge.is-max { background: #fdefe6; color: #a3491f; }
+
+/* ===== بطاقة الباقة ===== */
+
+.ais__plan-card {
+  border: 1px solid #e4ebee;
+  border-radius: 16px;
+  padding: 20px;
+  background: #f7fafb;
+}
+
+.ais__plan-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.ais__plan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ais__plan-list li {
+  font-size: 13px;
+  color: #33454c;
+  padding-inline-start: 18px;
+  position: relative;
+}
+
+.ais__plan-list li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2a7f96;
+}
+
+.ais__plan-list li.is-off {
+  color: #a3b1b6;
+}
+
+.ais__plan-list li.is-off::before {
+  background: #d5dde0;
+}
+
+/* ===== عناصر مساعدة ===== */
+
+.ais__divider {
+  display: block;
+  height: 1px;
+  background: #eef2f4;
+  margin: 20px 0;
+}
+
+.ais__note {
+  background: #f7fafb;
+  border: 1px solid #e4ebee;
+  border-radius: 12px;
+  padding: 13px 15px;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: #5c6f76;
+  margin-top: 20px;
+}
+
+.ais__note--info {
+  background: #eef4f6;
+  border-color: #d9e5e9;
+  color: #33454c;
+}
+
+.ais__lock {
+  display: inline-block;
+  margin-inline-start: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #8a6a1f;
+  background: #fdf6e3;
+  border: 1px solid #f0e2bb;
+  border-radius: 999px;
+  padding: 2px 8px;
+  vertical-align: middle;
+}
+
+.ais__on {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1b8a5a;
+  background: #e6f5ee;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.ais__danger-label {
+  color: #c94b4b !important;
+}
+
+/* ===== ريسبونسف ===== */
+
+@media (max-width: 820px) {
+  .ais {
+    padding: 0;
+  }
+  .ais__box {
+    max-width: none;
+    height: 100vh;
+    border-radius: 0;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .ais__side {
+    border-inline-end: none;
+    border-bottom: 1px solid #eef2f4;
+    padding: 14px;
+    max-height: 168px;
+  }
+  .ais__nav {
+    flex-direction: row;
+    gap: 10px;
+    overflow-x: auto;
+  }
+  .ais__group {
+    flex-direction: row;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .ais__group-label {
+    display: none;
+  }
+  .ais__nav-item {
+    white-space: nowrap;
+    border: 1px solid #e4ebee;
+    background: #fff;
+  }
+  .ais__content {
+    padding: 22px 18px 30px;
+  }
+  .ais__row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .ais__row > div {
+    width: 100%;
+  }
+  .ais__input,
+  .ais__input--sm {
+    min-width: 0;
+    width: 100%;
+  }
+  .ais-toggle {
+    align-self: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ais,
+  .ais__box,
+  .ais__pane {
+    animation: none;
+  }
+  .ais-toggle span,
+  .ais-bar__fill {
+    transition: none;
+  }
+}
+
+/* ===== نافذة تأكيد مخصصة (بدل window.confirm) — نفس نمط التأكيد المستخدم بباقي التطبيق ===== */
+
+.ais__confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(15, 24, 27, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: ais-confirm-fade-in 0.15s ease;
+}
+
+@keyframes ais-confirm-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ais__confirm-box {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px 22px 18px;
+  width: 100%;
+  max-width: 340px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  animation: ais-confirm-pop-in 0.18s ease;
+}
+
+@keyframes ais-confirm-pop-in {
+  from { transform: scale(0.94); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.ais__confirm-message {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #17303a;
+  text-align: center;
+}
+
+.ais__confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.ais__confirm-btn {
+  flex: 1;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.ais__confirm-btn--cancel {
+  background: #f1f4f5;
+  color: #174b59;
+}
+
+.ais__confirm-btn--cancel:hover {
+  background: #e6ebec;
+}
+
+.ais__confirm-btn--primary {
+  background: #174b59;
+  color: #fff;
+}
+
+.ais__confirm-btn--primary:hover {
+  background: #1f6376;
+}
+
+.ais__confirm-btn--danger {
+  background: #e5484d;
+  color: #fff;
+}
+
+.ais__confirm-btn--danger:hover {
+  background: #f2555a;
+}
+
+.ais__confirm-box--icon {
+  padding: 28px 22px 20px;
+  text-align: center;
+  max-width: 320px;
+}
+
+.ais__confirm-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.ais__confirm-icon--danger {
+  background: #fce9e9;
+  color: #e5484d;
+}
+
+.ais__confirm-title {
+  margin: 0 0 8px;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #17303a;
+}
+
+.ais__confirm-subtitle {
+  margin: 0 0 20px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #8a99a0;
+}
+
+.ais__confirm-btn--full {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.ais__confirm-text-btn {
+  border: none;
+  background: none;
+  color: #6d7d83;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.ais__confirm-text-btn:hover {
+  color: #17303a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ais__confirm-backdrop,
+  .ais__confirm-box {
+    animation: none;
+  }
+}

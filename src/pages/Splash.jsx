@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import Logo from '../components/Logo/Logo'
+import AppLoader from '../components/AppLoader/AppLoader'
 import './Splash.css'
 
 /**
@@ -8,14 +8,19 @@ import './Splash.css'
  * animation — blank canvas, brand mark fades in, then the full wordmark
  * assembles — before continuing into the app.
  */
-const Splash = ({ redirectTo = '/auth', autoRedirect = true }) => {
+const PLATFORM_TOUR_KEY = 'industmap-platform-tour-completed'
+
+const Splash = ({ redirectTo, autoRedirect = true }) => {
   const [phase, setPhase] = useState(0) // 0: blank, 1: mark only, 2: full logo
   const navigate = useNavigate()
 
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase(1), 400)
-    const t2 = setTimeout(() => setPhase(2), 1400)
-    const t3 = autoRedirect ? setTimeout(() => navigate(redirectTo), 2800) : null
+    const hasSession = Boolean(window.localStorage.getItem('token'))
+    const hasSeenTour = window.localStorage.getItem(PLATFORM_TOUR_KEY) === '1'
+    const destination = redirectTo || (hasSession ? '/home' : hasSeenTour ? '/auth' : '/welcome')
+    const t1 = setTimeout(() => setPhase(1), 20)
+    const t2 = setTimeout(() => setPhase(2), 90)
+    const t3 = autoRedirect ? setTimeout(() => navigate(destination, { replace: true }), 420) : null
     return () => {
       clearTimeout(t1)
       clearTimeout(t2)
@@ -26,7 +31,7 @@ const Splash = ({ redirectTo = '/auth', autoRedirect = true }) => {
   return (
     <div className="splash">
       <div className={`splash__content splash__content--phase-${phase}`}>
-        {phase < 2 ? <Logo markOnly size={64} /> : <Logo size={56} />}
+        <AppLoader label={phase < 2 ? 'أهلًا بك في INDUSTMAP' : 'جاري تجهيز تجربتك'} />
       </div>
     </div>
   )

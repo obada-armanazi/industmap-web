@@ -1,0 +1,368 @@
+/* بطاقة تقرير التحليل الذكي — حالتين: "عم يجهّز" (progress) والتقرير الكامل (report) */
+
+.analysis-report {
+  width: 100%;
+  max-width: 620px;
+  background: #ffffff;
+  border: 1px solid #e6ebec;
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-sizing: border-box;
+  box-shadow: 0 6px 24px rgba(23, 75, 89, 0.06);
+}
+
+/* ===== حالة "عم يجهّز التحليل" ===== */
+
+.analysis-report--progress {
+  padding: 18px 20px;
+}
+
+.analysis-report__progress-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #17303a;
+  margin-bottom: 14px;
+}
+
+.analysis-report__progress-dots {
+  display: flex;
+  gap: 3px;
+}
+
+.analysis-report__progress-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #c99a2e;
+  animation: analysis-dot-blink 1.2s ease-in-out infinite;
+}
+
+.analysis-report__progress-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.analysis-report__progress-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes analysis-dot-blink {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.analysis-report__steps {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.analysis-report__step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #b7c1c4;
+}
+
+.analysis-report__step-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #dde3e5;
+  flex-shrink: 0;
+}
+
+.analysis-report__step--in_progress {
+  color: #c99a2e;
+  font-weight: 700;
+}
+
+.analysis-report__step--in_progress .analysis-report__step-dot {
+  border-color: #c99a2e;
+}
+
+.analysis-report__step--done {
+  color: #17303a;
+  font-weight: 700;
+}
+
+.analysis-report__step--done .analysis-report__step-dot {
+  background: #174b59;
+  border-color: #174b59;
+}
+
+.analysis-report__progress-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.analysis-report__progress-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: #eef2f3;
+  overflow: hidden;
+}
+
+.analysis-report__progress-bar-fill {
+  height: 100%;
+  background: var(--color-teal-9, #174b59);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.analysis-report__progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #97a5aa;
+}
+
+/* ===== التقرير الكامل ===== */
+
+.analysis-report__summary {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #33454c;
+}
+
+.analysis-report__kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.analysis-report__kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #f7f9fa;
+  border-radius: 12px;
+  padding: 12px 10px;
+}
+
+.analysis-report__kpi-label {
+  font-size: 11px;
+  color: #8a99a0;
+}
+
+.analysis-report__kpi-value {
+  font-size: 15px;
+  font-weight: 800;
+  color: #17303a;
+}
+
+.analysis-report__kpi-change {
+  font-size: 11.5px;
+  font-weight: 700;
+  width: fit-content;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.analysis-report__kpi-change--positive {
+  color: #1b8a5a;
+  background: #e6f5ee;
+}
+
+.analysis-report__kpi-change--negative {
+  color: #c94b4b;
+  background: #fbeaea;
+}
+
+.analysis-report__chart {
+  margin-bottom: 18px;
+}
+
+.analysis-report__chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #4d6067;
+  margin-bottom: 6px;
+}
+
+.analysis-report__chart-legend {
+  display: flex;
+  gap: 12px;
+}
+
+.analysis-report__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #6d7d83;
+}
+
+.analysis-report__legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.analysis-report__legend-dot--0 {
+  background: #174b59;
+}
+
+.analysis-report__legend-dot--1 {
+  background: #c99a2e;
+}
+
+.analysis-report__chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.analysis-report__table-wrap {
+  overflow-x: auto;
+  margin-bottom: 18px;
+  border: 1px solid #eef2f3;
+  border-radius: 12px;
+}
+
+.analysis-report__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.analysis-report__table th {
+  background: #f7f9fa;
+  color: #6d7d83;
+  font-weight: 700;
+  padding: 9px 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.analysis-report__table td {
+  padding: 9px 12px;
+  color: #17303a;
+  border-top: 1px solid #f1f4f5;
+  white-space: nowrap;
+}
+
+.analysis-report__table td.is-positive {
+  color: #1b8a5a;
+  font-weight: 700;
+}
+
+.analysis-report__table td.is-negative {
+  color: #c94b4b;
+  font-weight: 700;
+}
+
+.analysis-report__recommendations {
+  background: #fbf6e9;
+  border: 1px solid #f0e2bb;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.analysis-report__recommendations-title {
+  display: block;
+  font-weight: 800;
+  font-size: 13px;
+  color: #8a6a1f;
+  margin-bottom: 8px;
+}
+
+.analysis-report__recommendations ul {
+  margin: 0;
+  padding-right: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.analysis-report__recommendations li {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #4d3f1f;
+}
+
+.analysis-report__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f4f5;
+}
+
+.analysis-report__actions-primary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.analysis-report__action-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #e6ebec;
+  background: #ffffff;
+  color: #17303a;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.analysis-report__action-btn:hover {
+  background: #f7f9fa;
+  border-color: #d5dde0;
+}
+
+.analysis-report__actions-secondary {
+  display: flex;
+  gap: 4px;
+}
+
+.analysis-report__actions-secondary button {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: #97a5aa;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.analysis-report__actions-secondary button:hover {
+  background: #f1f4f5;
+  color: #174b59;
+}
+
+@media (max-width: 640px) {
+  .analysis-report__kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

@@ -1,0 +1,50 @@
+id,parent_id,slug,name_ar,name_en
+1,,metals,المعادن والمنتجات المعدنية,Metals & Metal Products
+101,1,iron-steel,حديد وصلب,Iron & Steel
+102,1,aluminum,ألمنيوم ومنتجاته,Aluminum & Products
+103,1,copper-nonferrous,نحاس ومعادن غير حديدية,Copper & Non-Ferrous Metals
+104,1,alloys,سبائك معدنية,Metal Alloys
+105,1,castings,منتجات الصبّ والسباكة,Castings
+106,1,forgings,منتجات الطرق والتشكيل,Forgings
+2,,metal-fabrication,التصنيع المعدني والمشغولات,Metal Fabrication & Workshop Products
+201,2,cut-weld,منتجات القص واللحام,Cutting & Welding Products
+202,2,cnc-machined,قطع الخراطة والتفريز CNC,CNC Machined Parts
+203,2,bending-rolling,منتجات الثني والدرفلة والتشكيل,Bending Rolling & Forming
+204,2,surface-treatment,منتجات المعالجة السطحية,Surface-Treated Products
+205,2,dies-molds,القوالب والعدد الخاصة,Dies & Molds
+3,,machinery,الآلات والمعدات الصناعية,Industrial Machinery & Equipment
+301,3,production-machines,آلات الإنتاج وخطوط التصنيع,Production Machines & Lines
+302,3,pumps-compressors,المضخات والضواغط,Pumps & Compressors
+303,3,motors-generators,المحركات والمولّدات,Motors & Generators
+304,3,lifting-handling,معدات الرفع والمناولة,Lifting & Material Handling
+305,3,packaging-machines,معدات التعبئة والتغليف,Packaging Machinery
+306,3,machine-spare-parts,قطع غيار الآلات,Machine Spare Parts
+4,,electrical,الأنظمة الكهربائية والتحكم,Electrical & Control Systems
+401,4,cables-wires,الكابلات والأسلاك,Cables & Wires
+402,4,control-panels,لوحات التحكم والتوزيع,Control & Distribution Panels
+403,4,transformers-motors,المحوّلات والمحركات الكهربائية,Transformers & Electric Motors
+404,4,automation-plc,أنظمة الأتمتة و PLC,Automation & PLC
+405,4,industrial-lighting,الإضاءة الصناعية,Industrial Lighting
+406,4,sensors-instruments,الحسّاسات وأدوات القياس,Sensors & Instruments
+5,,tools,العدد والأدوات,Tools
+501,5,hand-tools,عدد يدوية,Hand Tools
+502,5,power-tools,عدد كهربائية,Power Tools
+503,5,cutting-tools,عدد القطع,Cutting Tools
+504,5,measuring-tools,أدوات القياس والمعايرة,Measuring Tools
+6,,fluid-systems,أنظمة الموائع والأنابيب,Fluid Systems & Piping
+601,6,pipes-fittings,الأنابيب والوصلات,Pipes & Fittings
+602,6,valves,الصمامات,Valves
+603,6,hoses,الخراطيم,Hoses
+604,6,hydraulic-pneumatic,أنظمة الهيدروليك والنيوماتيك,Hydraulic & Pneumatic
+7,,fasteners,مواد الربط والتثبيت,Fasteners & Hardware
+701,7,bolts-nuts,براغي وصواميل,Bolts & Nuts
+702,7,nails-rivets,مسامير وبراشيم,Nails & Rivets
+703,7,brackets-hinges,حوامل ومفصّلات وإكسسوارات تثبيت,Brackets Hinges & Mounting
+8,,safety,السلامة والحماية الصناعية,Industrial Safety & Protection
+801,8,ppe,معدات الوقاية الشخصية,Personal Protective Equipment
+802,8,fire-alarm,أنظمة الإطفاء والإنذار,Fire & Alarm Systems
+9,,mro-consumables,المواد الاستهلاكية والصيانة,MRO & Consumables
+901,9,oils-lubricants,الزيوت والشحوم الصناعية,Oils & Lubricants
+902,9,welding-consumables,مواد اللحام,Welding Consumables
+903,9,abrasives,مواد الكشط والصنفرة,Abrasives
+904,9,adhesives-insulation,المواد اللاصقة والعوازل,Adhesives & Insulation

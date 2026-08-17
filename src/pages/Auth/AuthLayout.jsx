@@ -9,21 +9,32 @@ import './Auth.css'
  */
 const AuthLayout = ({ topNav, children, video }) => {
   return (
-    <div className="auth-layout">
-      <div className="auth-layout__panel">
-        {video ? (
-          <img src={video} alt="" className="auth-layout__panel-media" />
-        ) : (
-          <div className="auth-layout__panel-placeholder">
-            <Logo size={72} />
-          </div>
-        )}
-        <div className="auth-layout__panel-tint" />
-      </div>
+    <div className="auth-page" dir="ltr" lang="ar">
+      <div className="auth-layout">
+        <div
+          className="auth-layout__panel"
+          style={video ? {
+            backgroundImage: `url(${video})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+          } : undefined}
+        >
+          {video && <img src={video} alt="" className="auth-layout__panel-media" />}
+          {!video && (
+            <div className="auth-layout__panel-placeholder">
+              <Logo size={72} />
+            </div>
+          )}
+          <div className="auth-layout__panel-tint" />
+        </div>
 
-      <div className="auth-layout__content">
-        <div className="auth-layout__topnav">{topNav}</div>
-        <div className="auth-layout__body">{children}</div>
+        <div className="auth-layout__content" dir="rtl">
+          <div className="auth-layout__topnav">{topNav}</div>
+          <div className="auth-layout__body">
+            {children}
+          </div>
+        </div>
       </div>
     </div>
   )

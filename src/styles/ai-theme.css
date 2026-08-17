@@ -1,0 +1,399 @@
+/* ===== ثيم IndustChat — يتفعّل عبر data-ai-theme على <html> =====
+   المصدر: src/hooks/useAiSettings.jsx
+   الاستخدام: كل ألوان واجهات الـ AI تقرأ من هالمتغيرات، فتبديل الثيم يشتغل فوراً. */
+
+:root {
+  /* الخط وحجمه — يتحكم فيهم إعداد المستخدم */
+  --ai-chat-font: 'Rubik', system-ui, sans-serif;
+  --ai-font-scale: 1;
+
+  /* ===== الوضع الفاتح (الافتراضي) ===== */
+  --ai-bg: #f4f8fa;
+  --ai-surface: #ffffff;
+  --ai-surface-2: #f7fafb;
+  --ai-surface-3: #f1f5f7;
+  --ai-line: #e4ebee;
+  --ai-line-soft: #eef2f4;
+
+  --ai-text: #17303a;
+  --ai-text-2: #5c6f76;
+  --ai-text-3: #97a5aa;
+
+  --ai-brand: #174b59;
+  --ai-brand-2: #1c5d70;
+  --ai-brand-3: #2a7f96;
+  --ai-gold: #d6c748;
+  --ai-gold-2: #b8a938;
+  --ai-gold-text: #8a6a1f;
+
+  --ai-shadow-sm: 0 4px 14px rgba(23, 48, 58, 0.05);
+  --ai-shadow-md: 0 16px 34px rgba(23, 48, 58, 0.1);
+  --ai-shadow-lg: 0 30px 70px rgba(0, 0, 0, 0.25);
+}
+
+/* ===== الوضع الداكن ===== */
+[data-ai-theme='dark'] {
+  --ai-bg: #0e1b21;
+  --ai-surface: #16262e;
+  --ai-surface-2: #1b2f38;
+  --ai-surface-3: #223b45;
+  --ai-line: #27404a;
+  --ai-line-soft: #1f343d;
+
+  --ai-text: #e8eff1;
+  --ai-text-2: #a8bcc3;
+  --ai-text-3: #7a929b;
+
+  --ai-brand: #3e9db5;
+  --ai-brand-2: #2a7f96;
+  --ai-brand-3: #57b3c9;
+  --ai-gold: #e0d167;
+  --ai-gold-2: #c9b94a;
+  --ai-gold-text: #e0d167;
+
+  --ai-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.3);
+  --ai-shadow-md: 0 16px 34px rgba(0, 0, 0, 0.4);
+  --ai-shadow-lg: 0 30px 70px rgba(0, 0, 0, 0.55);
+
+  color-scheme: dark;
+}
+
+/* ===== إيقاف الحركة عند إطفاء الإعداد ===== */
+[data-ai-motion='off'] .chat-page *,
+[data-ai-motion='off'] .chat-page *::before,
+[data-ai-motion='off'] .chat-page *::after,
+[data-ai-motion='off'] .ais *,
+[data-ai-motion='off'] .ais *::before,
+[data-ai-motion='off'] .ais *::after,
+[data-ai-motion='off'] .aim__menu *,
+[data-ai-motion='off'] .aim__menu *::before,
+[data-ai-motion='off'] .aim__menu *::after,
+[data-ai-motion='off'] .onb *,
+[data-ai-motion='off'] .onb *::before,
+[data-ai-motion='off'] .onb *::after,
+[data-ai-motion='off'] .live *,
+[data-ai-motion='off'] .live *::before,
+[data-ai-motion='off'] .live *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ===== تطبيق الخط والحجم على واجهات الـ AI ===== */
+.chat-page,
+.ais,
+.aim__menu,
+.onb,
+.live {
+  font-family: var(--ai-chat-font);
+}
+
+.chat-page__message,
+.chat-page__msg-text,
+.chat-page__bubble {
+  font-size: calc(15px * var(--ai-font-scale));
+}
+
+/* ===== تكييف صفحة الشات مع الوضع الداكن ===== */
+[data-ai-theme='dark'] .chat-page {
+  background: var(--ai-bg);
+  color: var(--ai-text);
+}
+
+[data-ai-theme='dark'] .chat-page__sidebar {
+  background: var(--ai-surface);
+  border-color: var(--ai-line);
+}
+
+[data-ai-theme='dark'] .chat-page__main {
+  background: var(--ai-bg);
+}
+
+[data-ai-theme='dark'] .chat-page__composer,
+[data-ai-theme='dark'] .chat-page__input-wrap,
+[data-ai-theme='dark'] .chat-page__attach-menu {
+  background: var(--ai-surface-2);
+  border-color: var(--ai-line);
+  color: var(--ai-text);
+}
+
+[data-ai-theme='dark'] .chat-page__input,
+[data-ai-theme='dark'] .chat-page__composer textarea,
+[data-ai-theme='dark'] .chat-page__composer input {
+  color: var(--ai-text);
+  background: transparent;
+}
+
+[data-ai-theme='dark'] .chat-page__attach-menu button {
+  color: var(--ai-text-2);
+}
+
+[data-ai-theme='dark'] .chat-page__attach-menu button:hover {
+  background: var(--ai-surface-3);
+}
+
+[data-ai-theme='dark'] .chat-page__history-item,
+[data-ai-theme='dark'] .chat-page__conv-menu {
+  color: var(--ai-text-2);
+  background: transparent;
+}
+
+[data-ai-theme='dark'] .chat-page__history-item:hover,
+[data-ai-theme='dark'] .chat-page__history-item.is-active {
+  background: var(--ai-surface-3);
+  color: var(--ai-text);
+}
+
+[data-ai-theme='dark'] .chat-page__conv-menu {
+  background: var(--ai-surface-2);
+  border-color: var(--ai-line);
+}
+
+[data-ai-theme='dark'] .chat-page__usage {
+  background: var(--ai-surface-2);
+  border-color: var(--ai-line);
+}
+
+[data-ai-theme='dark'] .chat-page__usage-plan,
+[data-ai-theme='dark'] .chat-page__hero h1,
+[data-ai-theme='dark'] .chat-page__hero-title {
+  color: var(--ai-text);
+}
+
+[data-ai-theme='dark'] .chat-page__usage-msg,
+[data-ai-theme='dark'] .chat-page__hero p,
+[data-ai-theme='dark'] .chat-page__hero-sub {
+  color: var(--ai-text-2);
+}
+
+[data-ai-theme='dark'] .chat-page__usage-bar {
+  background: var(--ai-surface-3);
+}
+
+[data-ai-theme='dark'] .chat-page__usage-btn {
+  background: transparent;
+  border-color: var(--ai-brand);
+  color: var(--ai-brand-3);
+}
+
+[data-ai-theme='dark'] .chat-page__usage-btn:hover {
+  background: var(--ai-brand-2);
+  color: #fff;
+}
+
+[data-ai-theme='dark'] .chat-page__suggestion,
+[data-ai-theme='dark'] .chat-page__suggestions button {
+  background: var(--ai-surface-2);
+  border-color: var(--ai-line);
+  color: var(--ai-text-2);
+}
+
+[data-ai-theme='dark'] .chat-page__suggestion:hover {
+  background: var(--ai-surface-3);
+  color: var(--ai-text);
+}
+
+/* فقاعات الرسائل */
+[data-ai-theme='dark'] .chat-page__bubble--assistant,
+[data-ai-theme='dark'] .chat-page__msg--assistant .chat-page__bubble {
+  background: var(--ai-surface-2);
+  color: var(--ai-text);
+}
+
+[data-ai-theme='dark'] .chat-page__analysis-row .analysis-report {
+  background: var(--ai-surface);
+  border-color: var(--ai-line);
+  color: var(--ai-text);
+}
+
+/* ===== قائمة الحساب بالوضع الداكن ===== */
+[data-ai-theme='dark'] .aim__trigger:hover,
+[data-ai-theme='dark'] .aim__trigger.is-open {
+  background: var(--ai-surface-3);
+  border-color: var(--ai-line);
+}
+
+[data-ai-theme='dark'] .aim__name {
+  color: var(--ai-text);
+}
+
+[data-ai-theme='dark'] .aim__menu {
+  background: var(--ai-surface-2);
+  border-color: var(--ai-line);
+  box-shadow: var(--ai-shadow-md);
+}
+
+[data-ai-theme='dark'] .aim__item {
+  color: var(--ai-text-2);
+}
+
+[data-ai-theme='dark'] .aim__item:hover,
+[data-ai-theme='dark'] .aim__item.is-active {
+  background: var(--ai-surface-3);
+  color: var(--ai-text);
+}
+
+[data-ai-theme='dark'] .aim__item svg {
+  color: var(--ai-text-3);
+}
+
+[data-ai-theme='dark'] .aim__sep {
+  background: var(--ai-line);
+}
+
+[data-ai-theme='dark'] .aim__kbd {
+  background: var(--ai-surface-3);
+  border-color: var(--ai-line);
+  color: var(--ai-text-3);
+}
+
+[data-ai-theme='dark'] .aim__role {
+  background: var(--ai-surface-3);
+  color: var(--ai-text-2);
+}
+
+/* ===== نافذة الإعدادات بالوضع الداكن ===== */
+[data-ai-theme='dark'] .ais__box {
+  background: var(--ai-surface);
+  box-shadow: var(--ai-shadow-lg);
+}
+
+[data-ai-theme='dark'] .ais__side {
+  background: var(--ai-surface-2);
+  border-color: var(--ai-line);
+}
+
+[data-ai-theme='dark'] .ais__search {
+  background: var(--ai-surface-3);
+  border-color: var(--ai-line);
+}
+
+[data-ai-theme='dark'] .ais__search input,
+[data-ai-theme='dark'] .ais__h,
+[data-ai-theme='dark'] .ais__row label {
+  color: var(--ai-text);
+}
+
+[data-ai-theme='dark'] .ais__nav-item {
+  color: var(--ai-text-2);
+}
+
+[data-ai-theme='dark'] .ais__nav-item:hover {
+  background: var(--ai-surface-3);
+}
+
+[data-ai-theme='dark'] .ais__nav-item.is-on {
+  background: var(--ai-surface-3);
+  color: var(--ai-text);
+}
+
+[data-ai-theme='dark'] .ais__hint,
+[data-ai-theme='dark'] .ais__static,
+[data-ai-theme='dark'] .ais-bar__top {
+  color: var(--ai-text-2);
+}
+
+[data-ai-theme='dark'] .ais__row,
+[data-ai-theme='dark'] .ais__h--mt,
+[data-ai-theme='dark'] .ais__divider {
+  border-color: var(--ai-line-soft);
+}
+
+[data-ai-theme='dark'] .ais__divider {
+  background: var(--ai-line-soft);
+}
+
+[data-ai-theme='dark'] .ais__input,
+[data-ai-theme='dark'] .ais__textarea {
+  background: var(--ai-surface-3);
+  border-color: var(--ai-line);
+  color: var(--ai-text);
+}
+
+[data-ai-theme='dark'] .ais__input:focus,
+[data-ai-theme='dark'] .ais__textarea:focus {
+  border-color: var(--ai-brand-3);
+}
+
+[data-ai-theme='dark'] .ais__seg,
+[data-ai-theme='dark'] .ais-bar__track,
+[data-ai-theme='dark'] .ais-toggle {
+  background: var(--ai-surface-3);
+}
+
+[data-ai-theme='dark'] .ais__seg button {
+  color: var(--ai-text-2);
+}
+
+[data-ai-theme='dark'] .ais__seg button.is-on {
+  background: var(--ai-brand-2);
+  color: #fff;
+}
+
+[data-ai-theme='dark'] .ais__chip {
+  background: var(--ai-surface-3);
+  border-color: var(--ai-line);
+  color: var(--ai-text-2);
+}
+
+[data-ai-theme='dark'] .ais__btn {
+  background: var(--ai-surface-3);
+  border-color: var(--ai-line);
+  color: var(--ai-text-2);
+}
+
+[data-ai-theme='dark'] .ais__btn:hover {
+  background: var(--ai-line);
+}
+
+[data-ai-theme='dark'] .ais__btn--ghost {
+  color: var(--ai-brand-3);
+  border-color: var(--ai-brand-2);
+}
+
+[data-ai-theme='dark'] .ais__note,
+[data-ai-theme='dark'] .ais__plan-card {
+  background: var(--ai-surface-2);
+  border-color: var(--ai-line);
+  color: var(--ai-text-2);
+}
+
+[data-ai-theme='dark'] .ais__usage-summary {
+  background: var(--ai-surface-2);
+  border-color: var(--ai-line);
+}
+
+[data-ai-theme='dark'] .ais__usage-summary strong {
+  color: var(--ai-brand-3);
+}
+
+[data-ai-theme='dark'] .ais__usage-summary span {
+  color: var(--ai-text-2);
+}
+
+[data-ai-theme='dark'] .ais__usage-track {
+  background: var(--ai-surface-3);
+}
+
+[data-ai-theme='dark'] .ais__upgrade-card {
+  background: #2d2a1d;
+  border-color: #5c5128;
+}
+
+[data-ai-theme='dark'] .ais__upgrade-card strong {
+  color: var(--ai-gold);
+}
+
+[data-ai-theme='dark'] .ais__upgrade-card p {
+  color: var(--ai-text-2);
+}
+
+[data-ai-theme='dark'] .ais__plan-list li {
+  color: var(--ai-text-2);
+}
+
+[data-ai-theme='dark'] .ais__close:hover {
+  background: var(--ai-surface-3);
+  color: var(--ai-text);
+}

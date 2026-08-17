@@ -196,6 +196,7 @@ const ChatWidget = () => {
         aria-label="الخبير الصناعي"
       >
         {isOpen ? <CloseIcon size={24} /> : <ChatBubbleIcon size={24} />}
+        {!isOpen && <span>اسأل خبير AI</span>}
       </button>
     </div>
   )

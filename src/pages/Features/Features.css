@@ -1,0 +1,379 @@
+/* ===== صفحة مزايا IndustChat ===== */
+
+.feat {
+  --t1: #123f4c;
+  --t2: #1c5d70;
+  --t3: #2a7f96;
+  --gold: #d6c748;
+  --gold2: #b8a938;
+  background: #f4f8fa;
+  color: #17303a;
+  min-height: 100vh;
+}
+
+/* ===== الهيرو ===== */
+
+.feat__hero {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 66px 20px 74px;
+  background:
+    radial-gradient(110% 80% at 50% 0%, #dde9ef 0%, transparent 60%),
+    linear-gradient(180deg, #eef4f7, #f4f8fa);
+}
+
+.feat__hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(28, 93, 112, 0.07) 1px, transparent 1px);
+  background-size: 26px 26px;
+  pointer-events: none;
+}
+
+.feat__pill,
+.feat__hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.feat__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e0e9ed;
+  color: var(--t2);
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 6px 16px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+}
+
+.feat__pill svg {
+  color: var(--gold2);
+}
+
+.feat__hero h1 {
+  margin: 0 0 16px;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.feat__hero h1 span {
+  background: linear-gradient(90deg, var(--t2), var(--t3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.feat__hero p {
+  margin: 0 auto 30px;
+  max-width: 560px;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #6d7d83;
+}
+
+.feat__cta {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ===== الأزرار ===== */
+
+.feat__btn {
+  border: 1.5px solid #cfdce1;
+  background: #fff;
+  color: #17303a;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  padding: 14px 32px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.feat__btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(23, 48, 58, 0.1);
+}
+
+.feat__btn--primary {
+  background: linear-gradient(135deg, var(--t1), var(--t2));
+  border-color: transparent;
+  color: #fff;
+}
+
+.feat__btn--gold {
+  background: linear-gradient(90deg, var(--gold2), var(--gold));
+  border-color: transparent;
+  color: #1a1a1a;
+}
+
+/* ===== الأقسام ===== */
+
+.feat__section {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 62px 20px;
+}
+
+.feat__section--alt {
+  max-width: none;
+  background: #fff;
+  border-block: 1px solid #e8eef1;
+}
+
+.feat__section--alt > * {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+.feat__h2 {
+  margin: 0 0 10px;
+  font-size: 25px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.feat__lead {
+  margin: 0 auto 32px;
+  text-align: center;
+  font-size: 14px;
+  color: #6d7d83;
+}
+
+.feat__h2 + .feat__grid,
+.feat__h2 + .feat__steps {
+  margin-top: 34px;
+}
+
+/* ===== بطاقات المزايا ===== */
+
+.feat__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.feat__card {
+  position: relative;
+  background: #fff;
+  border: 1px solid #e6ecef;
+  border-radius: 18px;
+  padding: 24px 22px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.feat__card:hover {
+  transform: translateY(-4px);
+  border-color: #cfdce1;
+  box-shadow: 0 16px 34px rgba(23, 48, 58, 0.09);
+}
+
+.feat__card-ic {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--t1), var(--t3));
+  color: #fff;
+  margin-bottom: 16px;
+}
+
+.feat__card-ic svg {
+  width: 22px;
+  height: 22px;
+}
+
+.feat__card-plan {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: #fdf6e3;
+  border: 1px solid #f0e2bb;
+  color: #8a6a1f;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.feat__card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.feat__card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: #6d7d83;
+}
+
+/* ===== الخطوات ===== */
+
+.feat__steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.feat__step {
+  text-align: center;
+  padding: 10px;
+}
+
+.feat__step-n {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #eef4f6;
+  border: 1.5px solid #d9e5e9;
+  color: var(--t2);
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.feat__step b {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
+
+.feat__step p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: #6d7d83;
+}
+
+/* ===== أمثلة الأسئلة ===== */
+
+.feat__examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.feat__ex {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #e2eaee;
+  color: #33454c;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 12px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.feat__ex svg {
+  color: var(--t3);
+  flex-shrink: 0;
+}
+
+.feat__ex:hover {
+  border-color: var(--t2);
+  background: #f7fbfc;
+  transform: translateY(-2px);
+}
+
+/* ===== الدعوة الأخيرة ===== */
+
+.feat__final {
+  text-align: center;
+  padding: 58px 20px 66px;
+  background: linear-gradient(135deg, var(--t1), var(--t2) 60%, var(--t3));
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.feat__final::after {
+  content: '';
+  position: absolute;
+  top: -110px;
+  left: -60px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: rgba(214, 199, 72, 0.13);
+}
+
+.feat__final > * {
+  position: relative;
+  z-index: 1;
+}
+
+.feat__final h2 {
+  margin: 0 0 10px;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.feat__final p {
+  margin: 0 auto 26px;
+  max-width: 460px;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ===== ريسبونسف ===== */
+
+@media (max-width: 900px) {
+  .feat__grid,
+  .feat__steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .feat__hero h1 {
+    font-size: 26px;
+  }
+  .feat__h2 {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 600px) {
+  .feat__grid,
+  .feat__steps {
+    grid-template-columns: 1fr;
+  }
+  .feat__cta {
+    flex-direction: column;
+  }
+  .feat__cta .feat__btn {
+    width: 100%;
+  }
+  .feat__section {
+    padding: 46px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feat__card:hover,
+  .feat__btn:hover,
+  .feat__ex:hover {
+    transform: none;
+  }
+}

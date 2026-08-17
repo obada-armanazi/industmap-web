@@ -1,193 +1,506 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 import SiteHeader from '../../components/SiteHeader/SiteHeader'
 import SiteFooter from '../../components/SiteFooter/SiteFooter'
-import SearchBarDesktop from '../../components/SearchBarDesktop/SearchBarDesktop'
-import ProductCardWeb from '../../components/ProductCardWeb/ProductCardWeb'
-import BestOffersSection from '../../components/BestOffersSection/BestOffersSection'
+import HomeProductCard from '../../components/HomeProductCard/HomeProductCard'
+import heroImage from '../../assets/web-photos/hero.png'
+import robotArmImage from '../../assets/web-photos/products/robot-arm.jpg'
+import electricMotorImage from '../../assets/web-photos/products/electric-motor.jpg'
+import hydraulicPumpImage from '../../assets/web-photos/products/hydraulic-pump.jpg'
+import storageTankImage from '../../assets/web-photos/products/storage-tank.jpg'
+import waterPumpImage from '../../assets/web-photos/products/water-pump.jpg'
+import airCompressorImage from '../../assets/web-photos/products/air-compressor.jpg'
+import forkliftImage from '../../assets/web-photos/products/forklift.jpg'
+import dieselGeneratorImage from '../../assets/web-photos/products/diesel-generator.jpg'
 import './Home.css'
+import { selectToken, selectUser } from '../../store/selectors/authSelector'
 
-const CATEGORIES = ['الكل', 'معدات صناعية', 'معدات كهربائية', 'معدات زراعية', 'مساكات', 'قطع غيار']
+// Figma file: INDUSTMAP - PROJECT (E6vp995uUvIHIGlUje2TNl) — قسم "search"، شاشة "Home Desktop" (134:6858)
+// نفس القاعدة المتبعة بباقي كومبوننتس Figma بهاد المشروع: أي جزء منسوخ حرفياً عن
+// ترتيب DOM اللي رجعه get_design_context بيضل من غير dir="rtl" (الصفحة أصلاً dir="ltr"
+// افتراضياً من html)، والنصوص العربية وحدها عليها dir="auto".
 
-const ASIDE_CATEGORIES = [
-  'معدات ثقيلة',
-  'أدوات كهربائية',
-  'مضخات وصمامات',
-  'معدات السلامة',
-  'قطع غيار صناعية',
-  'مواد خام',
-  'معدات تعبئة وتغليف',
-  'أنظمة تبريد',
-]
-
-const QUICK_ACTIONS = [
-  { title: 'انضم كمورد', desc: 'اعرض منتجاتك لآلاف المشترين', color: '#174b59' },
-  { title: 'اطلب عرض سعر', desc: 'احصل على أفضل الأسعار من الموردين', color: '#1c5d70' },
-  { title: 'تحقق من مورد', desc: 'تأكد من موثوقية أي مورد قبل التعامل', color: '#977547' },
-]
-
-const CheckIcon = () => (
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
-    <path d="M5 12l5 5L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+const SearchIcon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+    <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2" />
+    <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
   </svg>
 )
 
+const RfqIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="20" fill="none">
+    <path d="M6 2h9l5 5v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    <path d="M9 12h6M9 16h6M9 8h2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+)
+
+const ShieldIcon = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+    <path d="M12 2 4 5v6c0 5 3.4 8.7 8 11 4.6-2.3 8-6 8-11V5l-8-3Z" stroke="#174b59" strokeWidth="1.6" strokeLinejoin="round" />
+  </svg>
+)
+
+const AwardIcon = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+    <circle cx="12" cy="8" r="5.5" stroke="#174b59" strokeWidth="1.6" />
+    <path d="M8.5 13 7 21l5-2.5L17 21l-1.5-8" stroke="#174b59" strokeWidth="1.6" strokeLinejoin="round" />
+  </svg>
+)
+
+const ZapIcon = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="#174b59">
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+  </svg>
+)
+
+const BriefcaseIcon = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+    <rect x="2.5" y="7" width="19" height="13" rx="2" stroke="#174b59" strokeWidth="1.6" />
+    <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#174b59" strokeWidth="1.6" />
+    <path d="M2.5 12h19" stroke="#174b59" strokeWidth="1.6" />
+  </svg>
+)
+
+const TRUST_ITEMS = [
+  { title: 'موردون معتمدون', sub: 'شركات ومصانع موثقة ومفحوصة بالكامل', Icon: ShieldIcon },
+  { title: 'منتجات مُعتمدة', sub: 'مطابقة للمعايير والمواصفات الصناعية الدولية', Icon: AwardIcon },
+  { title: 'طلبات أسعار سريعة', sub: 'احصل على عروض أسعار منافسة خلال ساعات', Icon: ZapIcon },
+  { title: 'موثوق من الشركات', sub: 'شريك التوريد المفضل لكبرى الكيانات الصناعية', Icon: BriefcaseIcon },
+]
+
+const HomeIcon = () => (
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+    <path d="M4 11 12 4l8 7" stroke="#1c5d70" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M6 10v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-9" stroke="#1c5d70" strokeWidth="1.6" strokeLinejoin="round" />
+  </svg>
+)
+
+const DropletIcon = () => (
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+    <path d="M12 3s6.5 7.2 6.5 11.5A6.5 6.5 0 1 1 5.5 14.5C5.5 10.2 12 3 12 3Z" stroke="#1c5d70" strokeWidth="1.6" strokeLinejoin="round" />
+  </svg>
+)
+
+const FlaskIcon = () => (
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+    <path d="M9 2h6M10 2v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3.5L14 8V2" stroke="#1c5d70" strokeWidth="1.6" strokeLinejoin="round" />
+  </svg>
+)
+
+const RefreshIcon = () => (
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+    <path d="M3 12a9 9 0 0 1 15.4-6.4L21 8M21 3v5h-5" stroke="#1c5d70" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M21 12a9 9 0 0 1-15.4 6.4L3 16M3 21v-5h5" stroke="#1c5d70" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+const ActivityIcon = () => (
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+    <path d="M2 12h4l2.5-7 5 14L16 12h6" stroke="#1c5d70" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+const CpuIcon = () => (
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+    <rect x="6" y="6" width="12" height="12" rx="1.5" stroke="#1c5d70" strokeWidth="1.6" />
+    <rect x="9" y="9" width="6" height="6" stroke="#1c5d70" strokeWidth="1.6" />
+    <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="#1c5d70" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+)
+
+const ToolboxIcon = () => (
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+    <rect x="2.5" y="8" width="19" height="12" rx="2" stroke="#1c5d70" strokeWidth="1.6" />
+    <path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#1c5d70" strokeWidth="1.6" />
+    <path d="M2.5 13h19M10 13v2.5M14 13v2.5" stroke="#1c5d70" strokeWidth="1.6" />
+  </svg>
+)
+
+const CoffeeIcon = () => (
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+    <path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z" stroke="#1c5d70" strokeWidth="1.6" strokeLinejoin="round" />
+    <path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17" stroke="#1c5d70" strokeWidth="1.6" />
+    <path d="M8 2c-1 1-1 2 0 3M12 2c-1 1-1 2 0 3" stroke="#1c5d70" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+)
+
+const CATEGORIES = [
+  { name: 'البناء والتشييد', Icon: HomeIcon },
+  { name: 'النفط والغاز', Icon: DropletIcon },
+  { name: 'الكيماويات', Icon: FlaskIcon },
+  { name: 'المياه ومعالجتها', Icon: RefreshIcon },
+  { name: 'الطاقة', Icon: ActivityIcon },
+  { name: 'الكهرباء', Icon: CpuIcon },
+  { name: 'التصنيع', Icon: ToolboxIcon },
+  { name: 'الصناعات الغذائية', Icon: CoffeeIcon },
+]
+
+const CompassIcon = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+    <circle cx="12" cy="12" r="9.5" stroke="#977547" strokeWidth="1.6" />
+    <path d="M15.5 8.5 13 13l-4.5 2.5L11 11l4.5-2.5Z" stroke="#977547" strokeWidth="1.4" strokeLinejoin="round" />
+  </svg>
+)
+
+const BoxesIcon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+    <path d="M3 9 12 4l9 5-9 5-9-5Z" stroke="#977547" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M3 9v6l9 5 9-5V9M12 14v6" stroke="#977547" strokeWidth="1.5" strokeLinejoin="round" />
+  </svg>
+)
+
+const UsersIcon = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+    <circle cx="9" cy="8" r="3.2" stroke="#977547" strokeWidth="1.6" />
+    <path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5" stroke="#977547" strokeWidth="1.6" strokeLinecap="round" />
+    <path d="M16 8.3a3 3 0 1 1 2 5.5M21 20c0-2.5-1.8-4.4-4.3-5.2" stroke="#977547" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+)
+
+const ChevronLeftIcon = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+    <path d="M10 3 5 8l5 5" stroke="#8c8c8c" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+const QUICK_ACTIONS = [
+  { title: 'تتبع الطلبات', sub: 'تابع حالة طلباتك وعروض الأسعار المرسلة', Icon: CompassIcon },
+  { title: 'تصفح المنتجات', sub: 'استعرض المنتجات الصناعية بالبلد والشركة', Icon: BoxesIcon },
+  { title: 'تصفح الموردين', sub: 'تواصل مع كبار المصنعين الموثقين', Icon: UsersIcon },
+  { title: 'طلب عرض سعر', sub: 'أرسل مواصفاتك الفنية واحصل على تسعير', Icon: RfqIcon },
+]
+
+const ArrowLeftIcon = ({ color = '#174b59', size = 16 }) => (
+  <svg viewBox="0 0 16 16" width={size} height={size} fill="none">
+    <path d="M13 8H3M7 4 3 8l4 4" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+// صور فوتوغرافية حقيقية للصناعات الست ما كانت متوفرة عنا محلياً، فمستبدلين خلفياتها
+// بتدرّج لوني (نفس أسلوب بطاقات الفئات المستخدم أصلاً بصفحة البحث) بدل صورة مفقودة
+const INDUSTRIES = [
+  { name: 'البناء والتشييد', gradient: 'linear-gradient(160deg, #4a5a63 0%, #1c2b31 100%)' },
+  { name: 'النفط والغاز', gradient: 'linear-gradient(160deg, #2e4a52 0%, #0f1f24 100%)' },
+  { name: 'الكيماويات', gradient: 'linear-gradient(160deg, #3a6b6f 0%, #14282a 100%)' },
+  { name: 'المياه ومعالجتها', gradient: 'linear-gradient(160deg, #2a6b8a 0%, #0e2733 100%)' },
+  { name: 'الطاقة والكهرباء', gradient: 'linear-gradient(160deg, #6b5a2a 0%, #2a2210 100%)' },
+  { name: 'التصنيع والآلات', gradient: 'linear-gradient(160deg, #5a4a63 0%, #221c2c 100%)' },
+]
+
+const BEST_OFFERS = [
+  {
+    name: 'مضخة طرد مركزي صناعية',
+    category: 'معدات السوائل',
+    description: 'مضخة عالية الكفاءة مخصصة للمصانع ومعالجة المياه الشاقة بمواصفات مطابقة للمواصفة القياسية المصرية.',
+    price: '4,200  ج.م / قطعة',
+    moq: 'الحد الأدنى: 5 قطع',
+    rating: 4.6,
+    reviewCount: 112,
+    experience: '10+ سنوات',
+    countryName: 'مصر',
+    countryCode: 'EG',
+    highlight: 'أقل سعر',
+    image: waterPumpImage,
+  },
+  {
+    name: 'روبوت ذراع صناعي 6 محاور',
+    category: 'الأتمتة الصناعية',
+    description: 'دقة تكرار عالية لخطوط التجميع واللحام والتعبئة الآلية مع تحكم برمجي كامل.',
+    price: '3,200  دولار / قطعة',
+    moq: 'الحد الأدنى: 1 قطعة',
+    rating: 4.8,
+    reviewCount: 76,
+    experience: '8+ سنوات',
+    countryName: 'مصر',
+    countryCode: 'EG',
+    highlight: 'الأكثر مبيعاً',
+    image: robotArmImage,
+  },
+  {
+    name: 'محرك كهربائي صناعي 3 فاز',
+    category: 'المحركات الكهربائية',
+    description: 'كفاءة طاقة عالية لتشغيل المعدات الثقيلة بشكل مستمر مع ضمان 3 سنوات.',
+    price: '540  دولار / قطعة',
+    moq: 'الحد الأدنى: 2 قطعة',
+    rating: 4.5,
+    reviewCount: 98,
+    experience: '12+ سنة',
+    countryName: 'مصر',
+    countryCode: 'EG',
+    highlight: 'عرض خاص',
+    image: electricMotorImage,
+  },
+  {
+    name: 'ضاغط هواء صناعي',
+    category: 'معدات الضغط',
+    description: 'ضغط تشغيل ثابت وموثوق للورش والخطوط الإنتاجية متوسطة وكبيرة الحجم.',
+    price: '780  دولار / قطعة',
+    moq: 'الحد الأدنى: 3 قطع',
+    rating: 4.4,
+    reviewCount: 54,
+    experience: '6+ سنوات',
+    countryName: 'مصر',
+    countryCode: 'EG',
+    highlight: 'أقل سعر',
+    image: airCompressorImage,
+  },
+]
+
+const TOP_RATED = [
+  {
+    name: 'خزان تخزين صناعي معدني',
+    category: 'التخزين الصناعي',
+    description: 'تخزين آمن للمواد الخام والسوائل الصناعية بمعايير سلامة معتمدة دولياً.',
+    price: '2,300  دولار / قطعة',
+    moq: 'الحد الأدنى: 1 قطعة',
+    rating: 4.9,
+    reviewCount: 143,
+    experience: '15+ سنة',
+    countryName: 'مصر',
+    countryCode: 'EG',
+    highlight: 'الأعلى تقييماً',
+    image: storageTankImage,
+  },
+  {
+    name: 'رافعة شوكية كهربائية',
+    category: 'معدات المناولة',
+    description: 'حمولة تشغيل عالية وبطارية طويلة العمر لمناولة البضائع داخل المستودعات.',
+    price: '11,500  دولار / قطعة',
+    moq: 'الحد الأدنى: 1 قطعة',
+    rating: 4.9,
+    reviewCount: 67,
+    experience: '9+ سنوات',
+    countryName: 'مصر',
+    countryCode: 'EG',
+    highlight: 'الأعلى تقييماً',
+    image: forkliftImage,
+  },
+  {
+    name: 'مولد كهربائي صناعي ديزل',
+    category: 'أنظمة الطاقة الاحتياطية',
+    description: 'يوفر طاقة احتياطية موثوقة للمصانع والمنشآت الكبرى عند انقطاع الكهرباء.',
+    price: '6,900  دولار / قطعة',
+    moq: 'الحد الأدنى: 1 قطعة',
+    rating: 4.7,
+    reviewCount: 81,
+    experience: '11+ سنة',
+    countryName: 'مصر',
+    countryCode: 'EG',
+    highlight: 'موصى به',
+    image: dieselGeneratorImage,
+  },
+  {
+    name: 'مضخة هيدروليكية صناعية',
+    category: 'الأنظمة الهيدروليكية',
+    description: 'ضغط تشغيل ثابت للمعدات والآلات الثقيلة بكفاءة عالية وصيانة منخفضة.',
+    price: '760  دولار / قطعة',
+    moq: 'الحد الأدنى: 4 قطع',
+    rating: 4.6,
+    reviewCount: 59,
+    experience: '7+ سنوات',
+    countryName: 'مصر',
+    countryCode: 'EG',
+    highlight: 'أقل سعر',
+    image: hydraulicPumpImage,
+  },
+]
+
+const QUICK_TAGS = ['مضخات صناعية', 'ماكينات CNC', 'أنابيب صلب', 'كيماويات', 'محركات كهربائية']
+
 /**
- * Homepage. Figma: "Home Desktop products" (4:5292). Composes the header,
- * hero, category/search bar, trending products section (feature card +
- * promo card + carousel + categories aside), quick actions, a ranked
- * products grid, best offers, and the site footer.
+ * الصفحة الرئيسية — مبنية بالكامل حسب تصميم Figma "Home Desktop" (node 134:6858،
+ * ملف INDUSTMAP - PROJECT E6vp995uUvIHIGlUje2TNl)، جزء section "search".
  */
 const Home = () => {
-  const [activeCategory, setActiveCategory] = useState(CATEGORIES[0])
+  const [query, setQuery] = useState('')
+  const navigate = useNavigate()
+  const user = useSelector(selectUser)
+  const token = useSelector(selectToken)
+  const isAuthenticated = Boolean(user || token)
+
+  const handleSearch = (e) => {
+    e.preventDefault()
+    navigate(`/search?q=${encodeURIComponent(query.trim() || ' ')}`)
+  }
 
   return (
     <div className="home">
       <SiteHeader />
 
-      <section className="home__hero">
-        <div className="home__hero-content">
-          <h1 className="home__hero-title">منصة التجارة الصناعية والموردين المعتمدين</h1>
-          <p className="home__hero-subtitle">
-            اطلب عروض أسعار، تواصل مع الموردين، واستورد بثقة من أكثر من 15,000 موردين موثوقين حول العالم
-          </p>
-          <div className="home__hero-trust">
-            <span className="home__hero-trust-item">
-              <span className="home__hero-trust-icon">
-                <CheckIcon />
-              </span>
-              دفع آمن
-            </span>
-            <span className="home__hero-trust-item">
-              <span className="home__hero-trust-icon">
-                <CheckIcon />
-              </span>
-              ضمان الجودة
-            </span>
-            <span className="home__hero-trust-item">
-              <span className="home__hero-trust-icon">
-                <CheckIcon />
-              </span>
-              موردين معتمدين
-            </span>
-          </div>
-          <div className="home__hero-actions">
-            <a href="#products" className="home__hero-btn-secondary">
-              تصفح المنتجات
-            </a>
-            <a href="/auth" className="home__hero-btn-primary">
-              ابدأ الآن
-            </a>
-          </div>
+      {/* Figma node 134:6861 "Hero Section" */}
+      <section className="home-hero" style={{ backgroundImage: `linear-gradient(180deg, rgba(16,56,68,0.55), rgba(16,56,68,0.75)), url(${heroImage})` }}>
+        <div className="home-hero__text" dir="rtl">
+          <h1 dir="auto">منصة الصناعات والموردين الأكثر احترافية في سوريا والشرق الأوسط</h1>
+          <p dir="auto">ساعد الشركات في العثور على أفضل الموردين والمنتجات الصناعية بسهولة وضمان الجودة الكاملة</p>
         </div>
-      </section>
 
-      <section className="home__section home__category-row">
-        <div className="home__category-chips">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              className={`home__category-chip ${cat === activeCategory ? 'home__category-chip--active' : ''}`}
-              onClick={() => setActiveCategory(cat)}
-            >
-              {cat}
+        <div className="home-hero__ctas" dir="ltr">
+          <a href="#products" className="home-hero__btn home-hero__btn--outline">
+            <span dir="auto">تصفح المنتجات</span>
+          </a>
+          <button type="button" onClick={() => navigate(isAuthenticated ? '/rfq' : '/auth')} className="home-hero__btn home-hero__btn--gold">
+            <RfqIcon />
+            <span dir="auto">ابدأ طلب عرض سعر</span>
+          </button>
+        </div>
+
+        <form className="home-hero__search" onSubmit={handleSearch} dir="ltr">
+          <button type="submit" className="home-hero__search-btn">
+            <SearchIcon />
+            <span dir="auto">بحث</span>
+          </button>
+          <input
+            className="home-hero__search-input"
+            placeholder="ابحث عن منتج، مورد، مصنع..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            dir="rtl"
+          />
+        </form>
+
+        <div className="home-hero__tags" dir="ltr">
+          {QUICK_TAGS.map((tag) => (
+            <button key={tag} type="button" className="home-hero__tag" onClick={() => navigate(`/search?q=${encodeURIComponent(tag)}`)}>
+              <span dir="auto">{tag}</span>
             </button>
           ))}
+          <span className="home-hero__tags-label" dir="auto">الوصول السريع:</span>
         </div>
-        <SearchBarDesktop />
       </section>
 
-      <section className="home__section home__trending" id="products">
-        <div>
-          <div className="home__trending-card">
-            <div className="home__trending-card-header">
-              <div className="home__trending-card-nav">
-                <button type="button" aria-label="السابق">
-                  ‹
-                </button>
-                <button type="button" aria-label="التالي">
-                  ›
-                </button>
+      <div className="home__container home__container--top">
+        {/* Figma node 134:6877 "Frame 1109" — Trust Items */}
+        <section className="home-trust">
+          {TRUST_ITEMS.map(({ title, sub, Icon }) => (
+            <div className="home-trust__card" key={title}>
+              <div className="home-trust__text">
+                <p className="home-trust__title" dir="auto">{title}</p>
+                <p className="home-trust__sub" dir="auto">{sub}</p>
               </div>
-              <h3 className="home__trending-card-title">منتجات رائجة</h3>
+              <span className="home-trust__icon">
+                <Icon />
+              </span>
             </div>
-            <div className="home__trending-image" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="40" height="40" fill="none">
-                <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" strokeWidth="1.4" />
-                <circle cx="8.5" cy="9.5" r="1.5" stroke="currentColor" strokeWidth="1.4" />
-                <path d="M3 16l5-5 4 4 3-3 6 6" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-              </svg>
-            </div>
-            <div className="home__trending-body">
-              <h3>طائرة درون للمسح الحراري</h3>
-              <p>أحدث تقنيات المسح الحراري الصناعي بدقة 4K ومدى طيران يصل إلى 45 كم</p>
-            </div>
-            <div className="home__trending-footer">
-              <div>
-                <div className="home__trending-price-label">تبدأ من</div>
-                <div className="home__trending-price">$4,250.00</div>
-              </div>
-            </div>
-          </div>
+          ))}
+        </section>
 
-          <div className="home__promo-card">
-            <span className="home__promo-card-icon">🏭</span>
-            <div className="home__promo-card-text">
-              <h4>عروض المصنع</h4>
-              <p>خصم يصل إلى 15% للطلبات الكبيرة</p>
-            </div>
+        {/* Figma node 134:6910 "Frame 1110" — Browse by category */}
+        <section className="home-section" id="products">
+          <div className="home-section__header home-section__header--lh48">
+            <a href="/search?q=%20" className="home-section__link" dir="auto">عرض جميع الفئات الصناعية</a>
+            <h2 dir="auto">تصفح حسب الفئة الصناعية</h2>
           </div>
-        </div>
-
-        <div className="home__carousel">
-          <ProductCardWeb rank="gold" />
-        </div>
-
-        <div className="home__aside">
-          <div className="home__aside-header">
-            <h3 className="home__aside-title">تصنيفات</h3>
-          </div>
-          <ul className="home__aside-list">
-            {ASIDE_CATEGORIES.map((cat) => (
-              <li key={cat}>
-                <a href="#">{cat}</a>
-              </li>
+          <div className="home-categories-grid">
+            {CATEGORIES.map(({ name, Icon }) => (
+              <button
+                type="button"
+                className="home-category-card"
+                key={name}
+                onClick={() => navigate(`/search?q=${encodeURIComponent(name)}`)}
+              >
+                <span className="home-category-card__icon">
+                  <Icon />
+                </span>
+                <p dir="auto">{name}</p>
+              </button>
             ))}
-          </ul>
-          <button type="button" className="home__aside-more">
-            عرض المزيد
-          </button>
+          </div>
+        </section>
+
+      </div>
+
+      {/* Figma node 134:6925 "Promo Section Wrapper" — x=0 width=1440 بـ Figma (يعني
+          full-bleed زي الـ Hero والفوتر، مو جوّا الحاوية المحصورة بـ 60px متل باقي
+          الأقسام) — لهيك طلعناها بره home__container بالكامل. */}
+      <section className="home-promo">
+        <div className="home-promo__inner">
+          <a href="/auth" className="home-promo__btn">
+            <ArrowLeftIcon color="#ffffff" size={20} />
+            <span dir="auto">سجل مصنعك الآن مجاناً</span>
+          </a>
+          <div className="home-promo__text" dir="rtl">
+            <h3 dir="auto">هل أنت مصنّع أو مورد معتمد؟ انضم إلى اندست ماب اليوم</h3>
+            <p dir="auto">ضاعف مبيعاتك الصناعية وتواصل مع كبرى الشركات والمشترين في سوريا والشرق الأوسط مجاناً وبلا رسوم خفية</p>
+          </div>
         </div>
       </section>
 
-      <section className="home__section home__quick-actions">
-        {QUICK_ACTIONS.map((action) => (
-          <button
-            key={action.title}
-            type="button"
-            className="home__quick-action"
-            style={{ background: action.color }}
-          >
-            <h3>{action.title}</h3>
-            <p>{action.desc}</p>
-          </button>
-        ))}
-      </section>
+      <div className="home__container home__container--bottom">
+        {/* Figma node 134:7116 "Frame 1113" — Quick Actions */}
+        <section className="home-section">
+          <h2 className="home-section__title-only" dir="auto">إجراءات سريعة ومباشرة</h2>
+          <div className="home-quick-actions">
+            {QUICK_ACTIONS.map(({ title, sub, Icon }) => (
+              <button type="button" className="home-quick-action" key={title}>
+                <span className="home-quick-action__chevron">
+                  <ChevronLeftIcon />
+                </span>
+                <span className="home-quick-action__body">
+                  <span className="home-quick-action__text">
+                    <p className="home-quick-action__title" dir="auto">{title}</p>
+                    <p className="home-quick-action__sub" dir="auto">{sub}</p>
+                  </span>
+                  <span className="home-quick-action__icon">
+                    <Icon />
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
 
-      <section className="home__section">
-        <div className="home__products-header">
-          <h2 className="home__products-title">الأعلى تصنيفاً</h2>
-        </div>
-        <div className="home__products-grid">
-          <ProductCardWeb rank="gold" />
-          <ProductCardWeb rank="silver" />
-          <ProductCardWeb rank="bronze" />
-        </div>
-      </section>
+        {/* Figma node 134:6931 "Frame 1115" — Browse by industry */}
+        <section className="home-section">
+          <div className="home-section__header">
+            <a href="/search?q=%20" className="home-section__link home-section__link--with-icon" dir="auto">
+              <ArrowLeftIcon />
+              <span dir="auto">عرض جميع الفئات</span>
+            </a>
+            <h2 dir="auto">تصفح حسب الصناعة</h2>
+          </div>
+          <div className="home-industries-grid">
+            {INDUSTRIES.map(({ name, gradient }) => (
+              <button
+                type="button"
+                className="home-industry-card"
+                key={name}
+                style={{ backgroundImage: gradient }}
+                onClick={() => navigate(`/search?q=${encodeURIComponent(name)}`)}
+              >
+                <span className="home-industry-card__tint" aria-hidden="true" />
+                <span className="home-industry-card__label" dir="auto">{name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
 
-      <section className="home__section">
-        <BestOffersSection />
-      </section>
+        {/* Figma node 134:6957 "best offers" */}
+        <section className="home-section">
+          <div className="home-section__header">
+            <a href="/search?q=%20" className="home-section__link" dir="auto">عرض الكل</a>
+            <h2 dir="auto">أفضل العروض</h2>
+          </div>
+          <div className="home-products-grid">
+            {BEST_OFFERS.map((product) => (
+              <HomeProductCard key={product.name} product={product} onQuote={() => navigate('/auth')} />
+            ))}
+          </div>
+        </section>
+
+        {/* Figma node 134:6969 "top rated" */}
+        <section className="home-section">
+          <div className="home-section__header">
+            <a href="/search?q=%20" className="home-section__link" dir="auto">عرض الكل</a>
+            <h2 dir="auto">المنتجات الأعلى تقييماً</h2>
+          </div>
+          <div className="home-products-grid">
+            {TOP_RATED.map((product) => (
+              <HomeProductCard key={product.name} product={product} onQuote={() => navigate('/auth')} />
+            ))}
+          </div>
+        </section>
+      </div>
 
       <SiteFooter />
     </div>

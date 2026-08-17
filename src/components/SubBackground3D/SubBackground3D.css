@@ -1,0 +1,134 @@
+/* الخلفية الثلاثية الأبعاد — ثابتة خلف كل الصفحة */
+
+.sub-bg3d {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #08161c;
+}
+
+.sub-bg3d--light {
+  background: #eef3f8;
+}
+
+/* الطبقة 1: الصورة — أكبر شوي من الشاشة حتى تقدر تتحرك بالـ parallax */
+
+.sub-bg3d__image {
+  position: absolute;
+  inset: -28px;
+  background: url('../../assets/web-photos/full-subPage.png') center / cover no-repeat;
+  transform: translate3d(var(--mx, 0), var(--my, 0), 0) scale(1.06);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  animation: sub-bg-breathe 22s ease-in-out infinite alternate;
+}
+
+.sub-bg3d--light .sub-bg3d__image {
+  background-image: url('../../assets/web-photos/sub-light.png');
+}
+
+/* تنفّس بطيء للصورة — بيخلي المشهد حيّ حتى بدون ماوس */
+@keyframes sub-bg-breathe {
+  from {
+    filter: brightness(0.95) saturate(1);
+  }
+  to {
+    filter: brightness(1.08) saturate(1.12);
+  }
+}
+
+/* الطبقة 2: النقاط والخطوط ثلاثية الأبعاد */
+
+.sub-bg3d__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* زخارف متحركة جانبية — تستخدم بصفحات الاشتراك بدون صورة خلفية. */
+.sub-bg3d__edges {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.sub-bg3d__edge {
+  position: absolute;
+  width: 640px;
+  height: 640px;
+  border: 2px solid rgba(28, 93, 112, 0.38);
+  border-radius: 50%;
+  opacity: 0.96;
+  background: radial-gradient(circle at 50% 50%, rgba(42, 127, 150, 0.14) 0 2px, transparent 3px 100%);
+  box-shadow: 0 0 52px rgba(42, 127, 150, 0.14), inset 0 0 52px rgba(42, 127, 150, 0.1);
+  animation: sub-edge-drift 9s ease-in-out infinite alternate;
+}
+
+.sub-bg3d__edge::before,
+.sub-bg3d__edge::after {
+  content: '';
+  position: absolute;
+  inset: 54px;
+  border: 2px solid rgba(214, 199, 72, 0.42);
+  border-radius: inherit;
+}
+
+.sub-bg3d__edge::after {
+  inset: 140px;
+  border-color: rgba(42, 127, 150, 0.36);
+  animation: sub-edge-pulse 4.2s ease-in-out infinite;
+}
+
+.sub-bg3d__edge--start {
+  top: 8%;
+  left: -350px;
+}
+
+.sub-bg3d__edge--end {
+  right: -350px;
+  bottom: -3%;
+  animation-delay: -4s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes sub-edge-drift {
+  from { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.94); }
+  to { transform: translate3d(76px, -58px, 0) rotate(24deg) scale(1.1); }
+}
+
+@keyframes sub-edge-pulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.6; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+
+/* الطبقة 3: تظليل فوق الكل لضمان وضوح النصوص */
+
+.sub-bg3d__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(75% 60% at 50% 40%, rgba(8, 22, 28, 0.1) 0%, rgba(8, 22, 28, 0.5) 100%),
+    linear-gradient(180deg, rgba(8, 18, 25, 0.42) 0%, rgba(6, 15, 21, 0.62) 100%);
+}
+
+/* بالنمط الفاتح: حجاب أبيض خفيف كتير — بس لتنعيم الصورة تحت النصوص */
+.sub-bg3d--light .sub-bg3d__veil {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(238, 243, 248, 0.22) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sub-bg3d__image {
+    animation: none;
+    transform: none;
+    transition: none;
+  }
+
+  .sub-bg3d__edge,
+  .sub-bg3d__edge::after {
+    animation: none;
+  }
+}

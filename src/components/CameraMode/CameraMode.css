@@ -1,0 +1,153 @@
+/* وضع الكاميرا — شاشة كاملة فوق كل شي: معاينة حية، وبعد الالتقاط معاينة اللقطة
+   مع أزرار (إعادة / ✓ إرسال للتحليل / إغلاق) بنفس ستايل أزرار وضع الصوت */
+
+.camera-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: #0f181b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.camera-mode__video,
+.camera-mode__preview {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.camera-mode__error {
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  right: 20px;
+  transform: translateY(-50%);
+  text-align: center;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* شارة التسجيل (نقطة حمرا + عداد ثواني) */
+.camera-mode__rec-badge {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 24, 27, 0.75);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+
+.camera-mode__rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e5484d;
+  animation: camera-rec-blink 1s infinite;
+}
+
+@keyframes camera-rec-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.camera-mode__preparing {
+  position: absolute;
+  bottom: 118px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #fff;
+  font-size: 14px;
+}
+
+/* ===== شريط الأزرار السفلي ===== */
+
+.camera-mode__controls {
+  position: absolute;
+  bottom: 32px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.camera-mode__ctrl {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.camera-mode__ctrl:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.camera-mode__ctrl:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* زر الغالق (التقاط صورة) — أكبر وأبيض متل كاميرات الجوال */
+.camera-mode__ctrl--shutter {
+  width: 72px;
+  height: 72px;
+  background: #ffffff;
+  color: #17303a;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3);
+}
+
+.camera-mode__ctrl--shutter:hover {
+  background: #f0f3f4;
+  transform: scale(1.04);
+}
+
+/* زر ✓ الإرسال للتحليل — أخضر تركوازي بارز */
+.camera-mode__ctrl--confirm {
+  width: 72px;
+  height: 72px;
+  background: #1b8a5a;
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(27, 138, 90, 0.3);
+}
+
+.camera-mode__ctrl--confirm:hover {
+  background: #22a86e;
+  transform: scale(1.04);
+}
+
+.camera-mode__ctrl--recording {
+  background: #e5484d;
+  color: #fff;
+}
+
+.camera-mode__ctrl--recording:hover {
+  background: #f2555a;
+}
+
+.camera-mode__ctrl--close {
+  background: rgba(255, 255, 255, 0.16);
+}

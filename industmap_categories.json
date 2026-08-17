@@ -1,0 +1,130 @@
+{
+  "sector": {
+    "id": "engineering",
+    "name_ar": "الصناعات الهندسية",
+    "name_en": "Engineering Industries"
+  },
+  "categories": [
+    {
+      "id": 1,
+      "parent_id": null,
+      "slug": "metals",
+      "name_ar": "المعادن والمنتجات المعدنية",
+      "name_en": "Metals & Metal Products",
+      "children": [
+        { "id": 101, "parent_id": 1, "slug": "iron-steel", "name_ar": "حديد وصلب (تسليح، صفائح، مقاطع، أنابيب)", "name_en": "Iron & Steel" },
+        { "id": 102, "parent_id": 1, "slug": "aluminum", "name_ar": "ألمنيوم ومنتجاته", "name_en": "Aluminum & Products" },
+        { "id": 103, "parent_id": 1, "slug": "copper-nonferrous", "name_ar": "نحاس ومعادن غير حديدية", "name_en": "Copper & Non-Ferrous Metals" },
+        { "id": 104, "parent_id": 1, "slug": "alloys", "name_ar": "سبائك معدنية", "name_en": "Metal Alloys" },
+        { "id": 105, "parent_id": 1, "slug": "castings", "name_ar": "منتجات الصبّ والسباكة", "name_en": "Castings" },
+        { "id": 106, "parent_id": 1, "slug": "forgings", "name_ar": "منتجات الطرق والتشكيل", "name_en": "Forgings" }
+      ]
+    },
+    {
+      "id": 2,
+      "parent_id": null,
+      "slug": "metal-fabrication",
+      "name_ar": "التصنيع المعدني والمشغولات",
+      "name_en": "Metal Fabrication & Workshop Products",
+      "children": [
+        { "id": 201, "parent_id": 2, "slug": "cut-weld", "name_ar": "منتجات القص واللحام", "name_en": "Cutting & Welding Products" },
+        { "id": 202, "parent_id": 2, "slug": "cnc-machined", "name_ar": "قطع الخراطة والتفريز CNC", "name_en": "CNC Machined Parts" },
+        { "id": 203, "parent_id": 2, "slug": "bending-rolling", "name_ar": "منتجات الثني والدرفلة والتشكيل", "name_en": "Bending, Rolling & Forming" },
+        { "id": 204, "parent_id": 2, "slug": "surface-treatment", "name_ar": "منتجات المعالجة السطحية (جلفنة، طلاء، دهان)", "name_en": "Surface-Treated Products" },
+        { "id": 205, "parent_id": 2, "slug": "dies-molds", "name_ar": "القوالب والعدد الخاصة", "name_en": "Dies & Molds" }
+      ]
+    },
+    {
+      "id": 3,
+      "parent_id": null,
+      "slug": "machinery",
+      "name_ar": "الآلات والمعدات الصناعية",
+      "name_en": "Industrial Machinery & Equipment",
+      "children": [
+        { "id": 301, "parent_id": 3, "slug": "production-machines", "name_ar": "آلات الإنتاج وخطوط التصنيع", "name_en": "Production Machines & Lines" },
+        { "id": 302, "parent_id": 3, "slug": "pumps-compressors", "name_ar": "المضخات والضواغط", "name_en": "Pumps & Compressors" },
+        { "id": 303, "parent_id": 3, "slug": "motors-generators", "name_ar": "المحركات والمولّدات", "name_en": "Motors & Generators" },
+        { "id": 304, "parent_id": 3, "slug": "lifting-handling", "name_ar": "معدات الرفع والمناولة (رافعات، سيور ناقلة)", "name_en": "Lifting & Material Handling" },
+        { "id": 305, "parent_id": 3, "slug": "packaging-machines", "name_ar": "معدات التعبئة والتغليف", "name_en": "Packaging Machinery" },
+        { "id": 306, "parent_id": 3, "slug": "machine-spare-parts", "name_ar": "قطع غيار الآلات", "name_en": "Machine Spare Parts" }
+      ]
+    },
+    {
+      "id": 4,
+      "parent_id": null,
+      "slug": "electrical",
+      "name_ar": "الأنظمة الكهربائية والتحكم",
+      "name_en": "Electrical & Control Systems",
+      "children": [
+        { "id": 401, "parent_id": 4, "slug": "cables-wires", "name_ar": "الكابلات والأسلاك", "name_en": "Cables & Wires" },
+        { "id": 402, "parent_id": 4, "slug": "control-panels", "name_ar": "لوحات التحكم والتوزيع", "name_en": "Control & Distribution Panels" },
+        { "id": 403, "parent_id": 4, "slug": "transformers-motors", "name_ar": "المحوّلات والمحركات الكهربائية", "name_en": "Transformers & Electric Motors" },
+        { "id": 404, "parent_id": 4, "slug": "automation-plc", "name_ar": "أنظمة الأتمتة و PLC", "name_en": "Automation & PLC" },
+        { "id": 405, "parent_id": 4, "slug": "industrial-lighting", "name_ar": "الإضاءة الصناعية", "name_en": "Industrial Lighting" },
+        { "id": 406, "parent_id": 4, "slug": "sensors-instruments", "name_ar": "الحسّاسات وأدوات القياس", "name_en": "Sensors & Instruments" }
+      ]
+    },
+    {
+      "id": 5,
+      "parent_id": null,
+      "slug": "tools",
+      "name_ar": "العدد والأدوات",
+      "name_en": "Tools",
+      "children": [
+        { "id": 501, "parent_id": 5, "slug": "hand-tools", "name_ar": "عدد يدوية", "name_en": "Hand Tools" },
+        { "id": 502, "parent_id": 5, "slug": "power-tools", "name_ar": "عدد كهربائية", "name_en": "Power Tools" },
+        { "id": 503, "parent_id": 5, "slug": "cutting-tools", "name_ar": "عدد القطع", "name_en": "Cutting Tools" },
+        { "id": 504, "parent_id": 5, "slug": "measuring-tools", "name_ar": "أدوات القياس والمعايرة", "name_en": "Measuring Tools" }
+      ]
+    },
+    {
+      "id": 6,
+      "parent_id": null,
+      "slug": "fluid-systems",
+      "name_ar": "أنظمة الموائع والأنابيب",
+      "name_en": "Fluid Systems & Piping",
+      "children": [
+        { "id": 601, "parent_id": 6, "slug": "pipes-fittings", "name_ar": "الأنابيب والوصلات", "name_en": "Pipes & Fittings" },
+        { "id": 602, "parent_id": 6, "slug": "valves", "name_ar": "الصمامات", "name_en": "Valves" },
+        { "id": 603, "parent_id": 6, "slug": "hoses", "name_ar": "الخراطيم", "name_en": "Hoses" },
+        { "id": 604, "parent_id": 6, "slug": "hydraulic-pneumatic", "name_ar": "أنظمة الهيدروليك والنيوماتيك", "name_en": "Hydraulic & Pneumatic" }
+      ]
+    },
+    {
+      "id": 7,
+      "parent_id": null,
+      "slug": "fasteners",
+      "name_ar": "مواد الربط والتثبيت",
+      "name_en": "Fasteners & Hardware",
+      "children": [
+        { "id": 701, "parent_id": 7, "slug": "bolts-nuts", "name_ar": "براغي وصواميل", "name_en": "Bolts & Nuts" },
+        { "id": 702, "parent_id": 7, "slug": "nails-rivets", "name_ar": "مسامير وبراشيم", "name_en": "Nails & Rivets" },
+        { "id": 703, "parent_id": 7, "slug": "brackets-hinges", "name_ar": "حوامل ومفصّلات وإكسسوارات تثبيت", "name_en": "Brackets, Hinges & Mounting" }
+      ]
+    },
+    {
+      "id": 8,
+      "parent_id": null,
+      "slug": "safety",
+      "name_ar": "السلامة والحماية الصناعية",
+      "name_en": "Industrial Safety & Protection",
+      "children": [
+        { "id": 801, "parent_id": 8, "slug": "ppe", "name_ar": "معدات الوقاية الشخصية (PPE)", "name_en": "Personal Protective Equipment" },
+        { "id": 802, "parent_id": 8, "slug": "fire-alarm", "name_ar": "أنظمة الإطفاء والإنذار", "name_en": "Fire & Alarm Systems" }
+      ]
+    },
+    {
+      "id": 9,
+      "parent_id": null,
+      "slug": "mro-consumables",
+      "name_ar": "المواد الاستهلاكية والصيانة",
+      "name_en": "MRO & Consumables",
+      "children": [
+        { "id": 901, "parent_id": 9, "slug": "oils-lubricants", "name_ar": "الزيوت والشحوم الصناعية", "name_en": "Oils & Lubricants" },
+        { "id": 902, "parent_id": 9, "slug": "welding-consumables", "name_ar": "مواد اللحام (إلكترودات، أسلاك)", "name_en": "Welding Consumables" },
+        { "id": 903, "parent_id": 9, "slug": "abrasives", "name_ar": "مواد الكشط والصنفرة", "name_en": "Abrasives" },
+        { "id": 904, "parent_id": 9, "slug": "adhesives-insulation", "name_ar": "المواد اللاصقة والعوازل", "name_en": "Adhesives & Insulation" }
+      ]
+    }
+  ]
+}

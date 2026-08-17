@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import axios from '../services/axios'
+import { useAiSettings } from './useAiSettings'
+import { buildChatContext, getAiCopy } from './aiCopy'
 
 // ⚠️ مؤقت للتجربة فقط: بنتصل مباشرة على n8n webhook.
 // لما يجهز endpoint الشات بـ Laravel (اللي بيتحقق من الحد اليومي قبل ما يبعت لـ n8n)،
 // بدّل CHAT_ENDPOINT لمسار نسبي زي '/chat' وخليه يمشي عبر axios instance وVITE_API_URL.
 export const CHAT_ENDPOINT = 'https://n8n.teknovex.io/webhook/expert-chat'
 const TITLE_ENDPOINT = 'https://n8n.teknovex.io/webhook/expert-chat-title'
+// مسار الجلسة الحية (كاميرا / مشاركة شاشة) — بيستقبل لقطة كل بضع ثواني
+export const LIVE_ENDPOINT = 'https://n8n.teknovex.io/webhook/expert-live'
 
 const CONVERSATION_KEY = 'industmap_expert_conversation_id'
 const HISTORY_KEY = 'industmap_expert_conversation_history' // قائمة [{id, title, updatedAt}]
@@ -67,12 +71,11 @@ const loadMessagesFor = (id) => {
   }
 }
 
-// هاي الرسالة بتظهر بالشات النصي بس (مو بوضع الصوت — وضع الصوت بيبلش تسجيل على طول بدون رسالة ترحيب مكتوبة)،
-// فمسموح فيها إيموجيز بما إنها ماراح تنلفظ صوتياً أبداً.
-const WELCOME_MESSAGE = {
+// رسالة الترحيب النصية — بتتبدّل مع الاسم واللغة من الإعدادات
+const makeWelcome = (settings) => ({
   role: 'assistant',
-  content: 'أهلاً فيك! 👋 أنا الخبير الصناعي بمنصة INDUSTMAP 🏭 اسألني أي سؤال يخطرلك عن الصناعة والتصنيع، وأنا هون لمساعدتك بكل سرور ✨',
-}
+  content: getAiCopy(settings?.language).welcome(settings?.callName?.trim() || ''),
+})
 
 // ميزتين صوت منفصلتين:
 // 1) قراءة الردود صوتياً للرسائل المكتوبة (نصية) — عبر Web Speech API المدمجة بالمتصفح، مجاناً.
@@ -95,7 +98,9 @@ const blobToBase64 = (blob) =>
 
 // رفع ملفات: مستندات (PDF/MD) بيتقروا فعلياً من طرف الخبير عبر n8n، وصور بتنعرض كمعاينة
 // وبتنبعت لـ Claude يحللها (vision).
-const MAX_FILE_SIZE_BYTES = 8 * 1024 * 1024 // 8MB — كافي لملف PDF متوسط
+// 10MB حد أقصى للمستندات (PDF/MD) — بعد ترميز base64 بيصير ~13.3MB، وهاد بيضل
+// تحت حد n8n الافتراضي (16MB) وحد nginx (25m) فبيمر بدون أي إعدادات سيرفر إضافية.
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024
 const MAX_IMAGE_UPLOAD_BYTES = 20 * 1024 * 1024 // حد أقصى منطقي للصورة الأصلية قبل الضغط
 // Claude عندها حد أقصى صارم لحجم الصورة المشفّرة base64 (5MB) — وترميز base64 بيكبّر الحجم
 // حوالي 33%، فلازم حجم البايتات الخام بعد الضغط يضل تحت ~3.5MB مشان النتيجة النهائية تضل
@@ -103,7 +108,10 @@ const MAX_IMAGE_UPLOAD_BYTES = 20 * 1024 * 1024 // حد أقصى منطقي لل
 const MAX_IMAGE_SIZE_BYTES = 3.5 * 1024 * 1024
 const MAX_IMAGE_DIMENSION = 1568 // أقصى دقة موصى فيها من Anthropic أصلاً، أكبر منها ما في فايدة إضافية بالتحليل
 const ALLOWED_DOC_EXTENSIONS = ['.pdf', '.md']
-const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif']
+const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg']
+// SVG بيتحوّل لصورة نقطية (raster) قبل التحليل — نماذج الـ vision بتقرا PNG/JPEG مش SVG.
+// إذا الـ SVG ما عنده أبعاد جوهرية (viewBox بدون width/height) منستخدم هالمقاس.
+const SVG_RASTER_SIZE = 1024
 
 const getFileExtension = (filename) => {
   const dot = filename.lastIndexOf('.')
@@ -114,11 +122,18 @@ const getFileExtension = (filename) => {
 // Claude لحجم الصور (5MB بعد ترميز base64)، بغض النظر عن حجم/صيغة الصورة الأصلية.
 const resizeImageForVision = (file, quality = 0.85) =>
   new Promise((resolve, reject) => {
+    const isSvg = file.type === 'image/svg+xml' || getFileExtension(file.name) === '.svg'
     const objectUrl = URL.createObjectURL(file)
     const img = new Image()
     img.onload = () => {
       URL.revokeObjectURL(objectUrl)
-      let { width, height } = img
+      // SVG ممكن يرجع أبعاد 0 إذا ما عنده width/height صريحة — منستخدم مقاس افتراضي
+      let width = img.naturalWidth || img.width || (isSvg ? SVG_RASTER_SIZE : 0)
+      let height = img.naturalHeight || img.height || (isSvg ? SVG_RASTER_SIZE : 0)
+      if (!width || !height) {
+        reject(new Error('تعذّر تحديد أبعاد الصورة'))
+        return
+      }
       if (width > MAX_IMAGE_DIMENSION || height > MAX_IMAGE_DIMENSION) {
         const scale = MAX_IMAGE_DIMENSION / Math.max(width, height)
         width = Math.round(width * scale)
@@ -128,6 +143,11 @@ const resizeImageForVision = (file, quality = 0.85) =>
       canvas.width = width
       canvas.height = height
       const ctx = canvas.getContext('2d')
+      // SVG غالباً شفاف — منحطله خلفية بيضا حتى ما يطلع أسود بعد التحويل لـ JPEG
+      if (isSvg) {
+        ctx.fillStyle = '#ffffff'
+        ctx.fillRect(0, 0, width, height)
+      }
       ctx.drawImage(img, 0, 0, width, height)
       canvas.toBlob(
         (blob) => (blob ? resolve(blob) : reject(new Error('تعذّر ضغط الصورة'))),
@@ -137,7 +157,13 @@ const resizeImageForVision = (file, quality = 0.85) =>
     }
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl)
-      reject(new Error('تعذّر تحميل الصورة'))
+      reject(
+        new Error(
+          isSvg
+            ? 'تعذّر قراءة ملف SVG — تأكد إنه ملف صحيح وما بيحتوي روابط خارجية.'
+            : 'تعذّر تحميل الصورة'
+        )
+      )
     }
     img.src = objectUrl
   })
@@ -145,28 +171,99 @@ const resizeImageForVision = (file, quality = 0.85) =>
 // Hook مشترك لمنطق الشات — يستخدمه الـ widget الصغير وصفحة الشات الكاملة سوا
 // عشان يضلوا يتشاركوا نفس المحادثة (conversation_id) ونفس المنطق (نص + صوت).
 export const useExpertChat = () => {
+  const { settings, set: setSetting } = useAiSettings()
+  const settingsRef = useRef(settings)
+  settingsRef.current = settings
+
   const conversationId = useRef(getOrCreateConversationId())
-  // لما تفتح الصفحة من جديد، رجّع آخر محادثة كانت مفتوحة (إذا محفوظة محلياً) بدل ما تبلش فاضية
-  const [messages, setMessages] = useState(() => loadMessagesFor(conversationId.current) ?? [WELCOME_MESSAGE])
-  const [conversationHistory, setConversationHistory] = useState(loadHistoryList)
+  // لما تفتح الصفحة من جديد، رجّع آخر محادثة كانت مفتوحة (إذا محفوظة محلياً) — إلا إذا حفظ السجل مطفي
+  const [messages, setMessages] = useState(() => {
+    if (!settings.saveHistory) return [makeWelcome(settings)]
+    return loadMessagesFor(conversationId.current) ?? [makeWelcome(settings)]
+  })
+  const [conversationHistory, setConversationHistory] = useState(() =>
+    settings.saveHistory ? loadHistoryList() : []
+  )
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [isRecording, setIsRecording] = useState(false)
-  const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(false)
+  // الرد الصوتي مربوط بإعدادات الـ AI (مصدر حقيقة واحد)
+  const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(() => Boolean(settings.voiceReply))
   const [attachedFile, setAttachedFile] = useState(null) // { name, mimeType, base64 }
   const [attachError, setAttachError] = useState(null)
   const [isSpeaking, setIsSpeaking] = useState(false) // الرد الصوتي (TTS) عم يشتغل هلق
   const [historyNotice, setHistoryNotice] = useState(null) // رسالة تنبيه مؤقتة (متل حد التثبيت)
+  // نافذة خطأ مخصصة (popup) لأي مشكلة تصير أثناء الكلام مع الخبير بوضع الصوت الكامل —
+  // { message, retry } — retry بيعيد نفس المحاولة يلي فشلت (إعادة إرسال التسجيل أو إعادة فتح المايك)
+  const [voiceErrorDialog, setVoiceErrorDialog] = useState(null)
 
   const bottomRef = useRef(null)
   const mediaRecorderRef = useRef(null)
   const audioChunksRef = useRef([])
+  // يسمح نوقف طلب الشبكة الحالي (وقت "عم يفكر") أو نستبدله فوراً برسالة جديدة —
+  // abortReasonRef بيميّز بين وقفة يدوية من المستخدم (بتظهر رسالة "تم إيقاف الرد")
+  // ووقفة تلقائية لأنو صار في رسالة جديدة (بلا أي رسالة إضافية — الرد الجديد عم يجهّز).
+  const abortControllerRef = useRef(null)
+  const abortReasonRef = useRef(null) // 'user' | 'superseded'
 
-  // كل ما تتغير رسائل المحادثة الحالية: احفظها محلياً وحدّث عنوانها بالشريط الجانبي
-  // (لحد ما يجي عنوان ذكي من الخبير — بعدها منوقف نلمس العنوان مشان ما نداس عليه)
+  const stopGenerating = () => {
+    if (!abortControllerRef.current) return
+    abortReasonRef.current = 'user'
+    abortControllerRef.current.abort()
+  }
+
+  // يوقف أي طلب شغال بهدوء (بدون رسالة) — تُستدعى دائماً أول ما يبعث المستخدم رسالة
+  // جديدة، حتى لو كان في رد قديم لسا عم "يفكر" أو عم "يتحرك" (typewriter)
+  const supersedeGenerating = () => {
+    if (!abortControllerRef.current) return
+    abortReasonRef.current = 'superseded'
+    abortControllerRef.current.abort()
+  }
+
+  // مزامنة تبديل الرد الصوتي من الإعدادات
+  useEffect(() => {
+    setVoiceReplyEnabled(Boolean(settings.voiceReply))
+    if (!settings.voiceReply && ttsSupported) window.speechSynthesis.cancel()
+  }, [settings.voiceReply])
+
+  // حدّث رسالة الترحيب لما يتغيّر الاسم أو اللغة — بس إذا المحادثة لسا فاضية
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length !== 1 || prev[0]?.role !== 'assistant') return prev
+      return [makeWelcome(settings)]
+    })
+  }, [settings.callName, settings.language])
+
+  // إطفاء حفظ السجل → امسح التخزين المحلي فوراً
+  useEffect(() => {
+    if (settings.saveHistory) return
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith('industmap_expert_'))
+      .forEach((k) => localStorage.removeItem(k))
+    setConversationHistory([])
+  }, [settings.saveHistory])
+
+  // عند مغادرة الصفحة بدون حفظ السجل — امسح أي بقايا
+  useEffect(() => {
+    const wipe = () => {
+      if (settingsRef.current.saveHistory) return
+      Object.keys(localStorage)
+        .filter((k) => k.startsWith('industmap_expert_'))
+        .forEach((k) => localStorage.removeItem(k))
+    }
+    window.addEventListener('beforeunload', wipe)
+    return () => {
+      window.removeEventListener('beforeunload', wipe)
+      wipe()
+    }
+  }, [])
+
+  // كل ما تتغير رسائل المحادثة الحالية: احفظها محلياً (إذا مسموح) وحدّث عنوانها بالشريط الجانبي
   useEffect(() => {
     if (messages.length <= 1) return // لسا بس رسالة الترحيب، ما في داعي نسجلها بالسجل
+    if (!settingsRef.current.saveHistory) return
+
     localStorage.setItem(messagesKeyFor(conversationId.current), JSON.stringify(messages))
 
     setConversationHistory((prev) => {
@@ -247,6 +344,17 @@ export const useExpertChat = () => {
     })
   }
 
+  // يعيد تسمية محادثة يدوياً — وبيعتبرها "معنونة" (aiTitled) مشان ما يصير override
+  // للعنوان الجديد لاحقاً من منطق العنوان التلقائي (أول جملة / عنوان الخبير الذكي)
+  const renameConversation = (id, newTitle) => {
+    const title = newTitle?.trim()
+    if (!title) return
+    setConversationHistory((prev) => {
+      const updated = prev.map((c) => (c.id === id ? { ...c, title, aiTitled: true } : c))
+      return saveHistoryList(updated)
+    })
+  }
+
   // يحذف محادثة نهائياً من السجل المحلي (رسائلها + مكانها بالشريط الجانبي)
   const deleteConversation = (id) => {
     localStorage.removeItem(messagesKeyFor(id))
@@ -260,12 +368,12 @@ export const useExpertChat = () => {
         if (next) {
           localStorage.setItem(CONVERSATION_KEY, next.id)
           conversationId.current = next.id
-          setMessages(loadMessagesFor(next.id) ?? [WELCOME_MESSAGE])
+          setMessages(loadMessagesFor(next.id) ?? [makeWelcome(settingsRef.current)])
         } else {
           const newId = crypto.randomUUID?.() ?? `conv_${Date.now()}_${Math.random().toString(36).slice(2)}`
           localStorage.setItem(CONVERSATION_KEY, newId)
           conversationId.current = newId
-          setMessages([WELCOME_MESSAGE])
+          setMessages([makeWelcome(settingsRef.current)])
         }
         setInput('')
         setError(null)
@@ -296,6 +404,112 @@ export const useExpertChat = () => {
     setMessages((prev) => prev.filter((m) => m.id !== id))
   }
 
+  // بيحدّث محتوى رسالة موجودة بحالها (مستخدم لتحديث بطاقة تقرير التحليل تدريجياً)
+  const updateMessage = (id, updater) => {
+    setMessages((prev) => prev.map((m) => (m.id === id ? updater(m) : m)))
+  }
+
+  // ⚠️ محاكاة مؤقتة (Demo) لتقرير "تحليل أداء المصنع" بالكامل من طرف الفرونت إند —
+  // لحد ما يجهز endpoint حقيقي بالباك اند (Laravel) يرجع نفس شكل الـ JSON هاد
+  // (type: analysis_progress ثم type: analysis_report) بناءً على بيانات المصنع الفعلية.
+  // لما يجهز الـ endpoint، بدّل جسم هاي الدالة باستدعاء axios عادي بدل setTimeout/بيانات وهمية،
+  // مع الحفاظ على نفس شكل الرسائل يلي بتتضاف لـ messages (kind: 'analysis', analysisData: {...}).
+  const requestFactoryAnalysis = (rangeLabel = 'آخر 6 شهور') => {
+    if (loading) return
+    const messageId = crypto.randomUUID?.() ?? `analysis_${Date.now()}`
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: 'user',
+        content: `حلّل أداء المصنع خلال ${rangeLabel}`,
+      },
+      {
+        role: 'assistant',
+        kind: 'analysis',
+        id: messageId,
+        analysisData: {
+          type: 'analysis_progress',
+          steps: [
+            { label: 'بيجيب بيانات الإنتاج...', status: 'in_progress' },
+            { label: 'بيقارن الموردين والتكاليف...', status: 'pending' },
+            { label: 'بيجهّز الرؤى والتوصيات...', status: 'pending' },
+          ],
+          progress_percent: 15,
+        },
+      },
+    ])
+
+    const step2 = setTimeout(() => {
+      updateMessage(messageId, (m) => ({
+        ...m,
+        analysisData: {
+          type: 'analysis_progress',
+          steps: [
+            { label: 'بيجيب بيانات الإنتاج...', status: 'done' },
+            { label: 'بيقارن الموردين والتكاليف...', status: 'in_progress' },
+            { label: 'بيجهّز الرؤى والتوصيات...', status: 'pending' },
+          ],
+          progress_percent: 65,
+        },
+      }))
+    }, 1100)
+
+    const step3 = setTimeout(() => {
+      updateMessage(messageId, (m) => ({
+        ...m,
+        analysisData: {
+          type: 'analysis_report',
+          summary:
+            'أداء مصنعك خلال 6 شهور آخر بشكل عام إيجابي — الإنتاج ارتفع وتكلفة الوحدة انخفضت، لكن نسبة التوقف زادت قليلاً بالشهرين الأخيرين.',
+          kpis: [
+            { label: 'الإنتاج الشهري', value: '18,420 وحدة', change: '+12.4%', trend: 'positive' },
+            { label: 'تكلفة الوحدة', value: '42.6 ج.م', change: '-6.1%', trend: 'positive' },
+            { label: 'نسبة التوقف', value: '4.8%', change: '+1.2%', trend: 'negative' },
+            { label: 'الالتزام بالمواعيد', value: '91%', change: '+3.4%', trend: 'positive' },
+          ],
+          chart: {
+            title: 'الإنتاج الشهري مقابل تكلفة الوحدة',
+            labels: ['فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو'],
+            series: [
+              { name: 'الإنتاج (وحدة)', data: [14200, 15050, 15890, 16700, 17510, 18420] },
+              { name: 'تكلفة الوحدة (ج.م)', data: [48.1, 47.0, 46.2, 45.0, 43.8, 42.6] },
+            ],
+          },
+          table: {
+            columns: ['الشهر', 'الإنتاج (وحدة)', 'نسبة التوقف', 'التغيير'],
+            rows: [
+              ['فبراير', '14,200', '3.1%', '+4%'],
+              ['مارس', '15,050', '3.4%', '+6%'],
+              ['أبريل', '15,890', '3.9%', '+5.6%'],
+              ['مايو', '16,700', '4.2%', '+5.1%'],
+              ['يونيو', '17,510', '4.5%', '+4.8%'],
+              ['يوليو', '18,420', '4.8%', '+5.2%'],
+            ],
+          },
+          recommendations: [
+            'نسبة التوقف زادت تدريجياً خلال آخر 3 شهور — ينصح بمراجعة صيانة خطوط الإنتاج الأكثر استخداماً.',
+            'انخفاض تكلفة الوحدة إيجابي ومستمر — فرصة لتسعير أكثر تنافسية للعملاء الجدد.',
+            'الالتزام بالمواعيد تحسّن تدريجياً — فرصة جيدة للتفاوض على شروط أفضل مع كبار العملاء.',
+          ],
+          actions: {
+            download_pdf: true,
+            share_report: true,
+            open_dashboard_url: '/dashboard/analytics?range=6m',
+            save_as_insight: true,
+          },
+          conversation_id: conversationId.current,
+        },
+      }))
+    }, 2500)
+
+    // مو ضروري cleanup صارم هون (Demo بس) — بس منمنع memory leak لو الكومبوننت اتشال بينص التوقيت
+    return () => {
+      clearTimeout(step2)
+      clearTimeout(step3)
+    }
+  }
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, loading])
@@ -309,10 +523,68 @@ export const useExpertChat = () => {
 
   const speak = (text) => {
     if (!ttsSupported || !text) return
-    window.speechSynthesis.cancel() // يوقف أي كلام سابق قبل ما يبلش الجديد
+    const s = settingsRef.current
+    window.speechSynthesis.cancel()
     const utterance = new SpeechSynthesisUtterance(text)
-    utterance.lang = 'ar-SA'
+    utterance.lang = s.language === 'en' ? 'en-US' : 'ar-SA'
+    utterance.rate = s.voice?.includes('lively') ? 1.08 : 0.95
+    utterance.pitch = s.voice?.startsWith('male') ? 0.85 : 1.05
+
+    const pickVoice = () => {
+      const voices = window.speechSynthesis.getVoices()
+      if (!voices.length) return
+      const langPrefix = s.language === 'en' ? 'en' : 'ar'
+      const pool = voices.filter((v) => v.lang.toLowerCase().startsWith(langPrefix))
+      const wantMale = s.voice?.startsWith('male')
+      const scored = (pool.length ? pool : voices).map((v) => {
+        const name = `${v.name} ${v.voiceURI}`.toLowerCase()
+        let score = 0
+        if (wantMale && /(male|david|mark|thomas|george|james)/.test(name)) score += 2
+        if (!wantMale && /(female|zira|samantha|susan|karen|moira|tessa)/.test(name)) score += 2
+        if (v.lang.toLowerCase().startsWith(langPrefix)) score += 1
+        return { v, score }
+      })
+      scored.sort((a, b) => b.score - a.score)
+      if (scored[0]?.score > 0) utterance.voice = scored[0].v
+    }
+    pickVoice()
+    // بعض المتصفحات بتحمّل الأصوات بشكل متأخر
+    if (!window.speechSynthesis.getVoices().length) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        pickVoice()
+        window.speechSynthesis.onvoiceschanged = null
+      }
+    }
+
+    utterance.onstart = () => setIsSpeaking(true)
+    utterance.onend = () => setIsSpeaking(false)
+    utterance.onerror = () => setIsSpeaking(false)
     window.speechSynthesis.speak(utterance)
+  }
+
+  const withChatContext = (body) => {
+    const s = settingsRef.current
+    const ctx = buildChatContext(s)
+    // لو الـ webhook ما بيقرأ settings بعد، منحقن التعليمات والسياق بنص الرسالة
+    let message = body.message
+    if (typeof message === 'string' && message.length) {
+      const hints = []
+      if (ctx.instructions) hints.push(`User instructions: ${ctx.instructions}`)
+      hints.push(`Reply language: ${ctx.language === 'en' ? 'English' : 'Arabic'}`)
+      if (ctx.call_name) hints.push(`Address the user as: ${ctx.call_name}`)
+      if (ctx.role) hints.push(`User role: ${ctx.role}`)
+      if (ctx.sector) hints.push(`Industry sector: ${ctx.sector}`)
+      if (ctx.focus?.length) hints.push(`Focus areas: ${ctx.focus.join(', ')}`)
+      if (!ctx.capabilities.platform_search) hints.push('Do not search the platform catalog.')
+      if (!ctx.capabilities.memory) hints.push('Do not rely on long-term memory from past chats.')
+      if (!ctx.capabilities.context_aware) hints.push('Ignore current-page context.')
+      message = `[IndustChat context — follow strictly]\n${hints.join('\n')}\n\n[User message]\n${message}`
+    }
+    return {
+      ...body,
+      ...(message !== undefined ? { message } : {}),
+      settings: ctx,
+    }
   }
 
   const playBase64Audio = (base64Audio) => {
@@ -329,8 +601,10 @@ export const useExpertChat = () => {
 
   const toggleVoiceReply = () => {
     setVoiceReplyEnabled((prev) => {
-      if (prev && ttsSupported) window.speechSynthesis.cancel() // لو عم يقرأ وقفناه، بلاش الصوت يفضل مكمل
-      return !prev
+      const next = !prev
+      if (!next && ttsSupported) window.speechSynthesis.cancel()
+      setSetting('voiceReply', next)
+      return next
     })
   }
 
@@ -345,7 +619,7 @@ export const useExpertChat = () => {
       return
     }
     if (file.size > MAX_FILE_SIZE_BYTES) {
-      setAttachError('حجم الملف كبير زيادة (الحد الأقصى 8MB).')
+      setAttachError('حجم الملف كبير زيادة (الحد الأقصى 10MB).')
       return
     }
 
@@ -367,7 +641,7 @@ export const useExpertChat = () => {
 
     const ext = getFileExtension(file.name)
     if (!ALLOWED_IMAGE_EXTENSIONS.includes(ext)) {
-      setAttachError('بس صور JPG أو PNG أو WEBP أو GIF مسموحة.')
+      setAttachError('بس صور JPG أو PNG أو WEBP أو GIF أو SVG مسموحة.')
       return
     }
     if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
@@ -398,7 +672,7 @@ export const useExpertChat = () => {
     const newId = crypto.randomUUID?.() ?? `conv_${Date.now()}_${Math.random().toString(36).slice(2)}`
     localStorage.setItem(CONVERSATION_KEY, newId)
     conversationId.current = newId
-    setMessages([WELCOME_MESSAGE])
+    setMessages([makeWelcome(settingsRef.current)])
     setInput('')
     setError(null)
     setAttachedFile(null)
@@ -410,7 +684,7 @@ export const useExpertChat = () => {
     if (id === conversationId.current) return
     localStorage.setItem(CONVERSATION_KEY, id)
     conversationId.current = id
-    setMessages(loadMessagesFor(id) ?? [WELCOME_MESSAGE])
+    setMessages(loadMessagesFor(id) ?? [makeWelcome(settingsRef.current)])
     setInput('')
     setError(null)
     setAttachedFile(null)
@@ -421,7 +695,11 @@ export const useExpertChat = () => {
   const sendMessage = async (e) => {
     e?.preventDefault?.()
     const text = input.trim()
-    if ((!text && !attachedFile) || loading) return
+    if (!text && !attachedFile) return
+
+    // في رد قديم لسا شغال (تفكير أو تحريك)؟ وقفه بهدوء فوراً — هاي الرسالة الجديدة
+    // عم تاخد مكانه مباشرة، بلا أي رسالة "تم الإيقاف" مزعجة
+    supersedeGenerating()
 
     const isFirstExchange = messages.length <= 1 // لسا بس رسالة الترحيب = أول سؤال فعلي بهاي المحادثة
     const forId = conversationId.current
@@ -444,10 +722,13 @@ export const useExpertChat = () => {
     setLoading(true)
     setError(null)
 
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+
     try {
       const { data } = await axios.post(
         CHAT_ENDPOINT,
-        {
+        withChatContext({
           message: text,
           conversation_id: conversationId.current,
           // user_id: currentUser?.id ?? null, // فعّلها لما يصير عندك auth مربوط بالشات
@@ -461,11 +742,11 @@ export const useExpertChat = () => {
                 },
               }
             : {}),
-        },
+        }),
         // الوكيل أحياناً بيستخدم أدوات (بحث بقاعدة المعرفة، تسجيل بالـ Sheets) وهاد بياخد
         // أكتر من الـ 10 ثواني الافتراضية لباقي طلبات الموقع. توليد الصور بالذات بياخد وقت
         // أطول بكتير (٤٠-٦٠ ثانية أحياناً)، فمددنا المهلة لدقيقتين تحسباً.
-        { timeout: 120000 }
+        { timeout: 120000, signal: controller.signal }
       )
 
       const reply = data?.reply ?? 'ما وصل رد من الخبير.'
@@ -484,9 +765,214 @@ export const useExpertChat = () => {
       // أول تبادل بهاي المحادثة؟ خلي الخبير يولّد عنوان قصير وذكي إلها
       if (isFirstExchange) requestConversationTitle(text, reply, forId)
     } catch (err) {
-      // لما يصير الحد اليومي مفعّل بـ Laravel، هون رح توصل رسالة 402
-      setError('صار في خطأ بالاتصال بالخبير الصناعي. حاول مرة تانية.')
+      if (axios.isCancel(err) || err.code === 'ERR_CANCELED') {
+        // بس لو المستخدم نفسه ضغط "إيقاف" منعرض رسالة — لو انقطع لأنو رسالة جديدة
+        // استبدلته (superseded) منسكت، لأنو الرد الجديد عم يتجهّز أصلاً
+        if (abortReasonRef.current === 'user') {
+          setMessages((prev) => [...prev, { role: 'assistant', content: 'تم إيقاف الرد.' }])
+        }
+      } else {
+        // لما يصير الحد اليومي مفعّل بـ Laravel، هون رح توصل رسالة 402
+        setError('صار في خطأ بالاتصال بالخبير الصناعي. حاول مرة تانية.')
+        console.error(err)
+      }
+    } finally {
+      // لا تلمس loading/abortControllerRef إلا إذا هاد الطلب لسا هو "الحالي" —
+      // لو انسحب (superseded) فالطلب الجديد ماسك abortControllerRef هلق وهو المسؤول عنها
+      if (abortControllerRef.current === controller) {
+        setLoading(false)
+        abortControllerRef.current = null
+      }
+    }
+  }
+
+  // إرسال لقطة كاميرا (صورة ملتقطة أو لقطات مجمّعة من فيديو) للخبير ليحللها —
+  // بيمشي على نفس مسار تحليل الصور (vision) الموجود بالـ n8n بدون أي تعديل باك اند.
+  const sendCameraCapture = async (base64Jpeg, promptText, captureLabel = 'camera-capture.jpg') => {
+    if (!base64Jpeg) return
+
+    supersedeGenerating()
+
+    const isFirstExchange = messages.length <= 1
+    const forId = conversationId.current
+    const text = promptText?.trim() || 'حلّل هي اللقطة من الكاميرا وقلي شو شايف فيها وأي ملاحظات مهمة صناعياً.'
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: 'user',
+        content: text,
+        attachmentName: captureLabel,
+        attachmentType: 'image',
+        attachmentPreview: `data:image/jpeg;base64,${base64Jpeg}`,
+      },
+    ])
+    setLoading(true)
+    setError(null)
+
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+
+    try {
+      const { data } = await axios.post(
+        CHAT_ENDPOINT,
+        withChatContext({
+          message: text,
+          conversation_id: conversationId.current,
+          file: { name: captureLabel, mime_type: 'image/jpeg', content: base64Jpeg },
+        }),
+        { timeout: 120000, signal: controller.signal }
+      )
+
+      const reply = data?.reply ?? 'ما وصل رد من الخبير.'
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: reply,
+          imageBase64: data?.image || undefined,
+          imageMimeType: data?.mime_type || 'image/png',
+        },
+      ])
+
+      if (voiceReplyEnabled) speak(reply)
+      if (isFirstExchange) requestConversationTitle(text, reply, forId)
+    } catch (err) {
+      if (axios.isCancel(err) || err.code === 'ERR_CANCELED') {
+        if (abortReasonRef.current === 'user') {
+          setMessages((prev) => [...prev, { role: 'assistant', content: 'تم إيقاف الرد.' }])
+        }
+      } else {
+        setError('صار في خطأ بتحليل اللقطة. حاول مرة تانية.')
+        console.error(err)
+      }
+    } finally {
+      if (abortControllerRef.current === controller) {
+        setLoading(false)
+        abortControllerRef.current = null
+      }
+    }
+  }
+
+  /**
+   * ===== الجلسة الحية (Live Camera / Screen Share) =====
+   *
+   * بترسل لقطة واحدة للتحليل الفوري وبترجع تعليق قصير — بدون ما تضيف رسالة للشات.
+   * الجلسة كاملة بتنضاف للشات كملخّص عند الإنهاء (عبر endLiveSession).
+   *
+   * @param {string} base64Jpeg  اللقطة
+   * @param {object} opts        { source: 'camera'|'screen', question?, history? }
+   * @returns {Promise<{reply:string, alert?:boolean}|null>}
+   */
+  const sendLiveFrame = async (base64Jpeg, opts = {}) => {
+    if (!base64Jpeg) return null
+    const { source = 'camera', question = null, history = [], signal } = opts
+
+    try {
+      const { data } = await axios.post(
+        LIVE_ENDPOINT,
+        withChatContext({
+          frame: base64Jpeg,
+          mime_type: 'image/jpeg',
+          source, // camera | screen — الباك اند بيغيّر الـ prompt حسبها
+          question, // سؤال المستخدم إن وجد (صوتي أو مكتوب)
+          conversation_id: conversationId.current,
+          history, // آخر تعليقات حتى ما يكرر نفسه
+        }),
+        { timeout: 45000, signal }
+      )
+      return {
+        reply: data?.reply?.trim() || '',
+        alert: Boolean(data?.alert), // ملاحظة حرجة (خطر/عطل) — بتتعلّم بالأحمر
+      }
+    } catch (err) {
+      if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED') return null
       console.error(err)
+      throw err
+    }
+  }
+
+  /**
+   * إنهاء الجلسة الحية.
+   *
+   * مهم: منبعت ملخّص الجلسة للـ Agent الأساسي (CHAT_ENDPOINT) مش بس منعرضه محلياً —
+   * هيك بيدخل بذاكرة المحادثة وبسجل Google Sheets، وبيقدر المستخدم يكمّل يسأل عنه
+   * ("شو كانت أخطر ملاحظة؟" / "اعملي تقرير عن الجلسة") والـ Agent بيعرف السياق.
+   */
+  const endLiveSession = async ({ source, durationSeconds, notes = [], lastFrame = null }) => {
+    const label = source === 'screen' ? 'مشاركة الشاشة' : 'Live Camera'
+    const mins = Math.floor(durationSeconds / 60)
+    const secs = durationSeconds % 60
+    const duration = mins > 0 ? `${mins} دقيقة و${secs} ثانية` : `${secs} ثانية`
+    const forId = conversationId.current
+    const isFirstExchange = messages.length <= 1
+
+    // بطاقة الجلسة بالشات
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: 'user',
+        kind: 'live-ended',
+        content: `جلسة ${label} — ${duration}`,
+        liveSource: source,
+        liveNotes: notes,
+        attachmentPreview: lastFrame ? `data:image/jpeg;base64,${lastFrame}` : undefined,
+        attachmentType: lastFrame ? 'image' : undefined,
+      },
+    ])
+
+    if (!notes.length) return
+
+    // نص الملخّص يلي بينبعت للـ Agent
+    const transcript = notes
+      .map((n) => {
+        const t = `${String(Math.floor(n.at / 60)).padStart(2, '0')}:${String(n.at % 60).padStart(2, '0')}`
+        const q = n.question ? ` (سؤال المستخدم: ${n.question})` : ''
+        const a = n.alert ? ' ⚠️' : ''
+        return `[${t}]${a} ${n.text}${q}`
+      })
+      .join('\n')
+
+    const summaryMessage =
+      `انتهت جلسة ${label} مدتها ${duration}. هي الملاحظات يلي رصدتها لحظة بلحظة:\n\n${transcript}\n\n` +
+      `لخّصلي أهم النقاط بشكل مرتب، وحدد إذا في شي يحتاج إجراء عاجل.`
+
+    setLoading(true)
+    setError(null)
+
+    try {
+      const { data } = await axios.post(
+        CHAT_ENDPOINT,
+        withChatContext({
+          message: summaryMessage,
+          conversation_id: conversationId.current,
+          // معلومات إضافية للسياق — الباك اند بيقدر يستخدمها أو يتجاهلها
+          live_session: { source, duration_seconds: durationSeconds, notes_count: notes.length },
+          // آخر لقطة كمرفق حتى يقدر يعلّق عليها
+          ...(lastFrame
+            ? { file: { name: 'live-last-frame.jpg', mime_type: 'image/jpeg', content: lastFrame } }
+            : {}),
+        }),
+        { timeout: 120000 }
+      )
+
+      const reply = data?.reply ?? `خلصت جلسة ${label} — سجّلت ${notes.length} ملاحظة.`
+      setMessages((prev) => [...prev, { role: 'assistant', content: reply }])
+      if (voiceReplyEnabled) speak(reply)
+      if (isFirstExchange) requestConversationTitle(summaryMessage, reply, forId)
+    } catch (err) {
+      console.error(err)
+      // حتى لو فشل الاتصال، منعرض الملاحظات محلياً حتى ما تضيع
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: `خلصت جلسة ${label}. أهم الملاحظات:\n\n${notes
+            .map((n, i) => `${i + 1}. ${n.text}`)
+            .join('\n')}`,
+        },
+      ])
+      setError('ما قدرنا نبعت ملخّص الجلسة للخبير — الملاحظات محفوظة بالمحادثة.')
     } finally {
       setLoading(false)
     }
@@ -504,11 +990,11 @@ export const useExpertChat = () => {
 
       const { data } = await axios.post(
         CHAT_ENDPOINT,
-        {
+        withChatContext({
           audio: base64Audio,
           conversation_id: conversationId.current,
           // user_id: currentUser?.id ?? null,
-        },
+        }),
         { timeout: 120000 } // تفريغ صوت + رد (وربما توليد صورة) بياخد وقت أطول من المهلة الافتراضية
       )
 
@@ -531,7 +1017,12 @@ export const useExpertChat = () => {
 
       if (isFirstExchange) requestConversationTitle(transcript, reply, forId)
     } catch (err) {
-      setError('صار في خطأ بمعالجة رسالتك الصوتية. حاول مرة تانية.')
+      // بوضع الصوت الكامل: بدل الشريط الأحمر الصغير، نافذة popup فيها "إعادة المحاولة"
+      // بتعيد إرسال نفس التسجيل الصوتي يلي فشل بدون ما يحتاج يحكي من جديد
+      setVoiceErrorDialog({
+        message: 'حدث خطأ أثناء معالجة طلبك أو تحميل البيانات. يرجى إعادة المحاولة بعد قليل.',
+        retry: () => sendVoiceMessage(audioBlob),
+      })
       console.error(err)
     } finally {
       setLoading(false)
@@ -558,10 +1049,15 @@ export const useExpertChat = () => {
       recorder.start()
       setIsRecording(true)
     } catch (err) {
-      setError('ما قدرنا نوصل للميكروفون. تأكد من إعطاء صلاحية الوصول.')
+      setVoiceErrorDialog({
+        message: 'ما قدرنا نوصل للميكروفون. تأكد من إعطاء صلاحية الوصول ثم حاول مرة تانية.',
+        retry: () => startRecording(),
+      })
       console.error(err)
     }
   }
+
+  const dismissVoiceErrorDialog = () => setVoiceErrorDialog(null)
 
   const stopRecording = () => {
     if (!mediaRecorderRef.current || !isRecording) return
@@ -581,6 +1077,11 @@ export const useExpertChat = () => {
     loading,
     error,
     sendMessage,
+    sendCameraCapture,
+    sendLiveFrame,
+    stopGenerating,
+    supersedeGenerating,
+    endLiveSession,
     bottomRef,
     conversationId: conversationId.current,
     // صوت
@@ -602,10 +1103,14 @@ export const useExpertChat = () => {
     conversationHistory,
     loadConversation,
     deleteConversation,
+    renameConversation,
     togglePinConversation,
     historyNotice,
     maxPinnedItems: MAX_PINNED_ITEMS,
     endVoiceSession,
     removeMessage,
+    voiceErrorDialog,
+    dismissVoiceErrorDialog,
+    requestFactoryAnalysis,
   }
 }

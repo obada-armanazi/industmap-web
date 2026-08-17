@@ -1,0 +1,4 @@
+.app-route-loader { position:fixed; inset:0; z-index:10000; display:grid; place-items:center; background:rgba(247,252,252,.83); backdrop-filter:blur(5px); animation:app-route-loader-in .14s ease both; }
+.app-route-loader::before,.app-route-loader::after { content:''; position:absolute; border:1px solid rgba(28,93,112,.12); border-radius:50%; }
+.app-route-loader::before { width:max(38vw,370px); height:max(38vw,370px); }.app-route-loader::after { width:max(25vw,240px); height:max(25vw,240px); border-color:rgba(214,199,72,.23); }
+@keyframes app-route-loader-in { from { opacity:0; } to { opacity:1; } }
