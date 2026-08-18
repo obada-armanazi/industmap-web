@@ -1,36 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import AuthLayout from './AuthLayout'
 import signUpImage from '../../assets/web-photos/signUp.png'
-import { GoogleIcon, AppleIcon, FacebookIcon, MailIcon, CheckCircleIcon } from '../../components/Icons/Icons'
-import { setUser, setToken } from '../../store/slices/authSlice'
+import { GoogleIcon, AppleIcon, FacebookIcon, CheckCircleIcon } from '../../components/Icons/Icons'
+import { selectAuthLoading } from '../../store/selectors/authSelector'
+import { requestLoginOtpThunk, requestRegisterOtpThunk, verifyOtpThunk, forgotPasswordThunk, resetPasswordThunk, toApiPhone } from '../../store/thunks/authThunk'
 import AppLoader from '../../components/AppLoader/AppLoader'
 import './Auth.css'
 
 // الأوضاع الصالحة لمعامل ?mode= بالرابط — هيك صفحات استعادة كلمة المرور
-// قابلة للربط المباشر (مثلاً رابط إعادة التعيين المرسل بالإيميل لاحقاً من الباك اند)
-const VALID_MODES = ['signup', 'login', 'otp', 'forgot', 'checkEmail', 'reset', 'resetSuccess']
-
-// n8n workflow حقيقي بيرسل إيميل استعادة كلمة المرور فعلياً عبر Gmail
-// (نفس نمط CHAT_ENDPOINT بـ useExpertChat.js)
-const FORGOT_PASSWORD_ENDPOINT = 'https://n8n.teknovex.io/webhook/industmap/forgot-password'
-
-// ما في باك إند حقيقي هلق (ولا قاعدة بيانات مستخدمين) — لهيك الدخول/الحساب مقفول
-// على حساب رسمي واحد بس، مسجّل هون مباشرة بالكود، بدل ما أي بيانات عشوائية تنعتبر
-// حساب صحيح. أي محاولة دخول أو تسجيل برقم/كلمة مرور غير هدول بترفض برسالة خطأ واضحة.
-const AUTHORIZED_ACCOUNT = {
-  name: 'عبادة',
-  countryCode: 'ae',
-  dial: '+971',
-  phoneDigits: '509876543', // +971 50 987 6543
-  password: 'Obada2026!',
-}
-
-// رمز تحقق (OTP) عشوائي من 6 أرقام — بيتولّد من جديد بكل مرة يوصل المستخدم لخطوة
-// التحقق (مش رقم ثابت متل قبل)، لأنو ما في مزوّد SMS حقيقي مربوط لسا منعرضه بالشاشة
-// كبديل مؤقت (بدل ما يوصل فعلياً برسالة نصية)
-const generateOtpCode = () => String(Math.floor(100000 + Math.random() * 900000))
+// قابلة للربط المباشر
+const VALID_MODES = ['signup', 'login', 'otp', 'forgot', 'reset', 'resetSuccess']
 
 const ArrowIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
@@ -171,37 +152,35 @@ const Auth = () => {
   const [params, setParams] = useSearchParams()
   const initialMode = VALID_MODES.includes(params.get('mode')) ? params.get('mode') : 'signup'
   const [mode, setModeState] = useState(initialMode)
-  const [email, setEmail] = useState('')
   const [facilityName, setFacilityName] = useState('')
   const [phone, setPhone] = useState('')
-  // افتراضي على دولة الحساب الرسمي (الإمارات +971) — هيك ما في خطوة إضافية لازم
-  // يبدّل رمز الدولة يدوياً حتى يقدر يدخل بحسابه هو
-  const [phoneCountry, setPhoneCountry] = useState(
-    PHONE_COUNTRIES.find((c) => c.code === AUTHORIZED_ACCOUNT.countryCode) || PHONE_COUNTRIES[0]
-  )
+  const [phoneCountry, setPhoneCountry] = useState(PHONE_COUNTRIES.find((c) => c.code === 'ae') || PHONE_COUNTRIES[0])
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [authError, setAuthError] = useState('')
   const [otp, setOtp] = useState('')
-  const [otpCode, setOtpCode] = useState('') // الرمز الصحيح الحالي — بيتغيّر بكل محاولة تحقق
+  // لو الـ backend رجّع رمز الـ OTP بالرد (بيئة اختبار — قبل ما يوصل واتساب حقيقي)
+  // منعرضه كتلميح، بدل ما نولّده محلياً متل قبل.
+  const [devOtpHint, setDevOtpHint] = useState(null)
   const [otpStatus, setOtpStatus] = useState('idle')
   const [authTransition, setAuthTransition] = useState(false)
   const otpInputRefs = useRef([])
-  const [pendingAuth, setPendingAuth] = useState('signup')
+  const [pendingAuth, setPendingAuth] = useState('signup') // 'signup' | 'login' | 'reset'
+  const [resetOtp, setResetOtp] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmNewPassword, setConfirmNewPassword] = useState('')
   const [resetError, setResetError] = useState('')
-  const [sendingResetLink, setSendingResetLink] = useState(false)
   const [forgotError, setForgotError] = useState('')
   const navigate = useNavigate()
   const dispatch = useDispatch()
+  const authLoading = useSelector(selectAuthLoading)
   const requestedRedirect = params.get('redirect')
   const redirectPath = requestedRedirect?.startsWith('/account/checkout') ? requestedRedirect : '/home'
 
   // Do not let a fresh visitor bypass the platform tour by opening /auth directly.
   useEffect(() => {
-    const protectedModes = ['forgot', 'checkEmail', 'reset', 'resetSuccess', 'otp']
+    const protectedModes = ['forgot', 'reset', 'resetSuccess', 'otp']
     const currentMode = params.get('mode')
     const hasSession = Boolean(window.localStorage.getItem('token'))
     const hasSeenTour = window.localStorage.getItem('industmap-platform-tour-completed') === '1'
@@ -214,8 +193,7 @@ const Auth = () => {
   }, [])
 
   // منحدّث رابط الصفحة (?mode=...) مع كل تبديل — هيك أي شاشة (نسيت كلمة المرور،
-  // تفقد بريدك، تعيين كلمة مرور جديدة، تم التغيير بنجاح) قابلة للفتح مباشرة
-  // برابط، مش بس عن طريق الضغط جوا الصفحة.
+  // تعيين كلمة مرور جديدة، تم التغيير بنجاح) قابلة للفتح مباشرة برابط، مش بس عن طريق الضغط جوا الصفحة.
   const setMode = (next) => {
     setModeState(next)
     const nextParams = next === 'signup' ? {} : { mode: next }
@@ -223,7 +201,7 @@ const Auth = () => {
     setParams(nextParams, { replace: true })
   }
 
-  // لو المستخدم فتح رابط فيه ?mode=... مباشرة (مثلاً رابط من إيميل استعادة كلمة المرور لاحقاً)
+  // لو المستخدم فتح رابط فيه ?mode=... مباشرة
   useEffect(() => {
     const urlMode = params.get('mode')
     if (urlMode && VALID_MODES.includes(urlMode) && urlMode !== mode) {
@@ -232,79 +210,68 @@ const Auth = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // ما في باك إند حقيقي هلق — منحاكي تسجيل الدخول/الحساب محلياً (mock token) لحتى الهيدر يعرض صورة الحساب
-  const signIn = (e) => {
-    e.preventDefault()
-    const mockToken = 'mock-token'
-    dispatch(
-      setUser({
-        name: facilityName || (email ? email.split('@')[0] : 'مستخدم'),
-        email,
-      })
-    )
-    dispatch(setToken(mockToken))
-    localStorage.setItem('token', mockToken)
-    navigate('/home')
-  }
-
-  // بيبعت طلب حقيقي لـ n8n (Gmail) حتى يوصل إيميل استعادة كلمة المرور فعلياً —
-  // مش مجرد محاكاة محلية. origin منمرره حتى الرابط جوا الإيميل يرجع لنفس مكان تشغيل الموقع
-  // (localhost وقت التطوير، ودومين المنصة الحقيقي بعد النشر).
-  const beginPhoneVerification = (event, source) => {
+  // خطوة 1 من تسجيل الدخول أو إنشاء الحساب: تحقق محلي من صحة المدخلات، ثم طلب حقيقي
+  // من الـ API (POST /v1/auth/login أو /v1/auth/register) اللي بيرسل رمز OTP عبر واتساب.
+  const beginPhoneVerification = async (event, source) => {
     event.preventDefault()
     if (!phone.trim()) return setAuthError('أدخل رقم الهاتف أولاً')
     if (source === 'signup') {
+      if (!facilityName.trim()) return setAuthError('أدخل اسمك الكامل')
       if (password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) return setAuthError('يرجى استيفاء جميع متطلبات كلمة المرور')
       if (password !== confirmPassword) return setAuthError('كلمتا المرور غير متطابقتين')
       if (!acceptedTerms) return setAuthError('يجب الموافقة على الشروط والأحكام للمتابعة')
     }
 
-    // ما في غير حساب رسمي واحد مسموح يدخل — أي رقم هاتف أو كلمة مرور غير هدول
-    // بترفض هون فوراً، قبل حتى ما توصل لخطوة رمز التحقق.
-    const enteredDigits = phone.replace(/\D/g, '')
-    const isAuthorized =
-      phoneCountry.dial === AUTHORIZED_ACCOUNT.dial &&
-      enteredDigits === AUTHORIZED_ACCOUNT.phoneDigits &&
-      password === AUTHORIZED_ACCOUNT.password
-    if (!isAuthorized) {
-      return setAuthError(
+    setAuthError('')
+    const apiPhone = toApiPhone(phone, phoneCountry)
+    try {
+      const payload =
         source === 'signup'
-          ? 'التسجيل غير متاح حالياً — هذه المنصة مخصصة لحساب رسمي واحد فقط.'
-          : 'رقم الهاتف أو كلمة المرور غير صحيحة.'
-      )
+          ? await dispatch(requestRegisterOtpThunk({ userName: facilityName.trim(), phone: apiPhone, password, agreeToTerms: acceptedTerms })).unwrap()
+          : await dispatch(requestLoginOtpThunk({ phone: apiPhone, password })).unwrap()
+      setOtp('')
+      setOtpStatus('idle')
+      setDevOtpHint(payload?.otp || null)
+      setPendingAuth(source)
+      setMode('otp')
+    } catch (message) {
+      setAuthError(typeof message === 'string' ? message : 'حدث خطأ غير متوقع')
+    }
+  }
+
+  const completePhoneVerification = async (event) => {
+    event.preventDefault()
+    if (otpStatus !== 'idle') return
+    if (otp.length !== 6) return setAuthError('أدخل رمز التحقق كاملاً (6 أرقام)')
+
+    // خطوة استعادة كلمة المرور ما إلها endpoint تحقق منفصل — الرمز بينبعت مع كلمة
+    // المرور الجديدة سوا بطلب واحد (POST /v1/auth/password/reset)، فقط ننقله للشاشة التالية.
+    if (pendingAuth === 'reset') {
+      setAuthError('')
+      setResetOtp(otp)
+      setMode('reset')
+      return
     }
 
     setAuthError('')
-    setOtp('')
-    setOtpStatus('idle')
-    setOtpCode(generateOtpCode())
-    setPendingAuth(source)
-    setMode('otp')
-  }
-
-  const completePhoneVerification = (event) => {
-    event.preventDefault()
-    if (otp !== otpCode) return setAuthError('رمز التحقق غير صحيح. استخدم الرمز الظاهر أدناه.')
-    if (otpStatus !== 'idle') return
-    setAuthError('')
     setOtpStatus('verifying')
-    window.setTimeout(() => {
+    try {
+      await dispatch(
+        verifyOtpThunk({
+          phone: toApiPhone(phone, phoneCountry),
+          otp,
+          purpose: pendingAuth === 'signup' ? 'register' : 'login',
+        })
+      ).unwrap()
       setOtpStatus('success')
       window.setTimeout(() => {
         setAuthTransition(true)
-        window.setTimeout(() => {
-          const mockToken = 'mock-token'
-          dispatch(setUser({
-            name: AUTHORIZED_ACCOUNT.name,
-            email: email || `${phone.replace(/\D/g, '')}@phone.industmap.local`,
-            phone: `${phoneCountry.dial} ${phone}`,
-          }))
-          dispatch(setToken(mockToken))
-          localStorage.setItem('token', mockToken)
-          navigate(redirectPath)
-        }, 360)
+        window.setTimeout(() => navigate(redirectPath), 360)
       }, 430)
-    }, 850)
+    } catch (message) {
+      setOtpStatus('idle')
+      setAuthError(typeof message === 'string' ? message : 'رمز التحقق غير صحيح')
+    }
   }
 
   const updateOtpDigit = (index, rawValue) => {
@@ -335,25 +302,44 @@ const Auth = () => {
     if (event.key === 'ArrowRight' && index > 0) otpInputRefs.current[index - 1]?.focus()
   }
 
-  const sendResetLink = async () => {
-    if (!email.trim()) {
-      setForgotError('لازم تدخل بريدك الإلكتروني أولاً')
+  // نسيت كلمة المرور: بيبعت OTP حقيقي عبر واتساب لرقم الهاتف (POST /v1/auth/password/forgot)
+  const sendResetOtp = async (event) => {
+    event.preventDefault()
+    if (!phone.trim()) {
+      setForgotError('أدخل رقم هاتفك المسجّل أولاً')
       return
     }
-    setSendingResetLink(true)
     setForgotError('')
     try {
-      const res = await fetch(FORGOT_PASSWORD_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), origin: window.location.origin }),
-      })
-      if (!res.ok) throw new Error('request-failed')
-      setMode('checkEmail')
-    } catch {
-      setForgotError('تعذّر إرسال الإيميل حالياً — تأكد من اتصالك بالإنترنت وحاول مرة ثانية')
-    } finally {
-      setSendingResetLink(false)
+      await dispatch(forgotPasswordThunk({ phone: toApiPhone(phone, phoneCountry) })).unwrap()
+      setOtp('')
+      setOtpStatus('idle')
+      setDevOtpHint(null)
+      setPendingAuth('reset')
+      setMode('otp')
+    } catch (message) {
+      setForgotError(typeof message === 'string' ? message : 'تعذّر إرسال رمز التحقق حالياً')
+    }
+  }
+
+  // تعيين كلمة المرور الجديدة: العملية كاملة (رمز OTP + كلمة المرور) تُرسل بطلب واحد
+  // (POST /v1/auth/password/reset) — الرمز اتجمع بخطوة الـ OTP قبل هيك (resetOtp).
+  const submitNewPassword = async (event) => {
+    event.preventDefault()
+    if (newPassword.length < 8) {
+      setResetError('لازم تكون كلمة المرور 8 محارف على الأقل')
+      return
+    }
+    if (newPassword !== confirmNewPassword) {
+      setResetError('كلمتا المرور غير متطابقتين')
+      return
+    }
+    setResetError('')
+    try {
+      await dispatch(resetPasswordThunk({ phone: toApiPhone(phone, phoneCountry), otp: resetOtp, password: newPassword })).unwrap()
+      setMode('resetSuccess')
+    } catch (message) {
+      setResetError(typeof message === 'string' ? message : 'تعذّر تغيير كلمة المرور')
     }
   }
 
@@ -372,7 +358,7 @@ const Auth = () => {
             <span>أوافق على <Link to="/terms">الشروط والأحكام</Link> وسياسة الخصوصية.</span>
           </label>
           {authError && <p className="auth-field-error">{authError}</p>}
-          <button type="submit" className="auth-btn auth-btn--full"><span>إنشاء حساب</span><ArrowIcon /></button>
+          <button type="submit" className="auth-btn auth-btn--full" disabled={authLoading}><span>{authLoading ? 'جارٍ الإرسال...' : 'إنشاء حساب'}</span>{!authLoading && <ArrowIcon />}</button>
           <div className="auth-form__footer">
             <p className="auth-footnote">لديك حساب بالفعل؟ <button type="button" className="auth-link auth-link--inline" onClick={() => setMode('login')}>تسجيل الدخول</button></p>
             <Link to="/home" className="auth-guest-link">متابعة كزائر</Link>
@@ -388,7 +374,7 @@ const Auth = () => {
           <Field label="كلمة المرور" type="password" placeholder="أدخل كلمة المرور" value={password} onChange={(event) => setPassword(event.target.value)} required />
           <div className="auth-row"><label className="auth-checkbox"><input type="checkbox" /><span>تذكرني على هذا الجهاز</span></label><button type="button" className="auth-link auth-link--muted" onClick={() => setMode('forgot')}>نسيت كلمة المرور؟</button></div>
           {authError && <p className="auth-field-error">{authError}</p>}
-          <button type="submit" className="auth-btn auth-btn--full"><span>متابعة</span><ArrowIcon /></button>
+          <button type="submit" className="auth-btn auth-btn--full" disabled={authLoading}><span>{authLoading ? 'جارٍ التحقق...' : 'متابعة'}</span>{!authLoading && <ArrowIcon />}</button>
           <div className="auth-form__footer">
             <p className="auth-footnote">ليس لديك حساب؟ <button type="button" className="auth-link auth-link--inline" onClick={() => setMode('signup')}>إنشاء حساب جديد</button></p>
             <Link to="/home" className="auth-guest-link">متابعة كزائر</Link>
@@ -400,109 +386,34 @@ const Auth = () => {
         <form className="auth-form auth-form--centered auth-otp" onSubmit={completePhoneVerification}>
           <div className="auth-illustration" aria-hidden="true">✓</div>
           <h1 className="auth-heading auth-heading--gradient auth-heading--lg">تأكيد رقم الهاتف</h1>
-          <p className="auth-subtext">أدخل رمز التحقق المرسل إلى <b dir="ltr">{phoneCountry.dial} {phone}</b></p>
-          <div className="auth-otp__demo">ما في مزوّد SMS حقيقي مربوط لسا — رمز التحقق الحالي هو <strong dir="ltr">{otpCode}</strong></div>
+          <p className="auth-subtext">أرسلنا رمز تحقق عبر واتساب إلى <b dir="ltr">{phoneCountry.dial} {phone}</b></p>
+          {devOtpHint && <div className="auth-otp__demo">بيئة اختبار — الرمز الحالي هو <strong dir="ltr">{devOtpHint}</strong></div>}
           <div className="auth-otp__input"><span>رمز التحقق</span><div className="auth-otp__digits" dir="ltr">{Array.from({ length: 6 }, (_, index) => <input key={index} ref={(element) => { otpInputRefs.current[index] = element }} autoFocus={index === 0} disabled={otpStatus !== 'idle'} inputMode="numeric" pattern="[0-9]*" maxLength="6" value={otp[index] || ''} onChange={(event) => updateOtpDigit(index, event.target.value)} onKeyDown={(event) => handleOtpKeyDown(index, event)} aria-label={`الرقم ${index + 1} من رمز التحقق`} required />)}</div></div>
           {authError && <p className="auth-field-error">{authError}</p>}
           {otpStatus !== 'idle' && <div className={`auth-otp__status is-${otpStatus}`}><i>{otpStatus === 'verifying' ? '' : '✓'}</i><span>{otpStatus === 'verifying' ? 'جارٍ تأكيد رقم الهاتف...' : 'تم تأكيد رقم الهاتف بنجاح'}</span></div>}
-          <button type="submit" disabled={otpStatus !== 'idle'} className="auth-btn auth-btn--full"><span>{otpStatus === 'verifying' ? 'جارٍ التحقق...' : otpStatus === 'success' ? 'تم التأكيد' : 'تأكيد الرقم والمتابعة'}</span>{otpStatus === 'idle' && <ArrowIcon />}</button>
-          <button type="button" className="auth-link auth-link--center" onClick={() => setMode(pendingAuth)}>تعديل رقم الهاتف</button>
-        </form>
-      )}
-      {false && mode === 'signup' && (
-        <form className="auth-form auth-form--grid" onSubmit={signIn}>
-          <h1 className="auth-heading auth-heading--gradient">انضم إلى شبكة الموردين وابدأ التصدير بسهولة</h1>
-          <Field
-            label="اسم المنشأة"
-            placeholder="مصنع الأمل للصناعات المعدنية"
-            value={facilityName}
-            onChange={(e) => setFacilityName(e.target.value)}
-            required
-          />
-          <Field
-            label="البريد الإلكتروني"
-            type="email"
-            placeholder="name@company.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <Field label="كلمة المرور" type="password" placeholder="********" required />
-          <Field label="تأكيد كلمة المرور" type="password" placeholder="********" required />
-          <button type="submit" className="auth-btn auth-btn--full">
-            <span>إنشاء حساب</span>
-            <ArrowIcon />
-          </button>
-          <p className="auth-footnote">
-            لديك حساب بالفعل؟{' '}
-            <button type="button" className="auth-link auth-link--inline" onClick={() => setMode('login')}>
-              تسجيل الدخول
-            </button>
-          </p>
-          <SocialLogin />
-        </form>
-      )}
-
-      {false && mode === 'login' && (
-        <form className="auth-form" onSubmit={signIn}>
-          <h1 className="auth-heading auth-heading--gradient auth-heading--lg">تسجيل الدخول إلى حسابك</h1>
-          <Field
-            label="البريد الإلكتروني"
-            type="email"
-            placeholder="بريد العمل الرسمى"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <Field label="كلمة المرور" type="password" placeholder="********" required />
-          <div className="auth-row">
-            <label className="auth-checkbox">
-              <span>تذكرني على هذا الجهاز</span>
-              <input type="checkbox" />
-            </label>
-            <button type="button" className="auth-link auth-link--muted" onClick={() => setMode('forgot')}>
-              نسيت كلمة المرور؟
-            </button>
-          </div>
-          <button type="submit" className="auth-btn auth-btn--full">
-            <span>تسجيل الدخول</span>
-            <ArrowIcon />
-          </button>
-          <p className="auth-footnote">
-            ليس لديك حساب؟{' '}
-            <button type="button" className="auth-link auth-link--inline" onClick={() => setMode('signup')}>
-              إنشاء حساب مصنع جديد
-            </button>
-          </p>
-          <SocialLogin />
+          <button type="submit" disabled={otpStatus !== 'idle'} className="auth-btn auth-btn--full"><span>{otpStatus === 'verifying' ? 'جارٍ التحقق...' : otpStatus === 'success' ? 'تم التأكيد' : 'تأكيد الرمز والمتابعة'}</span>{otpStatus === 'idle' && <ArrowIcon />}</button>
+          <button type="button" className="auth-link auth-link--center" onClick={() => setMode(pendingAuth === 'reset' ? 'forgot' : pendingAuth)}>تعديل رقم الهاتف</button>
         </form>
       )}
 
       {mode === 'forgot' && (
-        <form
-          className="auth-form"
-          onSubmit={(e) => {
-            e.preventDefault()
-            sendResetLink()
-          }}
-        >
+        <form className="auth-form" onSubmit={sendResetOtp}>
           <h1 className="auth-heading auth-heading--gradient auth-heading--lg">استعادة كلمة المرور</h1>
-          <p className="auth-subtext">أدخل بريدك الإلكتروني المسجل، وسنرسل لك رابطاً لإعادة تعيين كلمة المرور</p>
-          <Field
-            label="البريد الإلكتروني"
-            type="email"
-            placeholder="بريد العمل الرسمى"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value)
+          <p className="auth-subtext">أدخل رقم هاتفك المسجّل، وسنرسل لك رمز تحقق عبر واتساب لإعادة تعيين كلمة المرور</p>
+          <PhoneField
+            value={phone}
+            onChange={(value) => {
+              setPhone(value)
               setForgotError('')
             }}
+            country={phoneCountry}
+            onCountryChange={setPhoneCountry}
             required
           />
           {forgotError && <p className="auth-field-error">{forgotError}</p>}
-          <button type="submit" className="auth-btn auth-btn--full" disabled={sendingResetLink}>
-            <span>{sendingResetLink ? 'جاري الإرسال...' : 'إرسال رابط الاستعادة'}</span>
-            {!sendingResetLink && <ArrowIcon />}
+          <button type="submit" className="auth-btn auth-btn--full" disabled={authLoading}>
+            <span>{authLoading ? 'جاري الإرسال...' : 'إرسال رمز التحقق'}</span>
+            {!authLoading && <ArrowIcon />}
           </button>
           <button type="button" className="auth-link auth-link--center" onClick={() => setMode('login')}>
             العودة لتسجيل الدخول
@@ -510,56 +421,8 @@ const Auth = () => {
         </form>
       )}
 
-      {mode === 'checkEmail' && (
-        <div className="auth-form auth-form--centered">
-          <div className="auth-illustration" aria-hidden="true">
-            <MailIcon size={30} />
-          </div>
-          <h1 className="auth-heading auth-heading--gradient auth-heading--lg">تفقد بريدك الإلكتروني</h1>
-          <p className="auth-subtext">
-            لقد أرسلنا رابطاً لإعادة تعيين كلمة المرور إلى
-            <br />
-            <strong dir="ltr">{email || 'name@company.com'}</strong>
-          </p>
-          <div className="auth-help">
-            <strong>لم يصلك الإيميل بعد؟</strong>
-            <p>
-              يرجى التحقق من مجلد الرسائل غير المرغوب فيها (Spam). قد يستغرق وصول الرسالة من دقيقة إلى دقيقتين. تأكد
-              من أنك تستخدم بريد العمل المسجل لدينا.
-            </p>
-          </div>
-          {forgotError && <p className="auth-field-error">{forgotError}</p>}
-          <div className="auth-actions-row">
-            <button type="button" className="auth-btn auth-btn--outline" onClick={sendResetLink} disabled={sendingResetLink}>
-              {sendingResetLink ? 'جاري الإرسال...' : 'إعادة إرسال الرابط'}
-            </button>
-            <button type="button" className="auth-btn" onClick={() => setMode('reset')}>
-              فتح تطبيق البريد
-            </button>
-          </div>
-          <button type="button" className="auth-link auth-link--center" onClick={() => setMode('login')}>
-            العودة لتسجيل الدخول
-          </button>
-        </div>
-      )}
-
       {mode === 'reset' && (
-        <form
-          className="auth-form"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (newPassword.length < 8) {
-              setResetError('لازم تكون كلمة المرور 8 محارف على الأقل')
-              return
-            }
-            if (newPassword !== confirmNewPassword) {
-              setResetError('كلمتا المرور غير متطابقتين')
-              return
-            }
-            setResetError('')
-            setMode('resetSuccess')
-          }}
-        >
+        <form className="auth-form" onSubmit={submitNewPassword}>
           <h1 className="auth-heading auth-heading--gradient auth-heading--lg">تعيين كلمة مرور جديدة</h1>
           <p className="auth-subtext">يرجى إدخال كلمة المرور الجديدة وتأكيدها لضمان أمان حسابك</p>
           <Field
@@ -585,9 +448,12 @@ const Auth = () => {
             required
           />
           {resetError && <p className="auth-field-error">{resetError}</p>}
-          <button type="submit" className="auth-btn auth-btn--full">
-            <span>تحديث كلمة المرور</span>
-            <ArrowIcon />
+          <button type="submit" className="auth-btn auth-btn--full" disabled={authLoading}>
+            <span>{authLoading ? 'جارٍ التحديث...' : 'تحديث كلمة المرور'}</span>
+            {!authLoading && <ArrowIcon />}
+          </button>
+          <button type="button" className="auth-link auth-link--center" onClick={() => setMode('forgot')}>
+            لم يصلك الرمز؟ أعد المحاولة
           </button>
         </form>
       )}

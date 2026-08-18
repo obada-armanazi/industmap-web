@@ -1,13 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { RouterProvider } from 'react-router-dom'
 import { router } from './routes'
 import AppLoader from './components/AppLoader/AppLoader'
 import { APP_LOADER_EVENT } from './utils/appLoader'
+import { fetchCurrentUserThunk } from './store/thunks/authThunk'
 import './AppLoaderOverlay.css'
 
 const App = () => {
   const [isNavigating, setIsNavigating] = useState(false)
   const hideTimer = useRef(null)
+  const dispatch = useDispatch()
+
+  // عند أول تحميل للموقع: لو عنا access token محفوظ من جلسة سابقة، نتحقق منه فعلياً
+  // عبر GET /v1/auth/me بدل ما نثق فقط بالنسخة المخزّنة بالـ localStorage — هيك لو
+  // التوكن منتهي أو ملغى من الخادم منعرف فوراً (وinterceptors.js رح يحاول يجدده تلقائياً،
+  // أو يسجّل خروج المستخدم لو فعلاً انتهت الجلسة).
+  useEffect(() => {
+    if (window.localStorage.getItem('token')) {
+      dispatch(fetchCurrentUserThunk())
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     const showForLinkNavigation = (event) => {

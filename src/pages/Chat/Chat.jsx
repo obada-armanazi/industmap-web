@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { selectUser } from '../../store/selectors/authSelector'
 import { useExpertChat } from '../../hooks/useExpertChat'
 import { useAiSettings } from '../../hooks/useAiSettings'
@@ -81,6 +81,16 @@ const THINKING_STAGES = [
   'جاري تجهيز الرد',
 ]
 
+// كشف طلبات "معلومات حسابي / طلباتي / تقرير" — نفس نمط IMAGE_REQUEST_REGEX فوق،
+// بيخلينا نعرض بطاقة "جاري إحضار المعلومات" المميزة (شريط تحميل بلون العلامة الذهبي)
+// بدل نقاط الكتابة العادية أثناء انتظار رد فيه بيانات حساب/تقرير حقيقية.
+const REPORT_REQUEST_REGEX =
+  /(معلومات\s*حسابي|بيانات\s*حسابي|معلوماتي|حسابي\b|طلباتي|طلبي\b|عروضي|طلبات\s*الشراء|تقرير|my\s+orders?|my\s+rfqs?|my\s+account|account\s*info|generate\s+.*\breport\b|create\s+.*\breport\b)/i
+
+// مرحلتين بس بتترقّى تلقائياً أثناء انتظار رد فيه معلومات حساب/تقرير حقيقية
+// (جلب من قاعدة البيانات الحقيقية عبر My Orders / My RFQs / My Account Info)
+const REPORT_GEN_STAGES = ['جاري إحضار المعلومات', 'جاري ترتيب المعلومات']
+
 // يحاول يستخرج المدة المذكورة بالرسالة ("آخر 6 شهور"، "3 أشهر"...) وإلا بيرجع افتراضي
 const extractRangeLabel = (text = '') => {
   const m = text.match(/(\d+)\s*(شهر|شهور|أشهر)/)
@@ -115,6 +125,29 @@ const renderInline = (text, keyPrefix) => {
   )
 }
 
+// جدول Markdown بسيط: | خلية | خلية | ... | متبوع بسطر فاصل | --- | --- | ...
+// (نفس الصيغة القياسية اللي عادة الـ LLM بيرجعها لما نطلب منه جدول — متل ChatGPT/Claude)
+const isTableRow = (line) => /^\|.*\|$/.test(line)
+const isTableSeparatorRow = (line) => /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?$/.test(line)
+const splitTableRow = (line) =>
+  line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((cell) => cell.trim())
+
+// خلية فيها رقم مع إشارة تغيير +/- (متل "4%+" أو "6.1%-") — نفس منطق تلوين
+// أخضر/أحمر بجدول بطاقة تحليل الأداء (analysis-report__table td.is-positive/negative)
+// حتى تكون كل جداول الشات موحّدة الشكل بدون ما نطلب من الـ AI يحدد لون يدوياً.
+const tableCellDeltaClass = (cell = '') => {
+  const t = cell.trim()
+  if (!t || !/\d/.test(t)) return ''
+  if (t.startsWith('+') || t.endsWith('+')) return 'is-positive'
+  if (t.startsWith('-') || t.endsWith('-')) return 'is-negative'
+  return ''
+}
+
 const renderAssistantContent = (text) => {
   if (!text) return null
   const lines = text.split('\n')
@@ -139,11 +172,11 @@ const renderAssistantContent = (text) => {
     listType = null
   }
 
-  lines.forEach((rawLine, idx) => {
-    const line = rawLine.trim()
+  for (let idx = 0; idx < lines.length; idx++) {
+    const line = lines[idx].trim()
     if (!line) {
       flushList()
-      return
+      continue
     }
     if (line.startsWith('## ')) {
       flushList()
@@ -161,6 +194,72 @@ const renderAssistantContent = (text) => {
           {renderInline(content, `h2-${idx}`)}
         </h2>
       )
+    } else if (isTableRow(line) && isTableSeparatorRow((lines[idx + 1] || '').trim())) {
+      // جدول: سطر الرؤوس + سطر الفاصل (نتجاهله) + كل الأسطر التالية اللي شكلها جدول
+      flushList()
+      const headerCells = splitTableRow(line)
+      const bodyRows = []
+      let j = idx + 2
+      while (j < lines.length && isTableRow(lines[j].trim())) {
+        bodyRows.push(splitTableRow(lines[j].trim()))
+        j++
+      }
+      blocks.push(
+        <div key={`table-${idx}`} className="chat-page__md-table-wrap" dir={detectDir(headerCells.join(' '))}>
+          <table className="chat-page__md-table">
+            <thead>
+              <tr>
+                {headerCells.map((cell, ci) => (
+                  <th key={ci}>{renderInline(cell, `th-${idx}-${ci}`)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {bodyRows.map((row, ri) => (
+                <tr key={ri}>
+                  {row.map((cell, ci) => (
+                    <td key={ci} className={tableCellDeltaClass(cell)}>
+                      {renderInline(cell, `td-${idx}-${ri}-${ci}`)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+      idx = j - 1 // نتخطى كل الأسطر اللي صرفناها بالجدول (الحلقة رح تزيد 1 بعدها تلقائياً)
+    } else if (/^```(product-cards|order-tracking)\s*$/.test(line)) {
+      // بلوك خاص بصيغة JSON بين ```product-cards ... ``` أو ```order-tracking ... ```
+      // (الوكيل بـ n8n بيرجعه بهاد الشكل بالضبط لما عنده نتائج منتجات حقيقية أو
+      // حالة طلب حقيقية) — منحوله لكرت منتج/شريط تتبع بدل نص خام فيه JSON.
+      flushList()
+      const kind = line.match(/^```(product-cards|order-tracking)/)[1]
+      let j = idx + 1
+      const jsonLines = []
+      while (j < lines.length && lines[j].trim() !== '```') {
+        jsonLines.push(lines[j])
+        j++
+      }
+      let parsed = null
+      try {
+        parsed = JSON.parse(jsonLines.join('\n'))
+      } catch {
+        parsed = null
+      }
+      if (parsed && kind === 'product-cards' && Array.isArray(parsed)) {
+        blocks.push(<ChatProductCards key={`pc-${idx}`} products={parsed} />)
+      } else if (parsed && kind === 'order-tracking') {
+        blocks.push(<OrderTrackingWidget key={`ot-${idx}`} data={parsed} />)
+      } else if (jsonLines.length) {
+        // فشل تحليل الـ JSON (احتمال نادر) — منورّي النص الخام بدل ما نخفيه بصمت
+        blocks.push(
+          <pre key={`raw-${idx}`} className="chat-page__md-p" dir="ltr">
+            {jsonLines.join('\n')}
+          </pre>
+        )
+      }
+      idx = j // نتخطى حتى سطر الإغلاق ``` (الحلقة رح تزيد 1 بعدها تلقائياً)
     } else if (/^[-*]\s+/.test(line)) {
       if (listType !== 'ul') flushList()
       listType = 'ul'
@@ -177,7 +276,7 @@ const renderAssistantContent = (text) => {
         </p>
       )
     }
-  })
+  }
   flushList()
 
   return blocks
@@ -220,6 +319,118 @@ const ImageGeneratingPlaceholder = () => {
     <div className="chat-page__image-gen-card" dir="rtl">
       <div className="chat-page__image-gen-label">{IMAGE_GEN_STAGES[stage]}</div>
       <div className="chat-page__image-gen-dots" />
+    </div>
+  )
+}
+
+// بطاقة "جاري إحضار المعلومات / جاري ترتيب المعلومات" — بتظهر بدل نقاط الكتابة
+// العادية وقت ما الرسالة المرسلة طلب معلومات حساب حقيقية أو تقرير (My Orders/My
+// RFQs/My Account Info)، بشريط تحميل متحرك بلون العلامة الذهبي (--ai-gold).
+const ReportGeneratingPlaceholder = () => {
+  const [stage, setStage] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setStage((prev) => Math.min(prev + 1, REPORT_GEN_STAGES.length - 1))
+    }, 1800)
+    return () => clearInterval(timer)
+  }, [])
+  return (
+    <div className="chat-page__report-gen-card" dir="rtl">
+      <div key={stage} className="chat-page__report-gen-label">{REPORT_GEN_STAGES[stage]}</div>
+      <div className="chat-page__report-gen-bar">
+        <span className="chat-page__report-gen-bar-fill" />
+      </div>
+    </div>
+  )
+}
+
+// بطاقة منتج جوا الشات — نفس لغة تصميم ProductCardWeb (المستخدمة بالرئيسية/البحث)
+// بس بحقول حقيقية بس (اللي فعلياً بترجعها أداة "Search Products & Categories" من
+// قاعدة البيانات: id/name/description/price/origin_country/min_order_qty/unit/
+// supplier_name/supplier_country/category_name) — بدون أي تقييم أو شهادات أو صورة
+// وهمية متل ProductCardWeb الأصلية، حتى ما نعرض شي الأداة ما رجعته فعلياً.
+// كل كرت رابط حقيقي لصفحة تفاصيل المنتج (/product/:id).
+const ChatProductCard = ({ product }) => {
+  if (!product?.id || !product?.name) return null
+  const hasDiscount =
+    product.old_price && Number(product.old_price) > Number(product.price)
+  return (
+    <Link to={`/product/${product.id}`} className="chat-page__product-card" dir="rtl">
+      <div className="chat-page__product-card-body">
+        {product.category_name && (
+          <span className="chat-page__product-card-category">{product.category_name}</span>
+        )}
+        <h4 className="chat-page__product-card-name">{product.name}</h4>
+        {product.description && (
+          <p className="chat-page__product-card-desc">{product.description}</p>
+        )}
+        <div className="chat-page__product-card-price-row">
+          {product.price != null && (
+            <span className="chat-page__product-card-price">
+              {product.price} {product.unit || ''}
+            </span>
+          )}
+          {hasDiscount && (
+            <span className="chat-page__product-card-old-price">{product.old_price}</span>
+          )}
+        </div>
+        <div className="chat-page__product-card-meta">
+          {product.min_order_qty != null && (
+            <span>الحد الأدنى: {product.min_order_qty} {product.unit || ''}</span>
+          )}
+          {product.is_negotiable ? <span>قابل للتفاوض</span> : null}
+        </div>
+        {(product.supplier_name || product.origin_country) && (
+          <div className="chat-page__product-card-supplier">
+            {product.supplier_name && <span>{product.supplier_name}</span>}
+            {product.origin_country && <span>· {product.origin_country}</span>}
+          </div>
+        )}
+      </div>
+    </Link>
+  )
+}
+
+const ChatProductCards = ({ products }) => {
+  if (!Array.isArray(products) || !products.length) return null
+  return (
+    <div className="chat-page__product-cards-grid" dir="rtl">
+      {products.map((p, i) => (
+        <ChatProductCard key={p?.id ?? i} product={p} />
+      ))}
+    </div>
+  )
+}
+
+// شريط تتبع حالة الطلب جوا الشات — نفس فكرة صفحة "تفاصيل الطلب" (مراحل متسلسلة:
+// تأكيد الطلب/تم الدفع/قيد التجهيز/الشحن/التسليم)، بحالة كل مرحلة "done" (مكتملة
+// ✓) أو "current" (المرحلة الحالية، دائرة مميزة) أو "upcoming" (لسا ما وصلت، رمادي).
+const OrderTrackingWidget = ({ data }) => {
+  if (!data?.stages?.length) return null
+  return (
+    <div className="chat-page__order-track-card" dir="rtl">
+      <div className="chat-page__order-track-head">
+        {data.order_ref && (
+          <span className="chat-page__order-track-ref">طلب #{data.order_ref}</span>
+        )}
+        {data.status_label && (
+          <span className="chat-page__order-track-badge">{data.status_label}</span>
+        )}
+      </div>
+      <div className="chat-page__order-track-stages">
+        {data.stages.map((stage, i) => (
+          <div key={i} className={`chat-page__order-track-stage is-${stage.state || 'upcoming'}`}>
+            <div className="chat-page__order-track-stage-line-row">
+              {i > 0 && <span className="chat-page__order-track-line" />}
+              <span className="chat-page__order-track-dot">
+                {stage.state === 'done' ? '✓' : i + 1}
+              </span>
+              {i < data.stages.length - 1 && <span className="chat-page__order-track-line" />}
+            </div>
+            <span className="chat-page__order-track-label">{stage.label}</span>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
@@ -1101,14 +1312,22 @@ const Chat = () => {
                 )}
                 {loading && (
                   <div className="chat-page__assistant-text chat-page__assistant-text--loading">
-                    <span className="chat-page__thinking">
-                      <ThinkingLabel />
-                      <span className="chat-page__typing">
-                        <span></span>
-                        <span></span>
-                        <span></span>
+                    {IMAGE_REQUEST_REGEX.test(messages[messages.length - 1]?.content || '') &&
+                    messages[messages.length - 1]?.role === 'user' ? (
+                      <ImageGeneratingPlaceholder />
+                    ) : REPORT_REQUEST_REGEX.test(messages[messages.length - 1]?.content || '') &&
+                      messages[messages.length - 1]?.role === 'user' ? (
+                      <ReportGeneratingPlaceholder />
+                    ) : (
+                      <span className="chat-page__thinking">
+                        <ThinkingLabel />
+                        <span className="chat-page__typing">
+                          <span></span>
+                          <span></span>
+                          <span></span>
+                        </span>
                       </span>
-                    </span>
+                    )}
                   </div>
                 )}
               </div>
@@ -1234,6 +1453,9 @@ const Chat = () => {
                   {IMAGE_REQUEST_REGEX.test(messages[messages.length - 1]?.content || '') &&
                   messages[messages.length - 1]?.role === 'user' ? (
                     <ImageGeneratingPlaceholder />
+                  ) : REPORT_REQUEST_REGEX.test(messages[messages.length - 1]?.content || '') &&
+                    messages[messages.length - 1]?.role === 'user' ? (
+                    <ReportGeneratingPlaceholder />
                   ) : (
                     <span className="chat-page__thinking">
                       <ThinkingLabel />

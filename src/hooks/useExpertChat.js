@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSelector } from 'react-redux'
 import axios from '../services/axios'
 import { useAiSettings } from './useAiSettings'
 import { buildChatContext, getAiCopy } from './aiCopy'
+import { selectUser } from '../store/selectors/authSelector'
 
 // ⚠️ مؤقت للتجربة فقط: بنتصل مباشرة على n8n webhook.
 // لما يجهز endpoint الشات بـ Laravel (اللي بيتحقق من الحد اليومي قبل ما يبعت لـ n8n)،
@@ -171,6 +173,12 @@ const resizeImageForVision = (file, quality = 0.85) =>
 // Hook مشترك لمنطق الشات — يستخدمه الـ widget الصغير وصفحة الشات الكاملة سوا
 // عشان يضلوا يتشاركوا نفس المحادثة (conversation_id) ونفس المنطق (نص + صوت).
 export const useExpertChat = () => {
+  // بيانات المستخدم الحقيقية (لو مسجّل دخول) — جايين من GET /v1/auth/me أو رد التحقق
+  // (verifyOtpThunk)، مش قيمة موضوعة يدوياً. axios instance (services/axios.js) عم يرفق
+  // Authorization: Bearer <token> تلقائياً بكل الطلبات (حتى لـ n8n) بفضل interceptors.js،
+  // فالسيرفر (n8n لاحقاً) بيقدر يتحقق من هوية المستخدم فعلياً عبر GET /v1/auth/me
+  // بدل ما يوثق بس بالـ user_id المُرسل هون (اللي ممكن أي حد يزوّره).
+  const currentUser = useSelector(selectUser)
   const { settings, set: setSetting } = useAiSettings()
   const settingsRef = useRef(settings)
   settingsRef.current = settings
@@ -731,7 +739,7 @@ export const useExpertChat = () => {
         withChatContext({
           message: text,
           conversation_id: conversationId.current,
-          // user_id: currentUser?.id ?? null, // فعّلها لما يصير عندك auth مربوط بالشات
+          user_id: currentUser?.id ?? null,
           // مستندات (PDF/MD) وصور سوا بينترسلو للباك اند — الخبير هلق بيحلل الصور كمان (vision)
           ...(fileToSend
             ? {
@@ -819,6 +827,7 @@ export const useExpertChat = () => {
         withChatContext({
           message: text,
           conversation_id: conversationId.current,
+          user_id: currentUser?.id ?? null,
           file: { name: captureLabel, mime_type: 'image/jpeg', content: base64Jpeg },
         }),
         { timeout: 120000, signal: controller.signal }
@@ -946,6 +955,7 @@ export const useExpertChat = () => {
         withChatContext({
           message: summaryMessage,
           conversation_id: conversationId.current,
+          user_id: currentUser?.id ?? null,
           // معلومات إضافية للسياق — الباك اند بيقدر يستخدمها أو يتجاهلها
           live_session: { source, duration_seconds: durationSeconds, notes_count: notes.length },
           // آخر لقطة كمرفق حتى يقدر يعلّق عليها
@@ -993,7 +1003,7 @@ export const useExpertChat = () => {
         withChatContext({
           audio: base64Audio,
           conversation_id: conversationId.current,
-          // user_id: currentUser?.id ?? null,
+          user_id: currentUser?.id ?? null,
         }),
         { timeout: 120000 } // تفريغ صوت + رد (وربما توليد صورة) بياخد وقت أطول من المهلة الافتراضية
       )

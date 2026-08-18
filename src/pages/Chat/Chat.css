@@ -1273,6 +1273,334 @@
   }
 }
 
+/* بطاقة "جاري إحضار المعلومات / جاري ترتيب المعلومات" — بديل نقاط الكتابة العادية
+   وقت طلبات معلومات الحساب/التقارير (My Orders/My RFQs/My Account Info)، بشريط
+   تحميل متحرك بلون العلامة الذهبي (--ai-gold) بدل شبكة النقاط تبع بطاقة الصور. */
+.chat-page__report-gen-card {
+  width: min(100%, 280px);
+  background: #f4f5f6;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-page__report-gen-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #5b6a70;
+  text-align: right;
+  animation: chat-thinking-fade 0.35s ease;
+}
+
+.chat-page__report-gen-bar {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e4e7e9;
+}
+
+.chat-page__report-gen-bar-fill {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--ai-gold, #d6c748),
+    var(--ai-gold-2, #b8a938),
+    var(--ai-gold, #d6c748),
+    transparent
+  );
+  animation: chat-report-gen-sweep 1.3s ease-in-out infinite;
+}
+
+@keyframes chat-report-gen-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+/* جدول Markdown داخل رد الخبير الصناعي (متل رد "معلومات حسابي" أو أي تقرير) —
+   نفس ستايل جدول بطاقة تحليل الأداء تماماً (analysis-report__table) حتى تكون كل
+   الجداول بالشات متوحّدة الشكل: نفس الألوان، نفس الحدود، نفس تنسيق أرقام +/-. */
+.chat-page__md-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 4px 0 12px;
+  border: 1px solid #eef2f3;
+  border-radius: 12px;
+}
+
+.chat-page__md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.chat-page__md-table th {
+  background: #f7f9fa;
+  color: #6d7d83;
+  font-weight: 700;
+  padding: 9px 12px;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.chat-page__md-table td {
+  padding: 9px 12px;
+  color: #17303a;
+  border-top: 1px solid #f1f4f5;
+  white-space: nowrap;
+  text-align: start;
+}
+
+.chat-page__md-table tbody tr:first-child td {
+  border-top: none;
+}
+
+/* خلايا فيها نسبة/تغيير بإشارة +/- (متل "4%+" أو "6.1%-") بتتلوّن تلقائياً
+   بنفس أخضر/أحمر بطاقة التحليل — بدون ما نحتاج الـ AI يحدد لون يدوياً */
+.chat-page__md-table td.is-positive {
+  color: #1b8a5a;
+  font-weight: 700;
+}
+
+.chat-page__md-table td.is-negative {
+  color: #c94b4b;
+  font-weight: 700;
+}
+
+/* بطاقات منتجات جوا الشات (لما الـ AI يستخدم "Search Products & Categories")
+   — نفس لغة تصميم بطاقة تحليل الأداء (حدود، ظل، نص) بس بشكل كرت منتج قابل للنقر */
+/* صف واحد أفقي بـ scroll-x (متل carousel) بدل شبكة بتلف على كذا سطر — أوضح
+   جوا فقاعة شات ضيقة، وبتخليك "تلف" يمين/يسار وتشوف كل المنتجات بمكان واحد */
+.chat-page__product-cards-grid {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  margin: 4px 0 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chat-page__product-cards-grid::-webkit-scrollbar {
+  height: 6px;
+}
+
+.chat-page__product-cards-grid::-webkit-scrollbar-thumb {
+  background: #d7dade;
+  border-radius: 999px;
+}
+
+.chat-page__product-card {
+  display: block;
+  flex: 0 0 auto;
+  width: 220px;
+  scroll-snap-align: start;
+  background: #ffffff;
+  border: 1px solid #e6ebec;
+  border-radius: 14px;
+  padding: 14px 16px;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 4px 14px rgba(23, 75, 89, 0.05);
+  transition: box-shadow 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+}
+
+.chat-page__product-card:hover {
+  box-shadow: 0 10px 22px -10px rgba(23, 75, 89, 0.22);
+  border-color: #174b59;
+  transform: translateY(-2px);
+}
+
+.chat-page__product-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chat-page__product-card-category {
+  font-size: 11px;
+  font-weight: 700;
+  color: #b8a938;
+  text-transform: uppercase;
+}
+
+.chat-page__product-card-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #17303a;
+}
+
+.chat-page__product-card-desc {
+  margin: 0;
+  font-size: 12px;
+  color: #6d7d83;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.chat-page__product-card-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.chat-page__product-card-price {
+  font-size: 15px;
+  font-weight: 800;
+  color: #174b59;
+}
+
+.chat-page__product-card-old-price {
+  font-size: 12px;
+  color: #97a5aa;
+  text-decoration: line-through;
+}
+
+.chat-page__product-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #6d7d83;
+}
+
+.chat-page__product-card-supplier {
+  display: flex;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4d6067;
+  border-top: 1px solid #f1f4f5;
+  padding-top: 6px;
+  margin-top: 2px;
+}
+
+/* شريط تتبع حالة الطلب جوا الشات — مراحل متسلسلة (تأكيد الطلب/تم الدفع/قيد
+   التجهيز/الشحن/التسليم) بنفس فكرة صفحة "تفاصيل الطلب": مكتملة (✓ أخضر)،
+   الحالية (دائرة مميزة بلون العلامة)، لسا ما وصلت (رمادي). */
+.chat-page__order-track-card {
+  width: 100%;
+  max-width: 560px;
+  background: #ffffff;
+  border: 1px solid #e6ebec;
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin: 4px 0 12px;
+  box-shadow: 0 6px 24px rgba(23, 75, 89, 0.06);
+}
+
+.chat-page__order-track-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.chat-page__order-track-ref {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #17303a;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.chat-page__order-track-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #8a6a1f;
+  background: #fbf6e9;
+  border: 1px solid #f0e2bb;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.chat-page__order-track-stages {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.chat-page__order-track-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chat-page__order-track-stage-line-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.chat-page__order-track-line {
+  flex: 1;
+  height: 2px;
+  background: #e4e7e9;
+}
+
+.chat-page__order-track-stage.is-done .chat-page__order-track-line {
+  background: #1b8a5a;
+}
+
+.chat-page__order-track-dot {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  background: #f4f5f6;
+  color: #97a5aa;
+  border: 2px solid #e4e7e9;
+}
+
+.chat-page__order-track-stage.is-done .chat-page__order-track-dot {
+  background: #1b8a5a;
+  border-color: #1b8a5a;
+  color: #ffffff;
+}
+
+.chat-page__order-track-stage.is-current .chat-page__order-track-dot {
+  background: #ffffff;
+  border-color: #174b59;
+  color: #174b59;
+}
+
+.chat-page__order-track-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6d7d83;
+  text-align: center;
+}
+
+.chat-page__order-track-stage.is-done .chat-page__order-track-label,
+.chat-page__order-track-stage.is-current .chat-page__order-track-label {
+  color: #17303a;
+}
+
 .chat-page__error {
   color: #c0392b;
   font-size: 13px;
