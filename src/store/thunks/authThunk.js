@@ -14,6 +14,19 @@ export const toApiPhone = (phone, country) => {
   return `${dialDigits}${digits}`
 }
 
+// ⚠️ نوع الحساب (BUYER / SUPPLIER / ADMIN): توثيق الـ Swagger الحالي لـ AccountResource
+// (اللي بترجعه /v1/auth/me و/verify و/login) ما فيه حقل "role" إطلاقاً — بس role_id
+// موجود بجدول account بقاعدة البيانات (مش مُعرَّض عبر الـ API لسا). يعني حالياً الباك اند
+// ما بيرسل نوع الحساب للفرونت أصلاً. الماب تحت جاهزة تشتغل أول ما الباك اند يضيف حقل
+// "role" (أو اسم شبيه) لرد /v1/auth/me — اطلب من مطوّر الباك اند يضيفه صراحة بالـ Resource.
+const ROLE_LABELS_AR = {
+  BUYER: 'مشتري',
+  SUPPLIER: 'مورّد',
+  ADMIN: 'مدير المنصة',
+}
+
+const roleLabelFor = (role) => ROLE_LABELS_AR[String(role || '').toUpperCase()] || null
+
 // بيحوّل شكل الحساب الراجع من الـ API (AccountResource: user_name, profile_image...)
 // لنفس الشكل اللي الواجهة (SiteHeader/Chat/Home...) متوقعاه أصلاً (name, avatarUrl...)
 // بدون ما نضطر نلمس هالملفات كلها — مع الاحتفاظ بكل الحقول الأصلية كمان.
@@ -23,12 +36,15 @@ export const normalizeAccount = (apiUser) => {
     ...apiUser,
     name: apiUser.user_name || apiUser.name,
     avatarUrl: apiUser.profile_image || apiUser.avatarUrl,
+    // null لحد ما الباك اند يضيف الحقل — SiteHeader.jsx بيخفي السطر إذا كانت null
+    roleLabel: roleLabelFor(apiUser.role),
   }
 }
 
 // بيسحب أوضح رسالة خطأ ممكنة من رد الـ API (شكل الأخطاء موحّد بكل التوثيق:
 // { success:false, message:string, errors:{field:[..]}|null })
-const extractApiError = (error, fallback = 'حدث خطأ غير متوقع، حاول مرة ثانية') => {
+// مُصدَّرة حتى تنعاد استخدامها من thunks تانية (متل profileThunk.js) بدون تكرار.
+export const extractApiError = (error, fallback = 'حدث خطأ غير متوقع، حاول مرة ثانية') => {
   const data = error?.response?.data
   if (!data) return error?.message === 'Network Error' ? 'تعذّر الاتصال بالخادم، تأكد من اتصالك بالإنترنت' : fallback
   const firstFieldError = data.errors ? Object.values(data.errors)?.[0]?.[0] : null
@@ -63,10 +79,7 @@ export const requestRegisterOtpThunk = createAsyncThunk(
     try {
       const { data } = await instance.post(
         '/v1/auth/register',
-        // الباك إند بيستخدم قاعدة Laravel 'confirmed' على حقل password، يعني لازم
-        // نرسل password_confirmation دايماً (حتى لو الواجهة تحققت مسبقاً إنهم متطابقين)
-        // وإلا بيرجع "The password field confirmation does not match".
-        { user_name: userName, phone, password, password_confirmation: password, agree_to_terms: agreeToTerms },
+        { user_name: userName, phone, password, agree_to_terms: agreeToTerms },
         { withCredentials: true }
       )
       return data?.data
@@ -111,10 +124,9 @@ export const forgotPasswordThunk = createAsyncThunk(
     dispatch(setAuthLoading(true))
     dispatch(setAuthError(null))
     try {
-      // ⚠️ توثيق الـ Swagger لهاد الـ endpoint بالذات ما فيه data wrapper (الرد المتوقع
-      // {message, expires_in} مباشرة)، بعكس أخوه /password/reset يلي فيه {success, data:{message}}.
-      // منرجع data?.data لو موجودة، وإلا نرجع data نفسها احتياطاً حتى ما تضيع الرسالة.
       const { data } = await instance.post('/v1/auth/password/forgot', { phone }, { withCredentials: true })
+      // ⚠️ رد 200 لهاد الـ endpoint بالذات موثّق بدون الـ envelope المعتاد (success/data) —
+      // مباشرة { message, expires_in } — فبنجرب الشكلين.
       return data?.data ?? data
     } catch (error) {
       const message = extractApiError(error, 'هذا الرقم غير مسجّل لدينا')
@@ -133,12 +145,7 @@ export const resetPasswordThunk = createAsyncThunk(
     dispatch(setAuthLoading(true))
     dispatch(setAuthError(null))
     try {
-      // نفس ملاحظة التسجيل: نرسل password_confirmation احتياطاً لو الباك إند بيطبّق نفس قاعدة confirmed هون.
-      const { data } = await instance.post(
-        '/v1/auth/password/reset',
-        { phone, otp, password, password_confirmation: password },
-        { withCredentials: true }
-      )
+      const { data } = await instance.post('/v1/auth/password/reset', { phone, otp, password }, { withCredentials: true })
       return data?.data
     } catch (error) {
       const message = extractApiError(error, 'تعذّر تغيير كلمة المرور — تأكد من رمز التحقق')
@@ -158,7 +165,11 @@ export const fetchCurrentUserThunk = createAsyncThunk(
   async (_, { dispatch, rejectWithValue }) => {
     try {
       const { data } = await instance.get('/v1/auth/me', { withCredentials: true })
-      const apiUser = data?.user
+      // ⚠️ توثيق الـ Swagger لهاد الـ endpoint بالذات موثّق كشكل مسطّح { user: {...} }،
+      // بس بالتجربة الحقيقية (تأكدنا منها عبر تنفيذات n8n حقيقية) الرد فعلياً ملفوف
+      // بنفس الـ envelope القياسي: { success, message, data: { user: {...} } }.
+      // فبنجرب الشكلين حتى نغطي الحالتين.
+      const apiUser = data?.data?.user ?? data?.user
       if (apiUser) dispatch(setUser(normalizeAccount(apiUser)))
       return apiUser
     } catch (error) {
@@ -179,6 +190,25 @@ export const logoutThunk = createAsyncThunk(
       // الجلسة محلياً بكل الأحوال
     } finally {
       dispatch(logout())
+    }
+  }
+)
+
+// تسجيل الخروج من كل الأجهزة دفعة وحدة: بيلغي كل الـ tokens (يرفع jwt_version على
+// الخادم)، فأي جلسة تانية مفتوحة (متصفح/موبايل) بتنطرد تلقائياً بأول طلب إلها.
+// بعد النجاح لازم المستخدم يسجّل دخول من جديد هون كمان، فمنمسح الجلسة محلياً كمان.
+export const logoutAllThunk = createAsyncThunk(
+  'auth/logoutAll',
+  async (_, { dispatch, rejectWithValue }) => {
+    try {
+      await instance.post('/v1/auth/logout-all', null, { withCredentials: true })
+      dispatch(logout())
+      return true
+    } catch (error) {
+      // حتى لو فشل الطلب (مثلاً التوكن منتهي أصلاً)، منمسح الجلسة محلياً برضو —
+      // ما في داعي نبقي المستخدم "مسجل دخول" محلياً وهو فعلياً مطرود من الخادم
+      dispatch(logout())
+      return rejectWithValue(extractApiError(error, 'تعذّر تسجيل الخروج من كل الأجهزة'))
     }
   }
 )

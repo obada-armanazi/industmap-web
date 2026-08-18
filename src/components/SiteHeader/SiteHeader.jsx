@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import Logo from '../Logo/Logo'
 import { selectUser } from '../../store/selectors/authSelector'
-import { logoutThunk } from '../../store/thunks/authThunk'
+import { logoutThunk, logoutAllThunk } from '../../store/thunks/authThunk'
 import buyerAvatar from '../../assets/buyer-avatar.svg'
 import { showAppLoader } from '../../utils/appLoader'
 import { fileToDataUri } from '../../hooks/useImageSearch'
@@ -190,6 +190,15 @@ const SiteHeader = ({
     navigate('/auth')
   }
 
+  // بيلغي جلستك من كل الأجهزة (متصفحات/موبايل) دفعة وحدة عبر الخادم — أي جلسة
+  // تانية مفتوحة بتنطرد بأول طلب إلها، لازم تسجّل دخول من جديد بكل مكان بعدها.
+  const handleLogoutAll = () => {
+    setAccountOpen(false)
+    setMenuOpen(false)
+    dispatch(logoutAllThunk())
+    navigate('/auth')
+  }
+
   // اختيار صورة للبحث بالصورة — بيحولها لـ data URI وينتقل لصفحة النتائج
   // ماشياً بالصورة عبر location state، بدون ما تنحفظ بالـ URL (كبيرة كتير)
   const imageSearchInputRef = useRef(null)
@@ -201,7 +210,9 @@ const SiteHeader = ({
     navigate('/search', { state: { imageQuery: { dataUri, mimeType: file.type || 'image/jpeg' } } })
   }
 
-  const accountRole = user?.role || user?.position || user?.jobTitle || 'مدير المشتريات'
+  // نوع الحساب (مشتري/مورّد/مدير المنصة) — جاي من roleLabel المحسوبة بـ authThunk.js
+  // من حقل role الحقيقي، مش نص ثابت. null لو الباك اند لسا ما بيرسل نوع الحساب أصلاً.
+  const accountRole = user?.roleLabel || null
   const accountAvatar = user?.avatarUrl || user?.avatar_url || user?.avatar || user?.profileImage || buyerAvatar
 
   return (
@@ -426,7 +437,7 @@ const SiteHeader = ({
                 >
                   <span className="site-header__account-identity">
                     <strong>{user.name || 'مستخدم'}</strong>
-                    <span>{accountRole}</span>
+                    {accountRole && <span>{accountRole}</span>}
                   </span>
                   <img className="site-header__account-avatar" src={accountAvatar} alt="" />
                 </button>
@@ -437,13 +448,17 @@ const SiteHeader = ({
                       <img className="site-header__account-menu-avatar" src={accountAvatar} alt="" />
                       <div className="site-header__account-menu-identity">
                         <strong>{user.name || 'مستخدم'}</strong>
-                        <span>{accountRole}</span>
+                        {accountRole && <span>{accountRole}</span>}
                       </div>
                     </div>
-                    <a href="#" className="site-header__account-menu-item" onClick={() => setAccountOpen(false)}>
+                    <Link
+                      to="/account/settings"
+                      className="site-header__account-menu-item"
+                      onClick={() => setAccountOpen(false)}
+                    >
                       <SettingsIcon />
                       <span>إعدادات الحساب</span>
-                    </a>
+                    </Link>
                     <a href="#" className="site-header__account-menu-item" onClick={() => setAccountOpen(false)}>
                       <OrdersIcon />
                       <span>طلباتي</span>
@@ -464,6 +479,14 @@ const SiteHeader = ({
                     >
                       <LogoutIcon />
                       <span>تسجيل الخروج</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="site-header__account-menu-item site-header__account-menu-item--danger"
+                      onClick={handleLogoutAll}
+                    >
+                      <LogoutIcon />
+                      <span>تسجيل الخروج من كل الأجهزة</span>
                     </button>
                   </div>
                 )}

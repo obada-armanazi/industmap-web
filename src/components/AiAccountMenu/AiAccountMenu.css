@@ -16,7 +16,7 @@
   border-radius: 11px;
   padding: 8px 9px;
   cursor: pointer;
-  font-family: inherit;
+  font-family: var(--sans);
   text-align: right;
   transition: background 0.16s ease, border-color 0.16s ease;
 }
@@ -53,8 +53,9 @@
 }
 
 .aim__name {
+  font-family: var(--sans);
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 500;
   color: #17303a;
   white-space: nowrap;
   overflow: hidden;

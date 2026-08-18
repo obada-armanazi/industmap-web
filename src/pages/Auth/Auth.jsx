@@ -7,11 +7,21 @@ import { GoogleIcon, AppleIcon, FacebookIcon, CheckCircleIcon } from '../../comp
 import { selectAuthLoading } from '../../store/selectors/authSelector'
 import { requestLoginOtpThunk, requestRegisterOtpThunk, verifyOtpThunk, forgotPasswordThunk, resetPasswordThunk, toApiPhone } from '../../store/thunks/authThunk'
 import AppLoader from '../../components/AppLoader/AppLoader'
+import { PhoneField, PHONE_COUNTRIES } from '../../components/PhoneField/PhoneField'
 import './Auth.css'
 
 // الأوضاع الصالحة لمعامل ?mode= بالرابط — هيك صفحات استعادة كلمة المرور
 // قابلة للربط المباشر
 const VALID_MODES = ['signup', 'login', 'otp', 'forgot', 'reset', 'resetSuccess']
+
+// ⚠️ مؤقت لمرحلة التجربة فقط: الباك اند حالياً بيرجّع رمز الـ OTP بالرد نفسه (حقل
+// "otp" — nullable حسب توثيق الـ Swagger) قبل ما يتوصل فعلياً بواتساب حقيقي، حتى
+// نقدر نجرب تدفق تسجيل الدخول/التسجيل بدون ما نستنى رسالة واتساب فعلية. لما الباك
+// اند يوصل واتساب حقيقي بالنسخة الجاية، هالحقل رح يرجع null دايماً تلقائياً (هيك
+// موثّق أصلاً بالسواغر) وهالصندوق رح يختفي لحاله بدون أي تعديل إضافي مطلوب هون.
+// حاطين كذا اسم حقل بديل احتياطاً لحالة تغيّر اسم الحقل بالباك اند.
+const extractDevOtp = (payload) =>
+  payload?.otp ?? payload?.debug_otp ?? payload?.test_otp ?? payload?.otp_code ?? payload?.code ?? null
 
 const ArrowIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
@@ -44,61 +54,6 @@ const Field = ({ label, className = '', type = 'text', passwordRules = false, va
           {rules.map((rule) => <span className={rule.pass ? 'is-valid' : ''} key={rule.label}><i>{rule.pass ? '✓' : '•'}</i>{rule.label}</span>)}
         </div>
       )}
-    </label>
-  )
-}
-
-const circleFlag = (code) => `https://hatscripts.github.io/circle-flags/flags/${code}.svg`
-const PHONE_COUNTRIES = [
-  { name: 'سوريا', code: 'sy', dial: '+963', groups: [3, 3, 3], placeholder: '944 123 456' },
-  { name: 'السعودية', code: 'sa', dial: '+966', groups: [2, 3, 4], placeholder: '50 123 4567' },
-  { name: 'الإمارات', code: 'ae', dial: '+971', groups: [2, 3, 4], placeholder: '50 123 4567' },
-  { name: 'مصر', code: 'eg', dial: '+20', groups: [2, 4, 4], placeholder: '10 1234 5678' },
-  { name: 'البحرين', code: 'bh', dial: '+973', groups: [4, 4], placeholder: '3600 1234' },
-  { name: 'الأردن', code: 'jo', dial: '+962', groups: [1, 4, 4], placeholder: '7 9012 3456' },
-  { name: 'الكويت', code: 'kw', dial: '+965', groups: [4, 4], placeholder: '5000 1234' },
-  { name: 'قطر', code: 'qa', dial: '+974', groups: [4, 4], placeholder: '3312 3456' },
-]
-
-const formatPhone = (value, country) => {
-  const digits = value.replace(/\D/g, '').slice(0, country.groups.reduce((total, size) => total + size, 0))
-  let cursor = 0
-  return country.groups.map((size) => {
-    const part = digits.slice(cursor, cursor + size)
-    cursor += size
-    return part
-  }).filter(Boolean).join(' ')
-}
-
-const PhoneField = ({ value, onChange, country, onCountryChange, required = false }) => {
-  const [open, setOpen] = useState(false)
-  const [search, setSearch] = useState('')
-  const ref = useRef(null)
-  const countries = PHONE_COUNTRIES.filter((item) => !search || item.name.includes(search) || item.dial.includes(search))
-  useEffect(() => {
-    const close = (event) => { if (!ref.current?.contains(event.target)) setOpen(false) }
-    document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
-  }, [])
-
-  return (
-    <label className="auth-field">
-      <span className="auth-field__label">رقم الهاتف</span>
-      <div className="auth-phone" dir="ltr" ref={ref}>
-        <button type="button" className={`auth-phone__country ${open ? 'is-open' : ''}`} onClick={() => { setOpen((current) => !current); setSearch('') }} aria-expanded={open} aria-label="اختيار رمز الدولة">
-          <img src={circleFlag(country.code)} alt="" />
-          <b>{country.dial}</b><i />
-        </button>
-        {open && (
-          <div className="auth-country-menu" dir="rtl">
-            <div className="auth-country-menu__search"><input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ابحث عن دولة أو كود" /><span>⌕</span></div>
-            <div className="auth-country-menu__list">
-              {countries.map((item) => <button type="button" key={item.code} onClick={() => { onCountryChange(item); onChange(formatPhone(value, item)); setOpen(false) }}><img src={circleFlag(item.code)} alt="" /><span>{item.name}</span><b dir="ltr">{item.dial}</b></button>)}
-            </div>
-          </div>
-        )}
-        <input type="tel" required={required} inputMode="numeric" value={value} maxLength={country.groups.reduce((total, size) => total + size, 0) + country.groups.length - 1} onChange={(e) => onChange(formatPhone(e.target.value, country))} placeholder={country.placeholder} />
-      </div>
     </label>
   )
 }
@@ -231,7 +186,7 @@ const Auth = () => {
           : await dispatch(requestLoginOtpThunk({ phone: apiPhone, password })).unwrap()
       setOtp('')
       setOtpStatus('idle')
-      setDevOtpHint(payload?.otp || null)
+      setDevOtpHint(extractDevOtp(payload))
       setPendingAuth(source)
       setMode('otp')
     } catch (message) {
@@ -311,10 +266,12 @@ const Auth = () => {
     }
     setForgotError('')
     try {
-      await dispatch(forgotPasswordThunk({ phone: toApiPhone(phone, phoneCountry) })).unwrap()
+      const payload = await dispatch(forgotPasswordThunk({ phone: toApiPhone(phone, phoneCountry) })).unwrap()
       setOtp('')
       setOtpStatus('idle')
-      setDevOtpHint(null)
+      // نفس آلية بيئة الاختبار (شوف تعليق extractDevOtp بالأعلى) — لو الباك اند ما
+      // بيرجّع رمز بهالـ endpoint بالذات رح يضل null والصندوق ما رح يظهر، طبيعي.
+      setDevOtpHint(extractDevOtp(payload))
       setPendingAuth('reset')
       setMode('otp')
     } catch (message) {
@@ -387,7 +344,23 @@ const Auth = () => {
           <div className="auth-illustration" aria-hidden="true">✓</div>
           <h1 className="auth-heading auth-heading--gradient auth-heading--lg">تأكيد رقم الهاتف</h1>
           <p className="auth-subtext">أرسلنا رمز تحقق عبر واتساب إلى <b dir="ltr">{phoneCountry.dial} {phone}</b></p>
-          {devOtpHint && <div className="auth-otp__demo">بيئة اختبار — الرمز الحالي هو <strong dir="ltr">{devOtpHint}</strong></div>}
+          {devOtpHint && (
+            <div
+              className="auth-otp__demo"
+              style={{
+                background: '#fff7e6',
+                border: '1px solid #ffd591',
+                color: '#874d00',
+                borderRadius: 8,
+                padding: '10px 14px',
+                fontSize: 14,
+                margin: '4px 0 8px',
+                textAlign: 'center',
+              }}
+            >
+              بيئة اختبار — الرمز الحالي هو <strong dir="ltr">{devOtpHint}</strong>
+            </div>
+          )}
           <div className="auth-otp__input"><span>رمز التحقق</span><div className="auth-otp__digits" dir="ltr">{Array.from({ length: 6 }, (_, index) => <input key={index} ref={(element) => { otpInputRefs.current[index] = element }} autoFocus={index === 0} disabled={otpStatus !== 'idle'} inputMode="numeric" pattern="[0-9]*" maxLength="6" value={otp[index] || ''} onChange={(event) => updateOtpDigit(index, event.target.value)} onKeyDown={(event) => handleOtpKeyDown(index, event)} aria-label={`الرقم ${index + 1} من رمز التحقق`} required />)}</div></div>
           {authError && <p className="auth-field-error">{authError}</p>}
           {otpStatus !== 'idle' && <div className={`auth-otp__status is-${otpStatus}`}><i>{otpStatus === 'verifying' ? '' : '✓'}</i><span>{otpStatus === 'verifying' ? 'جارٍ تأكيد رقم الهاتف...' : 'تم تأكيد رقم الهاتف بنجاح'}</span></div>}

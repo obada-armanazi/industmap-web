@@ -10,6 +10,7 @@ import Onboarding from '../pages/Onboarding/Onboarding'
 import Features from '../pages/Features/Features'
 import Pricing from '../pages/Pricing/Pricing'
 import Subscription from '../pages/Subscription/Subscription'
+import AccountSettings from '../pages/Account/AccountSettings'
 import Checkout from '../pages/Checkout/Checkout'
 import NotFound from '../pages/NotFound'
 import RFQ from '../pages/RFQ/RFQ'
@@ -51,6 +52,7 @@ export const router = createBrowserRouter(
     { path: '/features', element: <Features /> },
     { path: '/pricing', element: <Pricing /> },
     { path: '/account/subscription', element: <Subscription /> },
+    { path: '/account/settings', element: <AccountSettings /> },
     { path: '/account/checkout', element: <Checkout /> },
     { path: '*', element: <NotFound /> },
   ],

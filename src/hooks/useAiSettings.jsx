@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { selectUser } from '../store/selectors/authSelector'
 
 /**
  * مخزن إعدادات IndustChat — مصدر الحقيقة الوحيد لكل الإعدادات.
@@ -16,12 +18,17 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 const STORAGE_KEY = 'industchat_settings'
 
 export const DEFAULT_SETTINGS = {
-  // الملف الشخصي
+  // الملف الشخصي — دي قيم Demo افتراضية بس، مالها أي علاقة بالحساب الحقيقي.
+  // لما المستخدم يسجّل دخول فعلياً، منزامنها تلقائياً مع اسم حسابه الحقيقي
+  // (شوف useEffect تحت) إلا إذا هو بنفسه غيّرها يدوياً من إعدادات الـ AI —
+  // بهالحالة منحترم اختياره ومنوقف المزامنة التلقائية (profileCustomized).
   fullName: 'أحمد حسن',
   callName: 'أحمد',
   role: 'factory',
   avatarDataUrl: null,
   instructions: '',
+  // true فقط لو المستخدم عدّل fullName/callName يدوياً بنفسه من الإعدادات
+  profileCustomized: false,
 
   // التفضيلات
   theme: 'light', // system | light | dark
@@ -74,6 +81,9 @@ const AiSettingsContext = createContext(null)
 
 export const AiSettingsProvider = ({ children }) => {
   const [settings, setSettings] = useState(load)
+  // الحساب الحقيقي المسجّل دخوله فعلياً (من /v1/auth/me عبر Redux) — مصدر الحقيقة
+  // الوحيد للاسم الحقيقي، بعكس fullName/callName اللي هون كانت Demo محلي بس.
+  const currentUser = useSelector(selectUser)
 
   /* حفظ محلي عند أي تغيير */
   useEffect(() => {
@@ -83,6 +93,21 @@ export const AiSettingsProvider = ({ children }) => {
       /* التخزين ممكن يكون ممتلئ أو محظور — منتجاهل */
     }
   }, [settings])
+
+  /* مزامنة الاسم مع الحساب الحقيقي عند تسجيل الدخول — بس إذا المستخدم ما
+   * عدّل fullName/callName يدوياً بنفسه من قبل (profileCustomized). هيك
+   * منمنع اللخبطة اللي صارت: الشات كان عم يعرض اسم Demo ثابت ("أحمد") أو
+   * اسم مخصص قديم، مش الاسم الحقيقي لصاحب الحساب المسجّل دخوله فعلياً. */
+  useEffect(() => {
+    const realName = currentUser?.name || currentUser?.user_name
+    if (!realName || settings.profileCustomized) return
+    if (settings.fullName === realName) return
+    setSettings((p) => ({
+      ...p,
+      fullName: realName,
+      callName: String(realName).trim().split(/\s+/)[0] || realName,
+    }))
+  }, [currentUser, settings.profileCustomized, settings.fullName])
 
   /* ===== تطبيق فعلي على الواجهة ===== */
   useEffect(() => {
@@ -120,8 +145,28 @@ export const AiSettingsProvider = ({ children }) => {
     return () => mq?.removeEventListener?.('change', applyTheme)
   }, [settings.theme, settings.chatFont, settings.fontScale, settings.motion, settings.language])
 
-  const update = useCallback((patch) => setSettings((p) => ({ ...p, ...patch })), [])
-  const set = useCallback((key, value) => setSettings((p) => ({ ...p, [key]: value })), [])
+  // لو المستخدم بنفسه غيّر fullName أو callName يدوياً من الإعدادات، منعتبرها
+  // تخصيص واعي ومنوقف المزامنة التلقائية مع الحساب الحقيقي (profileCustomized).
+  const touchesProfileName = (keys) => keys.some((k) => k === 'fullName' || k === 'callName')
+
+  const update = useCallback(
+    (patch) =>
+      setSettings((p) => ({
+        ...p,
+        ...patch,
+        ...(touchesProfileName(Object.keys(patch)) ? { profileCustomized: true } : {}),
+      })),
+    []
+  )
+  const set = useCallback(
+    (key, value) =>
+      setSettings((p) => ({
+        ...p,
+        [key]: value,
+        ...(touchesProfileName([key]) ? { profileCustomized: true } : {}),
+      })),
+    []
+  )
   const reset = useCallback(() => setSettings(DEFAULT_SETTINGS), [])
 
   const toggleFocus = useCallback(

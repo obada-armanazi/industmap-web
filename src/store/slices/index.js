@@ -1,2 +1,6 @@
 export { default as authReducer } from './authSlice'
 export { default as productReducer } from './productSlice'
+export { default as cartReducer } from './cartSlice'
+export { default as favoritesReducer } from './favoritesSlice'
+export { default as locationReducer } from './locationSlice'
+export { default as addressesReducer } from './addressSlice'

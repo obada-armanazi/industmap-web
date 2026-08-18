@@ -1,3 +1,10 @@
 export const selectProducts = (state) => state.products.items
+export const selectProductsMeta = (state) => state.products.meta
 export const selectProductLoading = (state) => state.products.loading
 export const selectProductError = (state) => state.products.error
+export const selectCurrentProduct = (state) => state.products.current
+export const selectSimilarProducts = (state) => state.products.similar
+export const selectProductDetailLoading = (state) => state.products.detailLoading
+export const selectProductDetailError = (state) => state.products.detailError
+export const selectTopRatedProducts = (state) => state.products.topRated
+export const selectProductSearchHistory = (state) => state.products.searchHistory
