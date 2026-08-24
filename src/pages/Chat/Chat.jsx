@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { selectUser } from '../../store/selectors/authSelector'
 import { useExpertChat } from '../../hooks/useExpertChat'
 import { useAiSettings } from '../../hooks/useAiSettings'
-import { getAiCopy, PLAN_LIMITS, ONBOARDING_KEY } from '../../hooks/aiCopy'
+import { getAiCopy, PLAN_LIMITS } from '../../hooks/aiCopy'
 import VoiceMode from '../../components/VoiceMode/VoiceMode'
 import CameraMode from '../../components/CameraMode/CameraMode'
 import LiveMode from '../../components/LiveMode/LiveMode'
@@ -455,45 +455,12 @@ const ThinkingLabel = () => {
 const Chat = () => {
   const navigate = useNavigate()
   const location = useLocation()
-  const { settings: aiSettings, update: updateAiSettings } = useAiSettings()
+  const { settings: aiSettings } = useAiSettings()
   const t = getAiCopy(aiSettings.language)
 
   // نفس حساب المنصة بالضبط — الاسم والصورة بالشات لازم يكونوا مطابقين لحساب
   // المستخدم المسجّل دخوله، بدون أي هوية منفصلة قابلة للتعديل خاصة بالـ AI.
   const platformUser = useSelector(selectUser)
-
-  /**
-   * ⚠️ Demo — بالإطلاق: التحقق `if (!user)`.
-   * لو المستخدم مش مسجّل وما مرق على الأونبوردنغ، منحوّله عليه أول شي.
-   */
-  const IS_LOGGED_IN = false
-  const onboardingData = location.state?.onboarding ?? null
-  const hasOnboarded =
-    Boolean(onboardingData) ||
-    (typeof localStorage !== 'undefined' && localStorage.getItem(ONBOARDING_KEY) === '1')
-
-  useEffect(() => {
-    if (!IS_LOGGED_IN && !hasOnboarded) navigate('/onboarding', { replace: true })
-  }, [IS_LOGGED_IN, hasOnboarded, navigate])
-
-  // مزامنة بيانات الأونبوردنغ → إعدادات الـ AI مرة واحدة (الدور/القطاع/التركيز بس —
-  // الاسم والصورة ما عادوا يُحفظوا هون، لأنهم لازم ياخدوا من حساب المنصة مباشرة)
-  useEffect(() => {
-    if (!onboardingData) return
-    updateAiSettings({
-      role: onboardingData.role || aiSettings.role,
-      sector: onboardingData.sector || aiSettings.sector,
-      focus: Array.isArray(onboardingData.focus) ? onboardingData.focus : aiSettings.focus,
-    })
-    try {
-      localStorage.setItem(ONBOARDING_KEY, '1')
-    } catch {
-      /* ignore */
-    }
-    // نمسح الـ state حتى ما نعيد الكتابة بكل ريفرش
-    navigate(location.pathname, { replace: true, state: {} })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onboardingData])
 
   // الاسم والصورة المعروضين بالشات = نفس حساب المنصة بالضبط، بلا أي هوية بديلة
   const displayName = platformUser?.name?.trim() || CURRENT_USER.name
@@ -1241,7 +1208,7 @@ const Chat = () => {
             email={displayEmail}
             onOpenSettings={() => openSettings('general')}
             onOpenUsage={() => openSettings('usage')}
-            onLogout={() => navigate('/auth')}
+            onLogout={() => navigate('/login')}
           />
         </div>
       </aside>

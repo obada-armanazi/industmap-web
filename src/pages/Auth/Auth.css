@@ -1,5 +1,9 @@
 /* صفحة تسجيل/إنشاء الحساب — بطاقة عائمة بحواف دائرية وظل، فوق خلفية ناعمة، متل التصميم المرجعي */
 
+html:has(.auth-page) {
+  overflow-y: hidden;
+}
+
 .auth-page {
   min-height: 100svh;
   display: flex;
@@ -196,6 +200,102 @@
   animation: auth-form-in 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.auth-form--login {
+  gap: 12px;
+}
+
+.auth-login-heading {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  direction: rtl;
+  margin-bottom: 10px;
+}
+
+.auth-login-heading .auth-heading {
+  width: 100%;
+  padding-right: 44px;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.auth-login-back {
+  position: absolute;
+  right: 0;
+  left: auto;
+  top: 50%;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #17303a;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.auth-login-back span {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-top: 1.8px solid currentColor;
+  border-right: 1.8px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.auth-login-back:hover {
+  color: var(--color-teal-9);
+}
+
+.auth-login-support {
+  position: absolute;
+  right: auto;
+  left: 0;
+  top: 50%;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #17303a;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.auth-login-support:hover {
+  color: var(--color-teal-9);
+}
+
+.auth-login-support svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.auth-login-forgot {
+  align-self: flex-start;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.auth-login-signup {
+  margin: 22px 0 12px;
+}
+
+.auth-form--login .auth-social {
+  margin-top: 6px;
+}
+
 /* بيشتغل تلقائياً كل ما ينتقل الوضع (تسجيل دخول <-> إنشاء حساب <-> نسيت كلمة المرور...)
    لأن React بيعمل mount لعنصر .auth-form جديد بكل مرة (rendering شرطي) */
 @keyframes auth-form-in {
@@ -224,6 +324,7 @@
 }
 
 .auth-form--grid .auth-heading,
+.auth-form--grid .auth-signup-heading,
 .auth-form--grid .auth-subtext,
 .auth-form--grid .auth-btn,
 .auth-form--grid .auth-social,
@@ -624,14 +725,73 @@
   }
 
   .auth-layout {
+    display: block;
     height: auto;
     min-height: 100svh;
     border-radius: 0;
     box-shadow: none;
   }
 
+  .auth-layout__panel,
+  .auth-layout__topnav {
+    display: none;
+  }
+
   .auth-layout__content {
+    width: 100%;
+    min-height: 100svh;
     padding: 24px 20px 32px;
+  }
+
+  .auth-layout__body {
+    width: 100%;
+  }
+
+  .auth-form {
+    padding: 0 15px;
+    box-sizing: border-box;
+  }
+
+  .auth-form--signup {
+    padding: 0 9px;
+    box-sizing: border-box;
+  }
+
+  .auth-layout__body:has(.auth-form--login) {
+    justify-content: flex-start;
+  }
+
+  .auth-layout__body:has(.auth-otp) {
+    justify-content: flex-start;
+  }
+
+  .auth-layout__body:has(.auth-signup-heading) {
+    justify-content: flex-start;
+  }
+
+  .auth-layout__body:has(.auth-form--forgot),
+  .auth-layout__body:has(.auth-form--reset) {
+    justify-content: flex-start;
+  }
+
+  .auth-form--login {
+    margin-top: 22px;
+  }
+
+  .auth-otp {
+    margin-top: 22px;
+  }
+
+  .auth-form--grid:has(.auth-signup-heading) {
+    margin-top: 22px;
+  }
+
+  .auth-form--reset {
+    margin-top: 22px;
+  }
+
+  .auth-form--forgot {
+    margin-top: 22px;
   }
 
 }

@@ -6,7 +6,6 @@ import Search from '../pages/Search/Search'
 import Product from '../pages/Product/Product'
 import Chat from '../pages/Chat/Chat'
 import Messages from '../pages/Messages/Messages'
-import Onboarding from '../pages/Onboarding/Onboarding'
 import Features from '../pages/Features/Features'
 import Pricing from '../pages/Pricing/Pricing'
 import Subscription from '../pages/Subscription/Subscription'
@@ -23,6 +22,7 @@ import RFQCheckout from '../pages/RFQ/RFQCheckout'
 import Orders from '../pages/Orders/Orders'
 import Terms from '../pages/Terms'
 import Welcome from '../pages/Welcome/Welcome'
+import Onboarding from '../pages/Onboarding/Onboarding'
 import { Favorites, ShoppingCart } from '../pages/Commerce/Commerce'
 
 // import.meta.env.BASE_URL بيجيب نفس قيمة "base" من vite.config.js تلقائياً —
@@ -31,8 +31,11 @@ import { Favorites, ShoppingCart } from '../pages/Commerce/Commerce'
 export const router = createBrowserRouter(
   [
     { path: '/', element: <Splash /> },
-    { path: '/auth', element: <Auth /> },
+    { path: '/auth', element: <Navigate to="/signup" replace /> },
+    { path: '/login', element: <Auth /> },
+    { path: '/signup', element: <Auth /> },
     { path: '/welcome', element: <Welcome /> },
+    { path: '/onboarding', element: <Onboarding /> },
     { path: '/terms', element: <Terms /> },
     { path: '/home', element: <Home /> },
     { path: '/search', element: <Search /> },
@@ -49,7 +52,6 @@ export const router = createBrowserRouter(
     { path: '/chat', element: <Chat /> },
     { path: '/messages', element: <Messages /> },
     { path: '/messages/:id', element: <Messages /> },
-    { path: '/onboarding', element: <Onboarding /> },
     { path: '/features', element: <Features /> },
     { path: '/pricing', element: <Pricing /> },
     { path: '/account/subscription', element: <Subscription /> },

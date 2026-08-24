@@ -366,7 +366,7 @@ const Home = () => {
           <a href="#products" className="home-hero__btn home-hero__btn--outline">
             <span dir="auto">تصفح المنتجات</span>
           </a>
-          <button type="button" onClick={() => navigate(isAuthenticated ? '/rfq' : '/auth')} className="home-hero__btn home-hero__btn--gold">
+          <button type="button" onClick={() => navigate(isAuthenticated ? '/rfq' : '/signup')} className="home-hero__btn home-hero__btn--gold">
             <RfqIcon />
             <span dir="auto">ابدأ طلب عرض سعر</span>
           </button>
@@ -458,7 +458,7 @@ const Home = () => {
           الأقسام) — لهيك طلعناها بره home__container بالكامل. */}
       <section className="home-promo">
         <div className="home-promo__inner">
-          <a href="/auth" className="home-promo__btn">
+          <a href="/signup" className="home-promo__btn">
             <ArrowLeftIcon color="#ffffff" size={20} />
             <span dir="auto">سجل مصنعك الآن مجاناً</span>
           </a>

@@ -73,13 +73,13 @@ export const requestLoginOtpThunk = createAsyncThunk(
 // 2) إنشاء حساب: يبعت OTP للتحقق من الرقم قبل ما ينشئ الحساب فعلياً
 export const requestRegisterOtpThunk = createAsyncThunk(
   'auth/requestRegisterOtp',
-  async ({ userName, phone, password, agreeToTerms }, { dispatch, rejectWithValue }) => {
+  async ({ userName, phone, password, passwordConfirmation, agreeToTerms }, { dispatch, rejectWithValue }) => {
     dispatch(setAuthLoading(true))
     dispatch(setAuthError(null))
     try {
       const { data } = await instance.post(
         '/v1/auth/register',
-        { user_name: userName, phone, password, agree_to_terms: agreeToTerms },
+        { user_name: userName, phone, password, password_confirmation: passwordConfirmation, agree_to_terms: agreeToTerms },
         { withCredentials: true }
       )
       return data?.data

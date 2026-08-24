@@ -187,7 +187,7 @@ const SiteHeader = ({
     setAccountOpen(false)
     setMenuOpen(false)
     dispatch(logoutThunk())
-    navigate('/auth')
+    navigate('/login')
   }
 
   // بيلغي جلستك من كل الأجهزة (متصفحات/موبايل) دفعة وحدة عبر الخادم — أي جلسة
@@ -196,7 +196,7 @@ const SiteHeader = ({
     setAccountOpen(false)
     setMenuOpen(false)
     dispatch(logoutAllThunk())
-    navigate('/auth')
+    navigate('/login')
   }
 
   // اختيار صورة للبحث بالصورة — بيحولها لـ data URI وينتقل لصفحة النتائج
@@ -493,10 +493,10 @@ const SiteHeader = ({
               </div>
             ) : (
               <>
-                <Link to="/auth" className="site-header__btn-plain" onClick={() => setMenuOpen(false)}>
+                <Link to="/login" className="site-header__btn-plain" onClick={() => setMenuOpen(false)}>
                   تسجيل الدخول
                 </Link>
-                <Link to="/auth" className="site-header__btn-primary" onClick={() => setMenuOpen(false)}>
+                <Link to="/signup" className="site-header__btn-primary" onClick={() => setMenuOpen(false)}>
                   إنشاء حساب
                 </Link>
               </>

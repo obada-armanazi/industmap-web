@@ -25,7 +25,7 @@ const Welcome = () => {
   const finish = () => {
     window.localStorage.setItem(TOUR_KEY, '1')
     const redirect = params.get('redirect')
-    navigate(redirect ? `/auth?redirect=${encodeURIComponent(redirect)}` : '/auth', { replace: true })
+    navigate(redirect ? `/signup?redirect=${encodeURIComponent(redirect)}` : '/signup', { replace: true })
   }
   const slide = slides[active]
   const SlideIcon = slide.Icon

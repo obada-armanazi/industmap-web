@@ -4,7 +4,7 @@ import './Auth/Auth.css'
 const Terms = () => (
   <main className="terms-page" dir="rtl">
     <article className="terms-page__inner">
-      <Link className="terms-page__back" to="/auth">← العودة إلى إنشاء الحساب</Link>
+      <Link className="terms-page__back" to="/signup">← العودة إلى إنشاء الحساب</Link>
       <h1>الشروط والأحكام</h1>
       <p>آخر تحديث: أغسطس 2026. باستخدامك منصة INDUSTMAP، توافق على هذه الشروط وسياسة الخصوصية الخاصة بنا.</p>
       <h2>استخدام المنصة</h2>

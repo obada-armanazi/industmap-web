@@ -36,7 +36,7 @@ export const PhoneField = ({ value, onChange, country, onCountryChange, required
 
   return (
     <label className="auth-field">
-      <span className="auth-field__label">{label}</span>
+      {label && <span className="auth-field__label">{label}</span>}
       <div className="auth-phone" dir="ltr" ref={ref}>
         <button type="button" className={`auth-phone__country ${open ? 'is-open' : ''}`} onClick={() => { setOpen((current) => !current); setSearch('') }} aria-expanded={open} aria-label="اختيار رمز الدولة">
           <img src={circleFlag(country.code)} alt="" />

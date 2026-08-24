@@ -135,13 +135,13 @@
   border-radius: 4px;
   background: var(--color-blue-1);
   color: var(--color-text-brand);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .hpc__category {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--color-text-brand);
   white-space: nowrap;
@@ -189,7 +189,7 @@
 }
 
 .hpc__meta-divider {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--color-text-brand);
 }
 
@@ -201,7 +201,7 @@
 }
 
 .hpc__meta-flag {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .hpc__rating {
@@ -233,14 +233,14 @@
 }
 
 .hpc__price {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--color-text-brand);
   white-space: nowrap;
 }
 
 .hpc__moq {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--color-text-secondary);
   white-space: nowrap;
