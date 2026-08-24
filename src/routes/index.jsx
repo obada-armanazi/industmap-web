@@ -12,6 +12,7 @@ import Pricing from '../pages/Pricing/Pricing'
 import Subscription from '../pages/Subscription/Subscription'
 import AccountSettings from '../pages/Account/AccountSettings'
 import Checkout from '../pages/Checkout/Checkout'
+import ZiinaResult from '../pages/Checkout/ZiinaResult'
 import NotFound from '../pages/NotFound'
 import RFQ from '../pages/RFQ/RFQ'
 import RFQLogistics from '../pages/RFQ/RFQLogistics'
@@ -54,6 +55,7 @@ export const router = createBrowserRouter(
     { path: '/account/subscription', element: <Subscription /> },
     { path: '/account/settings', element: <AccountSettings /> },
     { path: '/account/checkout', element: <Checkout /> },
+    { path: '/payment/ziina/:status', element: <ZiinaResult /> },
     { path: '*', element: <NotFound /> },
   ],
   { basename: import.meta.env.BASE_URL }

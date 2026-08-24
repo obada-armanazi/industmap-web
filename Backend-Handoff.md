@@ -43,7 +43,8 @@
 | Endpoint | الفرونت |
 |---|---|
 | `GET /api/industchat/checkout/config` ⇒ حسابات البنك/شام كاش + سعر صرف الليرة | `src/pages/Checkout/Checkout.jsx` — ثوابت `BANK_DETAILS`, `SHAM_ACCOUNT`, `SHAM_HOLDER` |
-| `POST /api/industchat/checkout` ⇒ `{payment_id, reference_code}` أو `{checkout_url}` لـ Stripe | نفس الملف — دالة `submit()` + `paymentRef` (حالياً عشوائي) |
+| `POST /api/industchat/checkout` ⇒ `{payment_id, reference_code}` للتحويلات اليدوية | نفس الملف — دالة `submit()` + `paymentRef` (حالياً عشوائي) |
+| `POST /api/v1/payments/ziina/payment-intent` ⇒ proxy آمن إلى Ziina وإرجاع `redirect_url` | لا يوضع Ziina Bearer token بالفرونت. يستقبل body المتوافق مع `POST https://api-v2.ziina.com/api/payment_intent`، والمبلغ بالفلس وعملة `AED` |
 | `POST /api/industchat/payments/{id}/receipt` (multipart) | نفس الملف — `receipt` state |
 | `POST /api/payments/paymera/charge` | نفس الملف — نموذج `pmForm`. ⚠️ بيانات البطاقة تمرّر للبوابة فقط، ممنوع تخزينها أو تسجيلها بالـ logs |
 | `POST /api/webhooks/stripe` | — (باك اند فقط، موثّق بمستند الدفع) |

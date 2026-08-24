@@ -1814,6 +1814,34 @@
   color: #17303a;
 }
 
+.checkout-brand-logo--ziina {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+.checkout-ziina > .checkout-brand-logo--ziina { width: 64px; height: 64px; border-radius: 16px; }
+
+.checkout-ziina {
+  padding: 28px;
+  border: 1px solid rgba(108, 60, 255, 0.2);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(108, 60, 255, 0.08), rgba(108, 60, 255, 0.02));
+  text-align: center;
+}
+
+.checkout-ziina h3 { margin: 12px 0 6px; }
+.checkout-ziina > p { margin: 0; color: var(--text-muted, #667085); }
+.checkout-ziina__amount { display: grid; gap: 4px; margin: 22px 0 14px; }
+.checkout-ziina__amount strong { color: #6c3cff; font: 800 30px/1.2 Poppins, sans-serif; }
+.checkout-ziina__amount span { color: var(--text-muted, #667085); font: 600 14px Poppins, sans-serif; }
+.checkout-ziina .checkout-ziina__notice { color: #7a5412; font-weight: 700; }
+.checkout-payment-error { margin-top: 14px !important; padding: 10px 12px; border-radius: 10px; background: #fff0f0; color: #b42318 !important; }
+.checkout-summary__ziina-total { display: grid; justify-items: end; gap: 2px; }
+.checkout-summary__ziina-total small { color: var(--text-muted, #667085); font-size: 13px; font-weight: 600; }
+.checkout-summary__usd-equivalent { margin: -4px 0 12px; color: var(--text-muted, #667085); font: 600 12px Poppins, sans-serif; text-align: center; }
+
 /* ===== الأزرار ===== */
 
 .checkout-btn {

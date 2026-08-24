@@ -9,11 +9,12 @@ import { useAiSettings } from '../../hooks/useAiSettings'
 import shamCashLogo from '../../assets/logo/sham-cash.jpg'
 import paymeraLogo from '../../assets/logo/paymera-logo.jpg'
 import industPayLogo from '../../assets/logo/industPay.png'
-import stripeLogo from '../../assets/logo/stripe-logo.jpeg'
+import ziinaLogo from '../../assets/logo/ziina-logo.png'
 import shamCashQR from '../../assets/payment-photos/sham-cash.jpeg'
 import './Checkout.css'
 import { selectUser } from '../../store/selectors/authSelector'
 import { PHONE_COUNTRIES, formatNationalPhone } from '../../utils/phoneCountries'
+import { createZiinaPaymentIntent } from '../../services/ziina'
 
 /**
  * صفحة الدفع — خطوتين:
@@ -88,7 +89,7 @@ const IndustPayIcon = () => <img src={industPayLogo} alt="IndustPay" className="
 
 const PaymeraIcon = () => <img src={paymeraLogo} alt="Paymera" className="checkout-brand-logo checkout-brand-logo--paymera" />
 
-const CardIcon = () => <img src={stripeLogo} alt="Stripe" className="checkout-brand-logo checkout-brand-logo--stripe" />
+const ZiinaIcon = () => <img src={ziinaLogo} alt="Ziina" className="checkout-brand-logo checkout-brand-logo--ziina" />
 
 const UploadIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -298,7 +299,7 @@ const METHODS = [
   { id: 'sham', label: 'شام كاش', hint: 'تحويل فوري عبر المحفظة', Icon: ShamCashIcon },
   { id: 'paymera', label: 'Paymera', hint: 'بطاقة بنكية سورية — دفع فوري داخل سوريا', Icon: PaymeraIcon, badge: 'قريباً', disabled: true },
   { id: 'industpay', label: 'IndustPay', hint: 'ادفع مباشرة من رصيد محفظتك بالمنصة', Icon: IndustPayIcon, badge: 'قريباً', disabled: true },
-  { id: 'card', label: 'بطاقة ائتمانية', hint: 'دفع آمن عبر Stripe', Icon: CardIcon, badge: 'قريباً', disabled: true },
+  { id: 'ziina', label: 'Ziina', hint: 'دفع آمن بالدرهم الإماراتي', Icon: ZiinaIcon },
 ]
 
 /**
@@ -325,7 +326,8 @@ const detectWallets = () => {
 const DEMO_WALLET_BALANCE = 135.5
 const TAX_RATE = 0.07
 const PLATFORM_SERVICE_FEE = 100
-const PAYMENT_FEE_RATES = { bank: 0, sham: 0.01, paymera: 0.025, industpay: 0, card: 0.035 }
+const PAYMENT_FEE_RATES = { bank: 0, sham: 0.01, paymera: 0.025, industpay: 0, ziina: 0.0275 }
+const USD_TO_AED_RATE = 3.6725
 
 const formatMoney = (amount) =>
   Math.round(Number(amount) || 0).toLocaleString('en-US', {
@@ -375,6 +377,7 @@ const Checkout = () => {
   const [receipt, setReceipt] = useState(null)
   const [copied, setCopied] = useState(null)
   const [submitted, setSubmitted] = useState(false)
+  const [paymentError, setPaymentError] = useState('')
   // شاشة التحميل بين الدفع وصفحة الإيصال
   const [finalizing, setFinalizing] = useState(false)
   const [finalStep, setFinalStep] = useState(0)
@@ -538,8 +541,10 @@ const Checkout = () => {
     const tax = Math.round(taxableAmount - taxableAmount / (1 + TAX_RATE))
     const baseAmount = subscriptionTotal - serviceFee - tax
     const paymentRate = PAYMENT_FEE_RATES[method] ?? 0
-    const paymentFee = 0
-    return { subtotal, saved, subscriptionTotal, baseAmount, tax, serviceFee, paymentRate, paymentFee, total: Math.round(subscriptionTotal) }
+    const paymentFee = method === 'ziina' ? subscriptionTotal * paymentRate : 0
+    const total = subscriptionTotal + paymentFee
+    const totalAed = total * USD_TO_AED_RATE
+    return { subtotal, saved, subscriptionTotal, baseAmount, tax, serviceFee, paymentRate, paymentFee, total, totalAed }
   }, [plan, billing, isPlatformCheckout, method])
 
   const copy = async (value, key) => {
@@ -598,8 +603,55 @@ const Checkout = () => {
     )
   }
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
+    setPaymentError('')
+
+    if (method === 'ziina') {
+      if (payState === 'processing') return
+      setPayState('processing')
+      try {
+        const checkoutPath = `${isPlatformCheckout ? '?type=platform&' : '?'}plan=${encodeURIComponent(plan.id)}&billing=${encodeURIComponent(billing)}`
+        const resultUrl = (status) => {
+          const url = new URL(`${import.meta.env.BASE_URL}payment/ziina/${status}`, window.location.origin)
+          url.searchParams.set('checkout', `/account/checkout${checkoutPath}`)
+          return url
+        }
+        const successUrl = resultUrl('success')
+        sessionStorage.setItem('ziina_pending_invoice', JSON.stringify({
+          customerName: billTo.fullName,
+          company: billTo.company,
+          email: billTo.email,
+          phone: formattedPhone,
+          address: [billTo.address, billTo.city, billTo.country].filter(Boolean).join('، '),
+          subscriptionName,
+          billingLabel,
+          subtotalUsd: totals.subscriptionTotal,
+          ziinaFeeUsd: totals.paymentFee,
+          totalUsd: totals.total,
+          totalAed: totals.totalAed,
+          createdAt: new Date().toISOString(),
+        }))
+        const intent = await createZiinaPaymentIntent({
+          amount: Math.round(totals.totalAed * 100),
+          currency_code: 'AED',
+          message: subscriptionName,
+          success_url: `${successUrl.toString()}&payment_intent_id={PAYMENT_INTENT_ID}`,
+          cancel_url: resultUrl('cancelled').toString(),
+          failure_url: resultUrl('failed').toString(),
+          test: import.meta.env.VITE_ZIINA_TEST_MODE !== 'false',
+          expiry: String(Date.now() + 30 * 60 * 1000),
+          allow_tips: false,
+        })
+        if (!intent?.redirect_url) throw new Error('لم يرجع رابط الدفع من Ziina.')
+        window.location.assign(intent.redirect_url)
+      } catch (error) {
+        const apiMessage = error.response?.data?.message || error.response?.data?.error || error.message
+        setPaymentError(typeof apiMessage === 'string' ? apiMessage : 'تعذّر إنشاء عملية الدفع عبر Ziina. حاول مرة ثانية.')
+        setPayState('idle')
+      }
+      return
+    }
 
     // الدفع بالبطاقة أو Paymera — نفس حالات الأنيميشن (Demo)
     if (method === 'card' || method === 'paymera') {
@@ -1141,15 +1193,13 @@ td:last-child{font-weight:700}
                             {m.badge && <span className={`checkout-method__badge ${m.disabled ? 'checkout-method__badge--soon' : ''}`}>{m.badge}</span>}
                           </strong>
                           <small>{m.hint}</small>
-                          {m.id === 'card' && (
+                          {m.id === 'ziina' && (
                             <span className="checkout-method__brands">
                               <span className="checkout-brand"><VisaLogo /></span>
                               <span className="checkout-brand"><MastercardLogo /></span>
                               <span className="checkout-brand"><AmexLogo /></span>
-                              <span className="checkout-brand"><UnionPayLogo /></span>
                               <span className="checkout-brand"><ApplePayLogo /></span>
                               <span className="checkout-brand"><GooglePayLogo /></span>
-                              <span className="checkout-brand"><SamsungPayLogo /></span>
                             </span>
                           )}
                         </span>
@@ -1167,7 +1217,7 @@ td:last-child{font-weight:700}
                 <div className="checkout-card__head">
                   <h2 className="checkout-card__title">
                     <span className="checkout-card__step">3</span>
-                    {method === 'card' ? 'بيانات البطاقة' : method === 'industpay' ? 'الدفع من المحفظة' : 'تفاصيل التحويل'}
+                    {method === 'ziina' ? 'الدفع عبر Ziina' : method === 'card' ? 'بيانات البطاقة' : method === 'industpay' ? 'الدفع من المحفظة' : 'تفاصيل التحويل'}
                   </h2>
                   {!busy && (
                     <button type="button" className="checkout-back" onClick={() => setStep(1)}>
@@ -1272,6 +1322,20 @@ td:last-child{font-weight:700}
                         <ShieldIcon /> نموذج تجريبي — بالإطلاق الدفع بيتم بصفحة Stripe الآمنة وما منخزّن أي بيانات بطاقة
                       </span>
                     )}
+                  </div>
+                )}
+
+                {method === 'ziina' && (
+                  <div className="checkout-ziina">
+                    <ZiinaIcon />
+                    <h3>الدفع الآمن عبر Ziina</h3>
+                    <p>عند التأكيد سيتم تحويلك إلى صفحة Ziina لإتمام الدفع.</p>
+                    <div className="checkout-ziina__amount">
+                      <strong>{totals.totalAed.toFixed(2)} د.إ</strong>
+                      <span>ما يعادل ${totals.total.toFixed(2)}</span>
+                    </div>
+                    <p className="checkout-ziina__notice">بوابة الدفع متاحة حالياً بالدرهم الإماراتي فقط.</p>
+                    {paymentError && <p className="checkout-payment-error" role="alert">{paymentError}</p>}
                   </div>
                 )}
 
@@ -1470,10 +1534,14 @@ td:last-child{font-weight:700}
                   <p className="checkout-summary__tagline">{plan.tagline}</p>
 
                   <div className="checkout-summary__price">
-                    <span className="checkout-summary__cur">$</span>
-                    <AnimatedAmount value={totals.total} className="checkout-summary__num" />
+                    <span className="checkout-summary__cur">{method === 'ziina' ? 'د.إ' : '$'}</span>
+                    {method === 'ziina'
+                      ? <span className="checkout-summary__num">{totals.totalAed.toFixed(2)}</span>
+                      : <AnimatedAmount value={totals.total} className="checkout-summary__num" />}
                     <span className="checkout-summary__period">{billing === 'monthly' ? '/شهرياً' : '/سنوياً'}</span>
                   </div>
+
+                  {method === 'ziina' && <p className="checkout-summary__usd-equivalent">${totals.total.toFixed(2)} شامل رسوم Ziina</p>}
 
                   {isPlatformCheckout && totals.saved > 0 && (
                     <p className="checkout-summary__offer">
@@ -1548,7 +1616,7 @@ td:last-child{font-weight:700}
                 )}
                 <div className="checkout-cost-breakdown__row">
                   <span>رسوم {METHODS.find((item) => item.id === method)?.label}</span>
-                  <strong>مشمولة ضمن السعر</strong>
+                  <strong>{method === 'ziina' ? `$${totals.paymentFee.toFixed(2)} (2.75%)` : 'مشمولة ضمن السعر'}</strong>
                 </div>
                 {totals.saved > 0 && (
                   <div className="checkout-cost-breakdown__row is-discount">
@@ -1556,14 +1624,19 @@ td:last-child{font-weight:700}
                     <strong>−${formatMoney(totals.saved)}</strong>
                   </div>
                 )}
-                <p>السعر المعروض نهائي ويشمل الضريبة ورسوم الخدمة ورسوم طريقة الدفع؛ لا تُضاف أي مبالغ عند التأكيد.</p>
+                <p>{method === 'ziina' ? 'بوابة الدفع متاحة حالياً بالدرهم الإماراتي فقط، ويشمل الإجمالي رسوم Ziina.' : 'السعر المعروض نهائي ويشمل الضريبة ورسوم الخدمة ورسوم طريقة الدفع؛ لا تُضاف أي مبالغ عند التأكيد.'}</p>
               </div>
 
               <span className="checkout-summary__divider" />
 
               <div className="checkout-summary__total">
                 <span>الإجمالي</span>
-                <strong>${totals.total}</strong>
+                {method === 'ziina' ? (
+                  <strong className="checkout-summary__ziina-total">
+                    <span>{totals.totalAed.toFixed(2)} د.إ</span>
+                    <small>${totals.total.toFixed(2)}</small>
+                  </strong>
+                ) : <strong>${formatMoney(totals.total)}</strong>}
               </div>
 
               <button
@@ -1576,7 +1649,7 @@ td:last-child{font-weight:700}
                   (step === 2 && method === 'paymera' && !pmValid)
                 }
               >
-                {step === 1 ? 'التالي' : payState === 'processing' ? 'جاري المعالجة...' : 'تأكيد الاشتراك'}
+                {step === 1 ? 'التالي' : payState === 'processing' ? 'جاري التحويل إلى Ziina...' : method === 'ziina' ? 'الدفع عبر Ziina' : 'تأكيد الاشتراك'}
               </button>
 
               <span className="checkout-secure checkout-secure--center">
