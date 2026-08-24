@@ -120,7 +120,7 @@ const Features = () => {
           يعملّك ياه.
         </p>
         <div className="feat__cta">
-          <button type="button" className="feat__btn feat__btn--primary" onClick={() => navigate('/onboarding')}>
+          <button type="button" className="feat__btn feat__btn--primary" onClick={() => navigate('/chat')}>
             جرّبه الآن
           </button>
           <button type="button" className="feat__btn" onClick={() => navigate('/account/subscription')}>
@@ -166,7 +166,7 @@ const Features = () => {
         <p className="feat__lead">أمثلة حقيقية على أسئلة بيجاوب عليها بالأرقام</p>
         <div className="feat__examples">
           {EXAMPLES.map((e) => (
-            <button type="button" key={e} className="feat__ex" onClick={() => navigate('/onboarding')}>
+            <button type="button" key={e} className="feat__ex" onClick={() => navigate('/chat')}>
               <CheckIcon size={14} />
               {e}
             </button>
@@ -178,7 +178,7 @@ const Features = () => {
       <section className="feat__final">
         <h2>جاهز تجرّب؟</h2>
         <p>ابدأ مجاناً — بدون بطاقة، وبدقيقتين بتكون شايف أول تحليل لأعمالك.</p>
-        <button type="button" className="feat__btn feat__btn--gold" onClick={() => navigate('/onboarding')}>
+        <button type="button" className="feat__btn feat__btn--gold" onClick={() => navigate('/chat')}>
           ابدأ الآن مجاناً
         </button>
       </section>

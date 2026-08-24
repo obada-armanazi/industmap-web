@@ -75,7 +75,7 @@ instance.interceptors.response.use(
         // فشل تجديد التوكن (مافي كوكي صالح ولا refresh_token محلي) — الجلسة انتهت فعلاً
       }
       clearSession()
-      window.location.href = '/auth'
+      window.location.href = '/login'
       return Promise.reject(error)
     }
 

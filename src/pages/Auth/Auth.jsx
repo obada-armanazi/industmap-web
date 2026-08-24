@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import AuthLayout from './AuthLayout'
 import signUpImage from '../../assets/web-photos/signUp.png'
@@ -42,7 +42,7 @@ const Field = ({ label, className = '', type = 'text', passwordRules = false, va
   ]
   return (
     <label className={`auth-field ${className}`}>
-      <span className="auth-field__label">{label}</span>
+      {label && <span className="auth-field__label">{label}</span>}
       <span className="auth-field__control">
         <input className="auth-field__input" type={isPassword && isVisible ? 'text' : type} value={value} onFocus={(event) => { setIsFocused(true); onFocus?.(event) }} onBlur={(event) => { setIsFocused(false); onBlur?.(event) }} {...rest} />
         {isPassword && <button type="button" className="auth-field__visibility" aria-label={isVisible ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'} onClick={() => setIsVisible((visible) => !visible)}>
@@ -62,7 +62,7 @@ const Field = ({ label, className = '', type = 'text', passwordRules = false, va
 const SocialLogin = () => (
   <div className="auth-social">
     <div className="auth-social__divider">
-      <span>أو تابع عن طريق</span>
+      <span>أو</span>
     </div>
     <div className="auth-social__row">
       <button type="button" className="auth-social__btn" aria-label="الدخول عبر جوجل">
@@ -105,7 +105,9 @@ const TopNav = ({ mode, onSwitch }) => (
  */
 const Auth = () => {
   const [params, setParams] = useSearchParams()
-  const initialMode = VALID_MODES.includes(params.get('mode')) ? params.get('mode') : 'signup'
+  const location = useLocation()
+  const pathMode = location.pathname === '/login' ? 'login' : location.pathname === '/signup' ? 'signup' : null
+  const initialMode = pathMode || (VALID_MODES.includes(params.get('mode')) ? params.get('mode') : 'signup')
   const [mode, setModeState] = useState(initialMode)
   const [facilityName, setFacilityName] = useState('')
   const [phone, setPhone] = useState('')
@@ -151,6 +153,11 @@ const Auth = () => {
   // تعيين كلمة مرور جديدة، تم التغيير بنجاح) قابلة للفتح مباشرة برابط، مش بس عن طريق الضغط جوا الصفحة.
   const setMode = (next) => {
     setModeState(next)
+    if (next === 'login' || next === 'signup') {
+      const query = requestedRedirect ? `?redirect=${encodeURIComponent(requestedRedirect)}` : ''
+      navigate(`/${next}${query}`, { replace: true })
+      return
+    }
     const nextParams = next === 'signup' ? {} : { mode: next }
     if (requestedRedirect) nextParams.redirect = requestedRedirect
     setParams(nextParams, { replace: true })
@@ -182,7 +189,7 @@ const Auth = () => {
     try {
       const payload =
         source === 'signup'
-          ? await dispatch(requestRegisterOtpThunk({ userName: facilityName.trim(), phone: apiPhone, password, agreeToTerms: acceptedTerms })).unwrap()
+          ? await dispatch(requestRegisterOtpThunk({ userName: facilityName.trim(), phone: apiPhone, password, passwordConfirmation: confirmPassword, agreeToTerms: acceptedTerms })).unwrap()
           : await dispatch(requestLoginOtpThunk({ phone: apiPhone, password })).unwrap()
       setOtp('')
       setOtpStatus('idle')
@@ -303,13 +310,19 @@ const Auth = () => {
   return (
     <AuthLayout topNav={<TopNav mode={mode} onSwitch={setMode} />} video={signUpImage}>
       {mode === 'signup' && (
-        <form className="auth-form auth-form--grid" onSubmit={(event) => beginPhoneVerification(event, 'signup')}>
-          <h1 className="auth-heading auth-heading--gradient">أنشئ حسابك الصناعي</h1>
+        <form className="auth-form auth-form--grid auth-form--signup" onSubmit={(event) => beginPhoneVerification(event, 'signup')}>
+          <div className="auth-login-heading auth-signup-heading">
+            <button type="button" className="auth-login-support" aria-label="الدعم" onClick={() => navigate('/home')}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1" /><path d="M4 13h2v5H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2ZM20 13h-2v5h2a2 2 0 0 0 2-2v-1a2 2 0 0 0-2-2ZM18 18c0 1.1-.9 2-2 2h-2" /></svg>
+            </button>
+            <button type="button" className="auth-login-back" aria-label="العودة" onClick={() => navigate('/home')}><span aria-hidden="true" /></button>
+            <h1 className="auth-heading auth-heading--gradient">أنشئ حسابك الصناعي</h1>
+          </div>
           <p className="auth-subtext">ابدأ بخطوة واحدة، ثم أكّد رقم هاتفك لحماية حسابك.</p>
-          <Field label="الاسم الكامل" placeholder="مثال: أحمد محمد" value={facilityName} onChange={(event) => setFacilityName(event.target.value)} required />
-          <PhoneField value={phone} onChange={setPhone} country={phoneCountry} onCountryChange={setPhoneCountry} required />
-          <Field className="auth-field--full" label="كلمة المرور" type="password" passwordRules placeholder="8 أحرف على الأقل" value={password} onChange={(event) => setPassword(event.target.value)} required />
-          <Field className="auth-field--full" label="تأكيد كلمة المرور" type="password" placeholder="أعد كتابة كلمة المرور" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
+          <Field label="" placeholder="الاسم الكامل" value={facilityName} onChange={(event) => setFacilityName(event.target.value)} required />
+          <PhoneField label="" value={phone} onChange={setPhone} country={phoneCountry} onCountryChange={setPhoneCountry} required />
+          <Field className="auth-field--full" label="" type="password" passwordRules placeholder="كلمة المرور" value={password} onChange={(event) => setPassword(event.target.value)} required />
+          <Field className="auth-field--full" label="" type="password" placeholder="تأكيد كلمة المرور" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
           <label className="auth-checkbox auth-checkbox--terms">
             <input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} />
             <span>أوافق على <Link to="/terms">الشروط والأحكام</Link> وسياسة الخصوصية.</span>
@@ -318,24 +331,26 @@ const Auth = () => {
           <button type="submit" className="auth-btn auth-btn--full" disabled={authLoading}><span>{authLoading ? 'جارٍ الإرسال...' : 'إنشاء حساب'}</span>{!authLoading && <ArrowIcon />}</button>
           <div className="auth-form__footer">
             <p className="auth-footnote">لديك حساب بالفعل؟ <button type="button" className="auth-link auth-link--inline" onClick={() => setMode('login')}>تسجيل الدخول</button></p>
-            <Link to="/home" className="auth-guest-link">متابعة كزائر</Link>
           </div>
         </form>
       )}
 
       {mode === 'login' && (
-        <form className="auth-form" onSubmit={(event) => beginPhoneVerification(event, 'login')}>
-          <h1 className="auth-heading auth-heading--gradient auth-heading--lg">تسجيل الدخول</h1>
-          <p className="auth-subtext">أدخل رقم هاتفك وكلمة المرور، ثم أكّد هويتك برمز تحقق سريع.</p>
-          <PhoneField value={phone} onChange={setPhone} country={phoneCountry} onCountryChange={setPhoneCountry} required />
-          <Field label="كلمة المرور" type="password" placeholder="أدخل كلمة المرور" value={password} onChange={(event) => setPassword(event.target.value)} required />
-          <div className="auth-row"><label className="auth-checkbox"><input type="checkbox" /><span>تذكرني على هذا الجهاز</span></label><button type="button" className="auth-link auth-link--muted" onClick={() => setMode('forgot')}>نسيت كلمة المرور؟</button></div>
-          {authError && <p className="auth-field-error">{authError}</p>}
-          <button type="submit" className="auth-btn auth-btn--full" disabled={authLoading}><span>{authLoading ? 'جارٍ التحقق...' : 'متابعة'}</span>{!authLoading && <ArrowIcon />}</button>
-          <div className="auth-form__footer">
-            <p className="auth-footnote">ليس لديك حساب؟ <button type="button" className="auth-link auth-link--inline" onClick={() => setMode('signup')}>إنشاء حساب جديد</button></p>
-            <Link to="/home" className="auth-guest-link">متابعة كزائر</Link>
+        <form className="auth-form auth-form--login" onSubmit={(event) => beginPhoneVerification(event, 'login')}>
+          <div className="auth-login-heading">
+            <button type="button" className="auth-login-support" aria-label="الدعم" onClick={() => navigate('/home')}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1" /><path d="M4 13h2v5H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2ZM20 13h-2v5h2a2 2 0 0 0 2-2v-1a2 2 0 0 0-2-2ZM18 18c0 1.1-.9 2-2 2h-2" /></svg>
+            </button>
+            <button type="button" className="auth-login-back" aria-label="العودة" onClick={() => navigate('/home')}><span aria-hidden="true" /></button>
+            <h1 className="auth-heading auth-heading--gradient auth-heading--lg">تسجيل الدخول</h1>
           </div>
+          <PhoneField label="" value={phone} onChange={setPhone} country={phoneCountry} onCountryChange={setPhoneCountry} required />
+          <Field label="" type="password" placeholder="إدخال كلمة المرور" value={password} onChange={(event) => setPassword(event.target.value)} required />
+          <button type="button" className="auth-link auth-link--muted auth-login-forgot" onClick={() => setMode('forgot')}>هل نسيت كلمة المرور؟</button>
+          {authError && <p className="auth-field-error">{authError}</p>}
+          <button type="submit" className="auth-btn auth-btn--full" disabled={authLoading}><span>{authLoading ? 'جارٍ التحقق...' : 'متابعة'}</span></button>
+          <p className="auth-footnote auth-login-signup">ليس لديك حساب؟ <button type="button" className="auth-link auth-link--inline" onClick={() => setMode('signup')}>إنشاء حساب</button></p>
+          <SocialLogin />
         </form>
       )}
 
@@ -370,7 +385,7 @@ const Auth = () => {
       )}
 
       {mode === 'forgot' && (
-        <form className="auth-form" onSubmit={sendResetOtp}>
+        <form className="auth-form auth-form--forgot" onSubmit={sendResetOtp}>
           <h1 className="auth-heading auth-heading--gradient auth-heading--lg">استعادة كلمة المرور</h1>
           <p className="auth-subtext">أدخل رقم هاتفك المسجّل، وسنرسل لك رمز تحقق عبر واتساب لإعادة تعيين كلمة المرور</p>
           <PhoneField
@@ -395,7 +410,7 @@ const Auth = () => {
       )}
 
       {mode === 'reset' && (
-        <form className="auth-form" onSubmit={submitNewPassword}>
+        <form className="auth-form auth-form--reset" onSubmit={submitNewPassword}>
           <h1 className="auth-heading auth-heading--gradient auth-heading--lg">تعيين كلمة مرور جديدة</h1>
           <p className="auth-subtext">يرجى إدخال كلمة المرور الجديدة وتأكيدها لضمان أمان حسابك</p>
           <Field

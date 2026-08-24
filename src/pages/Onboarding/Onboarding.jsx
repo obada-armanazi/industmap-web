@@ -8,19 +8,6 @@ import { selectUser } from '../../store/selectors/authSelector'
 import brandIcon from '../../assets/logo/icon.png'
 import './Onboarding.css'
 
-/**
- * أونبوردنغ IndustChat — بيظهر للمستخدم غير المسجّل قبل ما يفوت على الشات.
- *
- * الخطوات: ترحيب → طبيعة الحساب → تخصيص → الشات
- * الاسم يُؤخذ مباشرة من حساب المنصة نفسه (نفس حساب تسجيل الدخول) —
- * ما في خطوة إدخال اسم منفصلة، وما في هوية مختلفة خاصة بالـ AI.
- *
- * ⚠️ Demo: التفضيلات بتتخزّن بالذاكرة وبتنمرّر للشات عبر state.
- * بالإطلاق: POST /api/industchat/onboarding (أو تُحفظ بملف المستخدم بعد التسجيل).
- */
-
-/* ===== أيقونات الخطوات ===== */
-
 const AdminIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
     <path d="M15 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 3 18.5V20" />
@@ -77,24 +64,18 @@ const Onboarding = () => {
   const { update } = useAiSettings()
   const platformUser = useSelector(selectUser)
   const name = platformUser?.name?.trim() || ''
-  const [step, setStep] = useState(0) // 0 ترحيب · 1 الدور · 2 التخصيص
-
+  const [step, setStep] = useState(0)
   const [role, setRole] = useState('factory')
   const [sector, setSector] = useState(SECTORS[0])
   const [focus, setFocus] = useState(['perf', 'cost'])
   const [source, setSource] = useState('industmap')
 
-  const toggleFocus = (id) =>
-    setFocus((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
-
-  const go = (n) => {
-    setStep(n)
+  const toggleFocus = (id) => setFocus((previous) => (previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id]))
+  const go = (nextStep) => {
+    setStep(nextStep)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-
   const finish = () => {
-    // يحفظ التفضيلات بإعدادات الـ AI فوراً — الشات بيقرأ منها.
-    // الاسم والصورة ما بتتخزّن هون؛ الشات بياخدهم مباشرة من حساب المنصة.
     update({ role, sector, focus })
     try {
       localStorage.setItem(ONBOARDING_KEY, '1')
@@ -106,166 +87,36 @@ const Onboarding = () => {
 
   return (
     <div className="onb" dir="rtl">
-      {/* شعار ثابت */}
-      <div className="onb__brand">
-        <div className="onb__brand-t">
-          <b>INDUSTMAP</b>
-          <span>IndustChat</span>
-        </div>
-        <img src={brandIcon} alt="" />
-      </div>
-
-      {/* مؤشر الخطوات (يختفي بشاشة الترحيب) */}
-      {step > 0 && (
-        <div className="onb__dots" aria-hidden="true">
-          {[1, 2].map((n) => (
-            <span key={n} className={n === step ? 'is-on' : n < step ? 'is-done' : ''} />
-          ))}
-        </div>
-      )}
+      <div className="onb__brand"><div className="onb__brand-t"><b>INDUSTMAP</b><span>IndustChat</span></div><img src={brandIcon} alt="" /></div>
+      {step > 0 && <div className="onb__dots" aria-hidden="true">{[1, 2].map((number) => <span key={number} className={number === step ? 'is-on' : number < step ? 'is-done' : ''} />)}</div>}
 
       <main className="onb__main">
-        {/* ===== 0) ترحيب ===== */}
         {step === 0 && (
           <section className="onb__step onb__welcome">
-            <div className="onb__hero-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z" />
-                <path d="M7.5 13.2 10 10.5l2.2 2 3.8-4.4" />
-                <path d="M14 8h2.2v2.2" />
-              </svg>
-              <SparkleIcon size={15} className="onb__hero-sparkle" />
-            </div>
-
-            <h1>
-              مرحباً بك في IndustChat، مساعدك الذكي
-              <br />
-              لتحليل أعمالك الصناعية
-            </h1>
-            <p className="onb__lead">
-              يحلل بيانات المبيعات، المخزون، الموردين، والطلبات — ويقدّم رؤى واضحة تساعدك على اتخاذ قرارات
-              مبنية على البيانات.
-            </p>
-
-            <div className="onb__cta">
-              <button type="button" className="onb__btn onb__btn--primary" onClick={() => go(1)}>
-                بدء المحادثة
-              </button>
-              <button type="button" className="onb__btn" onClick={() => navigate('/features')}>
-                استكشاف المزايا
-              </button>
-            </div>
-
-            <div className="onb__trust">
-              <span>تحليلات تعتمد على بيانات أعمالك</span>
-              <span>نتائج مبنية على البيانات المتاحة</span>
-              <span>وصول آمن وفق صلاحيات المستخدم</span>
-            </div>
+            <div className="onb__hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z" /><path d="M7.5 13.2 10 10.5l2.2 2 3.8-4.4" /><path d="M14 8h2.2v2.2" /></svg><SparkleIcon size={15} className="onb__hero-sparkle" /></div>
+            <h1>مرحباً بك في IndustChat، مساعدك الذكي<br />لتحليل أعمالك الصناعية</h1>
+            <p className="onb__lead">يحلل بيانات المبيعات، المخزون، الموردين، والطلبات — ويقدّم رؤى واضحة تساعدك على اتخاذ قرارات مبنية على البيانات.</p>
+            <div className="onb__cta"><button type="button" className="onb__btn onb__btn--primary" onClick={() => go(1)}>بدء المحادثة</button><button type="button" className="onb__btn" onClick={() => navigate('/features')}>استكشاف المزايا</button></div>
+            <div className="onb__trust"><span>تحليلات تعتمد على بيانات أعمالك</span><span>نتائج مبنية على البيانات المتاحة</span><span>وصول آمن وفق صلاحيات المستخدم</span></div>
           </section>
         )}
 
-        {/* ===== 1) طبيعة الحساب ===== */}
         {step === 1 && (
           <section className="onb__step">
             <h2>{name ? `تشرفنا ${name} — حدد طبيعة حسابك` : 'حدد طبيعة حسابك'}</h2>
-            <p className="onb__sub">
-              بيساعدنا ذلك على تخصيص التحليلات والاقتراحات بما يتوافق مع طبيعة أعمالك.
-            </p>
-
-            <div className="onb__roles">
-              {ROLES.map((r) => (
-                <button
-                  type="button"
-                  key={r.id}
-                  className={`onb__role ${role === r.id ? 'is-on' : ''}`}
-                  onClick={() => setRole(r.id)}
-                >
-                  <span className="onb__role-ic">
-                    <r.Icon />
-                  </span>
-                  <b>{r.label}</b>
-                  <small>{r.desc}</small>
-                  <span className="onb__role-pick">{role === r.id ? 'محدد' : 'اختيار'}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="onb__nav">
-              <button type="button" className="onb__link" onClick={() => go(0)}>
-                رجوع
-              </button>
-              <button type="button" className="onb__btn onb__btn--primary" onClick={() => go(2)}>
-                التالي
-              </button>
-            </div>
+            <p className="onb__sub">بيساعدنا ذلك على تخصيص التحليلات والاقتراحات بما يتوافق مع طبيعة أعمالك.</p>
+            <div className="onb__roles">{ROLES.map((item) => <button type="button" key={item.id} className={`onb__role ${role === item.id ? 'is-on' : ''}`} onClick={() => setRole(item.id)}><span className="onb__role-ic"><item.Icon /></span><b>{item.label}</b><small>{item.desc}</small><span className="onb__role-pick">{role === item.id ? 'محدد' : 'اختيار'}</span></button>)}</div>
+            <div className="onb__nav"><button type="button" className="onb__link" onClick={() => go(0)}>رجوع</button><button type="button" className="onb__btn onb__btn--primary" onClick={() => go(2)}>التالي</button></div>
           </section>
         )}
 
-        {/* ===== 2) التخصيص ===== */}
         {step === 2 && (
           <section className="onb__step onb__wide">
-            <h2>لنخصص IndustChat بما يناسب احتياجاتك</h2>
-            <p className="onb__sub">ساعدنا في إعداد تجربة تناسب طبيعة أعمالك وأولوياتك.</p>
-
-            <div className="onb__field">
-              <span className="onb__label">حدد القطاع الصناعي</span>
-              <div className="onb__chips">
-                {SECTORS.map((s) => (
-                  <button
-                    type="button"
-                    key={s}
-                    className={`onb__chip ${sector === s ? 'is-on' : ''}`}
-                    onClick={() => setSector(s)}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="onb__field">
-              <span className="onb__label">اختر المجالات التي ترغب أن يركز عليها IndustChat</span>
-              <div className="onb__checks">
-                {FOCUS.map((f) => (
-                  <button
-                    type="button"
-                    key={f.id}
-                    className={`onb__check ${focus.includes(f.id) ? 'is-on' : ''}`}
-                    onClick={() => toggleFocus(f.id)}
-                  >
-                    <span className="onb__box">{focus.includes(f.id) && <CheckIcon size={12} />}</span>
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="onb__field">
-              <span className="onb__label">حدد مصادر البيانات التي سيعتمد عليها IndustChat في التحليل</span>
-              <div className="onb__sources">
-                {SOURCES.map((s) => (
-                  <button
-                    type="button"
-                    key={s.id}
-                    className={`onb__source ${source === s.id ? 'is-on' : ''}`}
-                    onClick={() => setSource(s.id)}
-                  >
-                    <b>{s.label}</b>
-                    <small>{s.desc}</small>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="onb__nav">
-              <button type="button" className="onb__link" onClick={() => go(1)}>
-                رجوع
-              </button>
-              <button type="button" className="onb__btn onb__btn--primary" onClick={finish}>
-                بدء استخدام IndustChat
-                <ArrowLeftIcon size={16} />
-              </button>
-            </div>
+            <h2>لنخصص IndustChat بما يناسب احتياجاتك</h2><p className="onb__sub">ساعدنا في إعداد تجربة تناسب طبيعة أعمالك وأولوياتك.</p>
+            <div className="onb__field"><span className="onb__label">حدد القطاع الصناعي</span><div className="onb__chips">{SECTORS.map((item) => <button type="button" key={item} className={`onb__chip ${sector === item ? 'is-on' : ''}`} onClick={() => setSector(item)}>{item}</button>)}</div></div>
+            <div className="onb__field"><span className="onb__label">اختر المجالات التي ترغب أن يركز عليها IndustChat</span><div className="onb__checks">{FOCUS.map((item) => <button type="button" key={item.id} className={`onb__check ${focus.includes(item.id) ? 'is-on' : ''}`} onClick={() => toggleFocus(item.id)}><span className="onb__box">{focus.includes(item.id) && <CheckIcon size={12} />}</span>{item.label}</button>)}</div></div>
+            <div className="onb__field"><span className="onb__label">حدد مصادر البيانات التي سيعتمد عليها IndustChat في التحليل</span><div className="onb__sources">{SOURCES.map((item) => <button type="button" key={item.id} className={`onb__source ${source === item.id ? 'is-on' : ''}`} onClick={() => setSource(item.id)}><b>{item.label}</b><small>{item.desc}</small></button>)}</div></div>
+            <div className="onb__nav"><button type="button" className="onb__link" onClick={() => go(1)}>رجوع</button><button type="button" className="onb__btn onb__btn--primary" onClick={finish}>بدء استخدام IndustChat<ArrowLeftIcon size={16} /></button></div>
           </section>
         )}
       </main>

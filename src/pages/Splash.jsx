@@ -17,7 +17,7 @@ const Splash = ({ redirectTo, autoRedirect = true }) => {
   useEffect(() => {
     const hasSession = Boolean(window.localStorage.getItem('token'))
     const hasSeenTour = window.localStorage.getItem(PLATFORM_TOUR_KEY) === '1'
-    const destination = redirectTo || (hasSession ? '/home' : hasSeenTour ? '/auth' : '/welcome')
+    const destination = redirectTo || (hasSession ? '/home' : hasSeenTour ? '/login' : '/welcome')
     const t1 = setTimeout(() => setPhase(1), 20)
     const t2 = setTimeout(() => setPhase(2), 90)
     const t3 = autoRedirect ? setTimeout(() => navigate(destination, { replace: true }), 420) : null
