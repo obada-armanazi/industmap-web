@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>باقات عضوية المنصة — Industmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --t1: #123f4c;
+    --t2: #1c5d70;
+    --t3: #2a7f96;
+    --gold: #d6c748;
+    --gold2: #b8a938;
+    --sans: 'Rubik', 'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #eef4f7;
+    color: #17303a;
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button, input, textarea { font-family: inherit; }
+  ul { list-style: none; margin: 0; padding: 0; }
+
+  /* ===== انيميشنز ===== */
+  @keyframes pr-rise { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pr-aurora { 0% { transform: translate(-8%, -6%) rotate(0deg) scale(1); } 50% { transform: translate(8%, 6%) rotate(8deg) scale(1.12); } 100% { transform: translate(-8%, -6%) rotate(0deg) scale(1); } }
+  @keyframes pr-shimmer { 0% { background-position: 200% center; } 100% { background-position: -200% center; } }
+  @keyframes pr-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(-3deg); } }
+  @keyframes pr-glow { 0%, 100% { box-shadow: 0 24px 50px rgba(28,93,112,.18), 0 0 0 rgba(214,199,72,0); } 50% { box-shadow: 0 24px 50px rgba(28,93,112,.18), 0 0 40px rgba(214,199,72,.3); } }
+  @keyframes pr-sweep { 0%, 100% { left: -60%; } 55% { left: 130%; } }
+  @keyframes pr-feat-in { from { opacity: 0; transform: translateX(10px); } }
+
+  .reveal { opacity: 0; }
+  .reveal.is-visible { opacity: 1; transform: translateY(0); animation: pr-rise .75s cubic-bezier(.16,1,.3,1) both; animation-delay: var(--d, 0s); }
+
+  /* ===== الهيرو ===== */
+  .pricing__hero {
+    position: relative; overflow: hidden; text-align: center;
+    padding: 74px 20px 96px;
+    background: linear-gradient(165deg, #0f3540 0%, #144150 45%, #1c5d70 100%);
+    color: #fff;
+  }
+  .pricing__aurora {
+    position: absolute; top: -40%; left: -20%; width: 140%; height: 160%;
+    background:
+      radial-gradient(38% 40% at 30% 35%, rgba(42,127,150,.55), transparent 70%),
+      radial-gradient(34% 36% at 72% 30%, rgba(214,199,72,.28), transparent 70%),
+      radial-gradient(40% 42% at 55% 75%, rgba(28,93,112,.6), transparent 72%);
+    filter: blur(30px); animation: pr-aurora 18s ease-in-out infinite; pointer-events: none;
+  }
+  .pricing__grid-bg {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size: 30px 30px;
+    mask-image: radial-gradient(80% 70% at 50% 30%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(80% 70% at 50% 30%, #000 30%, transparent 75%);
+    pointer-events: none;
+  }
+  .pricing__hero-canvas { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; }
+  .pricing__hero-inner { position: relative; z-index: 1; animation: pr-rise .8s cubic-bezier(.16,1,.3,1) both; }
+  .pricing__pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+    backdrop-filter: blur(10px); color: #fff; font-size: 12.5px; font-weight: 800;
+    padding: 7px 17px; border-radius: 999px; margin-bottom: 22px;
+  }
+  .pricing__pill svg { color: var(--gold); }
+  .pricing__hero h1 { margin: 0 0 16px; font-size: 40px; font-weight: 800; line-height: 1.35; color: #fff; }
+  .pricing__hero h1 span {
+    background: linear-gradient(90deg, #d6c748 0%, #f3e79a 40%, #d6c748 80%);
+    background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+    color: transparent; animation: pr-shimmer 4s linear infinite;
+  }
+  .pricing__hero p { margin: 0 auto; max-width: 560px; font-size: 15px; line-height: 1.9; color: rgba(255,255,255,.72); }
+
+  /* ===== بانر الإطلاق المجاني ===== */
+  .pricing__launch {
+    max-width: 1200px; margin: -34px auto 22px; padding: 16px 22px; display: flex; align-items: center; gap: 14px;
+    border-radius: 16px; background: linear-gradient(90deg, var(--gold2), var(--gold));
+    box-shadow: 0 14px 32px rgba(184,169,56,.3); position: relative; z-index: 3;
+  }
+  .pricing__launch-icon {
+    flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; background: rgba(23,48,58,.14); color: #17303a;
+    display: grid; place-items: center; animation: pr-float 5s ease-in-out infinite;
+  }
+  .pricing__launch-copy { display: flex; flex-direction: column; gap: 2px; }
+  .pricing__launch-copy strong { font-size: 14px; font-weight: 800; color: #17303a; }
+  .pricing__launch-copy span { font-size: 12px; color: #4a3f10; line-height: 1.6; }
+  .pricing-card__launch-badge {
+    display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 10px;
+    background: #e9f7ed; color: #19734d; font-size: 10.5px; font-weight: 800;
+  }
+  .pricing-card.is-enterprise .pricing-card__launch-badge { background: rgba(255,255,255,.16); color: #7ed9a8; }
+
+  /* ===== باقتك الحالية ===== */
+  .pricing__current { max-width: 1200px; margin: 20px auto 55px; padding: 0 20px; position: relative; z-index: 3; }
+  .pricing__launch + .pricing__current { margin-top: 22px; }
+  .current-plan {
+    display: flex; align-items: center; gap: 18px; padding: 20px 24px; border-radius: 20px;
+    background: linear-gradient(#fff,#fff) padding-box, linear-gradient(120deg, var(--t2), var(--gold) 130%) border-box;
+    border: 1.5px solid transparent; box-shadow: 0 16px 36px rgba(23,48,58,.1);
+  }
+  .current-plan__icon {
+    flex-shrink: 0; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--t1), var(--t3)); color: #fff; animation: pr-float 5s ease-in-out infinite;
+  }
+  .current-plan__icon svg { width: 22px; height: 22px; }
+  .current-plan__info { flex: 1; min-width: 0; }
+  .current-plan__label { display: block; margin-bottom: 4px; font-size: 11.5px; font-weight: 800; color: #8a99a0; }
+  .current-plan__row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .current-plan__name { font-size: 18px; font-weight: 800; color: #17303a; }
+  .current-plan__price { font-size: 13px; font-weight: 700; color: var(--t2); }
+  .current-plan__meta { margin: 5px 0 0; font-size: 12px; color: #6d7d83; line-height: 1.6; }
+  .current-plan__upgrade {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 20px;
+    border: none; border-radius: 12px; background: linear-gradient(90deg, var(--gold2), var(--gold));
+    color: #1a1a1a; font-size: 13px; font-weight: 800; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .current-plan__upgrade svg { color: #1a1a1a; }
+  .current-plan__upgrade:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(184,169,56,.4); }
+
+  /* ===== شبكة البطاقات ===== */
+  .pricing__grid {
+    max-width: 1200px; margin: 0 auto; padding: 0 20px 0;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    align-items: stretch; position: relative; z-index: 2; perspective: 1400px;
+  }
+  .pricing-card {
+    position: relative; background: #fff; border: 1px solid #e6ecef; border-radius: 22px;
+    padding: 26px 22px 28px; display: flex; flex-direction: column;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform-style: preserve-3d;
+    transition: transform .25s cubic-bezier(.16,1,.3,1), box-shadow .28s ease, border-color .28s ease;
+    box-shadow: 0 10px 30px rgba(23,48,58,.06);
+  }
+  .pricing-card--free { background: linear-gradient(155deg, #fff 0%, #edf9fb 100%); border-color: #c8e4ea; }
+  .pricing-card--pro { background: linear-gradient(155deg, #f7fbfc 0%, #fff 100%); border-color: #9ecbd6; }
+  .pricing-card:hover { border-color: #cfdce1; box-shadow: 0 26px 50px rgba(23,48,58,.14); }
+  .pricing-card.is-featured {
+    border: 2px solid transparent;
+    background: linear-gradient(#fffdf6, #fff) padding-box, linear-gradient(150deg, var(--t2), var(--gold)) border-box;
+    animation: pr-glow 4s ease-in-out infinite; z-index: 1;
+  }
+  @media (min-width: 1025px) { .pricing-card.is-featured { transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-14px); } }
+  .pricing-card.is-enterprise { background: linear-gradient(160deg, #1c5d70, #123f4c); border-color: transparent; color: #fff; }
+  .pricing-card__head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+  .pricing-card__icon {
+    width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, var(--t1), var(--t3));
+    color: #fff; display: grid; place-items: center; flex-shrink: 0; animation: pr-float 5s ease-in-out infinite;
+  }
+  .pricing-card--free .pricing-card__icon { background: linear-gradient(135deg, #e3f5f7, #c7e8ee); color: #1c5d70; }
+  .pricing-card--pro .pricing-card__icon { background: linear-gradient(135deg, #1c5d70, #2a7f96); color: #fff; box-shadow: 0 8px 18px rgba(28,93,112,.2); }
+  .pricing-card__icon svg { width: 23px; height: 23px; }
+  .pricing-card.is-featured .pricing-card__icon { background: linear-gradient(135deg, var(--gold2), var(--gold)); color: #17303a; box-shadow: 0 0 22px rgba(214,199,72,.4); }
+  .pricing-card.is-enterprise .pricing-card__icon { background: rgba(255,255,255,.15); }
+  .pricing-card__badge {
+    position: absolute; top: 0; transform: translateY(-50%); right: 22px; background: linear-gradient(90deg, var(--gold2), var(--gold));
+    color: #1a1a1a; font-size: 11px; font-weight: 800; padding: 5px 14px; border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(184,169,56,.45);
+  }
+  .pricing-card__name { margin: 0 0 3px; font-size: 19px; font-weight: 800; }
+  .pricing-card__tagline { margin: 0; font-size: 12px; color: #8a99a0; line-height: 1.55; }
+  .pricing-card.is-enterprise .pricing-card__tagline { color: rgba(255,255,255,.62); }
+  .pricing-card__price { display: flex; flex-direction: column; gap: 2px; margin-bottom: 20px; }
+  .pricing-card__offer { display: flex; align-items: center; gap: 8px; min-height: 20px; font-size: 11px; font-weight: 700; color: #89999f; }
+  .pricing-card__offer del { direction: ltr; text-decoration-thickness: 1.5px; text-decoration-color: #d36550; }
+  .pricing-card__discount { border-radius: 999px; padding: 2px 8px; background: #e9f7ed; color: #19734d; font-size: 10px; font-weight: 800; }
+  .pricing-card__inclusive { display: block; margin-top: 7px; color: #6d858b; font-size: 11px; font-weight: 600; }
+  .pricing-card.is-featured .pricing-card__discount { background: #f8f0c8; color: #847018; }
+  .pricing-card.is-enterprise .pricing-card__offer { color: rgba(255,255,255,.62); }
+  .pricing-card.is-enterprise .pricing-card__discount { background: rgba(255,255,255,.14); color: #e9ce58; }
+  .pricing-card__amount { font-family: var(--sans); font-size: 32px; font-weight: 700; line-height: 1.1; color: #17303a; }
+  .pricing-card.is-featured .pricing-card__amount { color: #8a6a1f; }
+  .pricing-card.is-enterprise .pricing-card__amount { color: #fff; }
+  .pricing-card__period { font-size: 12.5px; font-weight: 600; color: #97a5aa; }
+  .pricing-card.is-enterprise .pricing-card__period { color: rgba(255,255,255,.5); }
+  .pricing-card__cta {
+    height: 47px; border-radius: 13px; border: 1.5px solid var(--t2); background: #fff; color: var(--t2);
+    font-size: 14px; font-weight: 800; cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+  }
+  .pricing-card__cta:hover { background: var(--t2); color: #fff; transform: translateY(-2px); box-shadow: 0 10px 22px rgba(28,93,112,.25); }
+  .pricing-card.is-featured .pricing-card__cta { position: relative; overflow: hidden; background: linear-gradient(90deg, var(--gold2), var(--gold)); border-color: transparent; color: #fff; }
+  .pricing-card.is-featured .pricing-card__cta::after {
+    content: ''; position: absolute; top: 0; left: -60%; width: 45%; height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,.6), transparent);
+    animation: pr-sweep 3.2s ease-in-out infinite;
+  }
+  .pricing-card.is-featured .pricing-card__cta:hover { color: #fff; box-shadow: 0 10px 24px rgba(184,169,56,.45); }
+  .pricing-card.is-enterprise .pricing-card__cta { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.32); color: #fff; }
+  .pricing-card.is-enterprise .pricing-card__cta:hover { background: #fff; color: var(--t1); }
+  .pricing-card__divider { display: block; height: 1px; background: linear-gradient(90deg, transparent, #eef2f4, transparent); margin: 22px 0 18px; }
+  .pricing-card.is-enterprise .pricing-card__divider { background: linear-gradient(90deg, transparent, rgba(255,255,255,.15), transparent); }
+  .pricing-card__features { display: flex; flex-direction: column; gap: 12px; }
+  .pricing-card__features li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.6; color: #33454c; }
+  .pricing-card__features li svg { color: var(--t3); flex-shrink: 0; margin-top: 2px; }
+  .pricing-card.is-featured .pricing-card__features li svg { color: var(--gold2); }
+  .pricing-card.is-enterprise .pricing-card__features li { color: rgba(255,255,255,.85); }
+  .pricing-card.is-enterprise .pricing-card__features li svg { color: var(--gold); }
+
+  /* ===== جدول المقارنة ===== */
+  .pricing__compare { max-width: 1080px; margin: 0 auto; padding: 74px 20px 20px; }
+  .pricing__compare h2, .pricing__faq h2 { text-align: center; font-size: 26px; font-weight: 800; margin: 0 0 30px; }
+  .pricing__table-wrap { overflow-x: auto; border: 1px solid #e6ecef; border-radius: 18px; background: #fff; box-shadow: 0 14px 34px rgba(23,48,58,.07); }
+  .pricing__table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .pricing__table th, .pricing__table td { padding: 13px 16px; text-align: center; white-space: nowrap; border-top: 1px solid #f0f4f5; }
+  .pricing__table thead th { border-top: none; background: #f7fafb; color: #4d6067; font-weight: 800; font-size: 14px; }
+  .pricing__table tbody tr:hover { background: #fafcfd; }
+  .pricing__row-label { text-align: right !important; color: #5c6f76; font-weight: 600; }
+  .pricing__table th.is-featured, .pricing__table td.is-featured { background: rgba(214,199,72,.08); }
+  .pricing-tick { display: inline-grid; place-items: center; }
+  .pricing-tick--yes { color: #1b8a5a; }
+  .pricing-tick--no { color: #c7d0d3; }
+
+  /* ===== الأسئلة الشائعة ===== */
+  .pricing__faq { max-width: 760px; margin: 0 auto; padding: 64px 20px; }
+  .pricing__faq-list { display: flex; flex-direction: column; gap: 11px; }
+  .pricing-faq { background: #fff; border: 1px solid #e6ecef; border-radius: 14px; overflow: hidden; transition: border-color .2s ease, box-shadow .2s ease; }
+  .pricing-faq.is-open { border-color: #cfdce1; box-shadow: 0 8px 22px rgba(23,48,58,.07); }
+  .pricing-faq__q {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    background: none; border: none; font-size: 14.5px; font-weight: 700; color: #17303a;
+    text-align: right; padding: 17px 18px; cursor: pointer;
+  }
+  .pricing-faq__chevron {
+    width: 10px; height: 10px; border-right: 2px solid #97a5aa; border-bottom: 2px solid #97a5aa;
+    transform: rotate(45deg); transition: transform .3s cubic-bezier(.16,1,.3,1), border-color .2s ease; flex-shrink: 0; margin-top: -4px;
+  }
+  .pricing-faq.is-open .pricing-faq__chevron { transform: rotate(-135deg); margin-top: 4px; border-color: var(--t2); }
+  .pricing-faq__a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .34s cubic-bezier(.16,1,.3,1); }
+  .pricing-faq.is-open .pricing-faq__a { grid-template-rows: 1fr; }
+  .pricing-faq__a p { margin: 0; overflow: hidden; padding: 0 18px; font-size: 13.5px; line-height: 1.9; color: #6d7d83; }
+  .pricing-faq.is-open .pricing-faq__a p { padding-bottom: 18px; }
+
+  /* ===== دعوة أخيرة ===== */
+  .pricing__final { position: relative; overflow: hidden; text-align: center; padding: 60px 20px 68px; background: linear-gradient(135deg, var(--t1), var(--t2) 60%, var(--t3)); color: #fff; }
+  .pricing__final-glow { position: absolute; top: -130px; left: -60px; width: 340px; height: 340px; border-radius: 50%; background: rgba(214,199,72,.15); filter: blur(40px); animation: pr-aurora 16s ease-in-out infinite; }
+  .pricing__final-inner { position: relative; z-index: 1; }
+  .pricing__final h2 { margin: 0 0 10px; font-size: 26px; font-weight: 800; }
+  .pricing__final p { margin: 0 auto 26px; max-width: 440px; font-size: 14.5px; line-height: 1.85; color: rgba(255,255,255,.78); }
+  .pricing__final-btn {
+    border: none; background: linear-gradient(90deg, var(--gold2), var(--gold)); color: #1a1a1a;
+    font-size: 14.5px; font-weight: 800; padding: 14px 34px; border-radius: 13px; cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .pricing__final-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+
+  /* ===== مُهيّئ Enterprise (فورم تواصل) ===== */
+  .enterprise-config {
+    position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 24px;
+    background: rgba(11,35,43,.6); backdrop-filter: blur(8px); animation: enterprise-backdrop .24s ease both;
+  }
+  .enterprise-config[hidden] { display: none; }
+  .enterprise-config__panel {
+    position: relative; width: min(560px, 100%); max-height: min(780px, calc(100vh - 48px)); overflow: auto;
+    border: 1px solid rgba(214,199,72,.42); border-radius: 25px; background: #f7fafb;
+    box-shadow: 0 28px 80px rgba(0,0,0,.34); animation: enterprise-panel .38s cubic-bezier(.16,1,.3,1) both;
+  }
+  .enterprise-config__head { padding: 32px 34px 25px; color: #fff; background: linear-gradient(130deg, #123f4c, #1c5d70 68%, #286b7a); }
+  .enterprise-config__head > span { display: inline-block; margin-bottom: 10px; color: #e9ce58; font-size: 12px; font-weight: 800; letter-spacing: .3px; }
+  .enterprise-config__head h2 { margin: 0 0 8px; font-size: 25px; line-height: 1.35; }
+  .enterprise-config__head p { max-width: 620px; margin: 0; color: rgba(255,255,255,.75); font-size: 13px; line-height: 1.75; }
+  .enterprise-config__close {
+    position: absolute; top: 17px; left: 18px; width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.25);
+    border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font: 300 27px/28px Arial, sans-serif;
+    cursor: pointer; transition: background .18s ease, transform .18s ease;
+  }
+  .enterprise-config__close:hover { background: rgba(255,255,255,.22); transform: rotate(90deg); }
+  .enterprise-config__body { padding: 24px; }
+  .enterprise-config__contact-form {
+    padding: 26px 24px; border-radius: 17px; color: #fff;
+    background: linear-gradient(155deg, #174d5c, #123f4c); box-shadow: 0 14px 28px rgba(18,63,76,.2);
+    animation: enterprise-summary-in .4s cubic-bezier(.16,1,.3,1) both;
+  }
+  .enterprise-config__fields { display: grid; gap: 9px; margin: 0 0 12px; }
+  .enterprise-config__fields input, .enterprise-config__fields textarea {
+    width: 100%; box-sizing: border-box; padding: 0 12px; border: 1px solid rgba(255,255,255,.22);
+    border-radius: 10px; outline: none; background: rgba(255,255,255,.1); color: #fff;
+    font: 600 12.5px/1 inherit; transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .enterprise-config__fields input { height: 40px; }
+  .enterprise-config__fields textarea { padding-top: 10px; line-height: 1.6; resize: vertical; font-weight: 500; height: 84px; }
+  .enterprise-config__fields input::placeholder, .enterprise-config__fields textarea::placeholder { color: rgba(255,255,255,.55); }
+  .enterprise-config__fields input:focus, .enterprise-config__fields textarea:focus { border-color: #e9ce58; box-shadow: 0 0 0 3px rgba(233,206,88,.14); }
+  .enterprise-config__error { display: block; margin: 0 0 12px; color: #ffd9d3; font-size: 11.5px; line-height: 1.5; }
+  .enterprise-config__contact-form button {
+    width: 100%; height: 46px; border: 0; border-radius: 11px; background: linear-gradient(90deg, #d6c748, #e8d55c);
+    color: #17303a; font: 800 14px/1 inherit; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .enterprise-config__contact-form button:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,.2); }
+  .enterprise-config__contact-form button:disabled { opacity: .65; cursor: default; transform: none; box-shadow: none; }
+  .enterprise-config__contact-form > p { margin: 13px 0 0; color: rgba(255,255,255,.58); font-size: 11px; line-height: 1.65; text-align: center; }
+  .enterprise-config__success { padding: 10px 3px 4px; text-align: center; }
+  .enterprise-config__success > span { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto 12px; border-radius: 50%; background: #e8d55c; color: #17303a; font-size: 22px; font-weight: 900; }
+  .enterprise-config__success h3 { margin: 0 0 7px; font-size: 17px; }
+  .enterprise-config__success p { margin: 0 0 8px; color: #24414a; font-size: 12px; }
+  .enterprise-config__success p b { direction: ltr; color: #8a6a1f; }
+  .enterprise-config__success small { display: block; margin-bottom: 16px; color: #6d7d83; font-size: 11px; line-height: 1.65; }
+  .enterprise-config__success button { width: 100%; height: 43px; border: 0; border-radius: 11px; background: var(--t2); color: #fff; font: 800 13px/1 inherit; cursor: pointer; transition: transform .18s ease; }
+  .enterprise-config__success button:hover { transform: translateY(-2px); }
+  @keyframes enterprise-backdrop { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes enterprise-panel { from { opacity: 0; transform: translateY(20px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes enterprise-summary-in { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  /* ===== الدفع (Checkout) ===== */
+  .checkout-view { display: none; position: relative; min-height: 100vh; background: #eef4f7; padding: 40px 20px 70px; overflow: hidden; }
+  .checkout-view.is-open { display: block; }
+  .checkout-canvas { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; opacity: .8; }
+  .checkout-wrap { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; }
+  .checkout-head { text-align: center; margin-bottom: 30px; }
+  .checkout-pill {
+    display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #e0e8eb;
+    color: var(--t2); font-size: 12px; font-weight: 800; padding: 7px 17px; border-radius: 999px; margin-bottom: 16px;
+  }
+  .checkout-head h1 { margin: 0 0 22px; font-size: 26px; font-weight: 800; color: #17303a; }
+  .checkout-steps { display: inline-flex; align-items: center; gap: 10px; }
+  .checkout-steps__item {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #97a5aa;
+  }
+  .checkout-steps__item b {
+    width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px;
+    background: #e2eaed; color: #6d7d83;
+  }
+  .checkout-steps__item.is-done { color: #17303a; }
+  .checkout-steps__item.is-done b { background: var(--t2); color: #fff; }
+  .checkout-steps__line { width: 46px; height: 2px; background: #e2eaed; }
+
+  .checkout-back {
+    display: inline-flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer;
+    color: var(--t2); font-weight: 700; font-size: 13.5px; margin-bottom: 16px; padding: 0;
+  }
+  .checkout-back svg { transform: rotate(180deg); }
+  .checkout-grid { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 22px; align-items: start; }
+  .checkout-card { background: #fff; border: 1px solid #e6ecef; border-radius: 20px; padding: 26px; box-shadow: 0 12px 32px rgba(23,48,58,.06); }
+  .checkout-card + .checkout-card { margin-top: 16px; }
+  .checkout-card h2 { margin: 0 0 18px; font-size: 16.5px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+  .checkout-badge {
+    flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--t2); color: #fff;
+    display: inline-grid; place-items: center; font-size: 12px; font-weight: 800;
+  }
+  .checkout-field { display: grid; gap: 6px; margin-bottom: 14px; }
+  .checkout-field label { font-size: 12px; font-weight: 700; color: #5c6f76; }
+  .checkout-field input {
+    height: 44px; border: 1px solid #dfe8eb; border-radius: 10px; padding: 0 13px; font-size: 13.5px; outline: none;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .checkout-field input:focus { border-color: var(--t2); box-shadow: 0 0 0 3px rgba(28,93,112,.12); }
+  .checkout-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .checkout-methods { display: grid; gap: 10px; margin-top: 6px; }
+  .checkout-method {
+    display: flex; align-items: center; gap: 12px; padding: 13px 15px; border: 1.5px solid #e2eaed; border-radius: 13px;
+    cursor: pointer; transition: border-color .18s ease, background .18s ease;
+  }
+  .checkout-method.is-selected { border-color: var(--t2); background: #f2f8fa; }
+  .checkout-method.is-disabled { cursor: default; opacity: .55; }
+  .checkout-method input { accent-color: var(--t2); }
+  .checkout-method strong { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+  .checkout-method small { display: block; color: #8a99a0; font-size: 11px; margin-top: 2px; }
+  .checkout-method__soon {
+    display: inline-block; background: #f0f4f5; color: #8a99a0; font-size: 10px; font-weight: 800;
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .checkout-method__logos { margin-inline-start: auto; display: flex; align-items: center; gap: 5px; }
+  .checkout-method__logos span {
+    font-size: 9.5px; font-weight: 800; color: #8a99a0; border: 1px solid #e2eaed; border-radius: 5px; padding: 2px 5px;
+  }
+
+  .checkout-summary { background: linear-gradient(160deg, #174d5c, #123f4c); border-radius: 20px; padding: 24px; color: #fff; position: sticky; top: 20px; }
+  .checkout-summary h3 { margin: 0 0 4px; font-size: 13px; color: rgba(255,255,255,.6); font-weight: 700; }
+  .checkout-summary .plan-name { color: #fff; font-weight: 800; font-size: 18px; margin: 2px 0 4px; }
+  .checkout-summary .plan-cycle { color: rgba(255,255,255,.5); font-size: 11.5px; margin: 0 0 16px; }
+  .checkout-summary-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.8); }
+  .checkout-summary-row span:last-child { direction: ltr; }
+  .checkout-summary-row.discount span:last-child { color: #7ed9a8; }
+  .checkout-summary-features { display: grid; gap: 7px; margin: 4px 0 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.12); }
+  .checkout-summary-features li { display: flex; align-items: flex-start; gap: 7px; font-size: 11.5px; color: rgba(255,255,255,.82); line-height: 1.5; }
+  .checkout-summary-features li svg { color: #e9ce58; flex-shrink: 0; margin-top: 2px; }
+  .checkout-summary-changeplan { display: block; margin: 0 0 16px; font-size: 10.5px; color: rgba(255,255,255,.5); line-height: 1.6; }
+  .checkout-summary-changeplan a { color: #e9ce58; text-decoration: none; font-weight: 700; }
+  .checkout-summary-costhead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
+  .checkout-summary-costhead b { font-size: 12.5px; font-weight: 800; }
+  .checkout-summary-costhead span { font-size: 9.5px; color: rgba(255,255,255,.4); }
+  .checkout-summary-row.total { border-top: 2px solid rgba(255,255,255,.25); margin-top: 4px; padding-top: 14px; font-size: 16px; font-weight: 800; color: #fff; align-items: center; }
+  .checkout-summary-row.total .aed { display: block; font-size: 22px; }
+  .checkout-summary-row.total .usd { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; color: rgba(255,255,255,.55); }
+  .checkout-confirm-btn {
+    width: 100%; height: 50px; margin-top: 18px; border: 0; border-radius: 13px;
+    background: linear-gradient(90deg, #d6c748, #e8d55c); color: #17303a; font-size: 14.5px; font-weight: 800;
+    cursor: pointer; transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .checkout-confirm-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.28); }
+  .checkout-confirm-btn:disabled { opacity: .55; cursor: default; transform: none; box-shadow: none; }
+  .checkout-note { margin: 12px 0 0; font-size: 10.5px; color: rgba(255,255,255,.55); line-height: 1.6; text-align: center; }
+
+  /* ===== لوحة تفاصيل الدفع (خطوة 2) ===== */
+  .checkout-editlink {
+    display: inline-flex; align-items: center; gap: 4px; background: none; border: none; cursor: pointer;
+    color: var(--t2); font-weight: 700; font-size: 12.5px; margin-bottom: 14px; padding: 0;
+  }
+  .checkout-method-panel h2 { display: flex; align-items: center; justify-content: space-between; }
+  .checkout-method-panel > p.intro { margin: -8px 0 20px; color: #6d7d83; font-size: 12.5px; line-height: 1.7; }
+
+  .checkout-ziina { text-align: center; padding: 16px 10px 4px; }
+  .checkout-ziina__icon {
+    width: 58px; height: 58px; margin: 0 auto 16px; border-radius: 18px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #6d3ce0, #9b5cf0); color: #fff; box-shadow: 0 10px 24px rgba(109,60,224,.3);
+  }
+  .checkout-ziina h3 { margin: 0 0 4px; font-size: 15px; }
+  .checkout-ziina p.sub { margin: 0 0 20px; color: #8a99a0; font-size: 12px; }
+  .checkout-ziina__amount { font-size: 34px; font-weight: 800; color: #17303a; direction: ltr; }
+  .checkout-ziina__usd { margin: 4px 0 18px; color: #8a99a0; font-size: 12.5px; direction: ltr; }
+  .checkout-ziina__notice {
+    margin: 0 0 22px; padding: 10px 14px; border-radius: 11px; background: #fdf6e3; color: #9a7115;
+    font-size: 11.5px; line-height: 1.6;
+  }
+
+  .checkout-copy-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0;
+    border-bottom: 1px solid #f0f4f5;
+  }
+  .checkout-copy-row:last-of-type { border-bottom: none; }
+  .checkout-copy-row .label { color: #8a99a0; font-size: 12px; }
+  .checkout-copy-row .value { font-weight: 700; font-size: 13px; color: #17303a; }
+  .checkout-copy-btn {
+    flex-shrink: 0; height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid #dfe8eb; background: #f7fafb;
+    color: var(--t2); font-size: 11.5px; font-weight: 700; cursor: pointer; transition: background .15s ease;
+  }
+  .checkout-copy-btn:hover { background: #eef4f7; }
+  .checkout-copy-btn.is-copied { background: #e9f7ed; border-color: #b7e0c4; color: #19734d; }
+
+  .checkout-ref-box {
+    margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px 16px; border-radius: 13px; background: #fdf6e3; border: 1px solid #f0e2ab;
+  }
+  .checkout-ref-box .label { color: #9a7115; font-size: 11px; font-weight: 700; }
+  .checkout-ref-box .value { font-weight: 800; font-size: 15px; color: #17303a; direction: ltr; }
+  .checkout-transfer-hint { margin: 14px 0 0; color: #6d7d83; font-size: 11.5px; line-height: 1.8; }
+  .checkout-transfer-hint b { color: #17303a; direction: ltr; display: inline-block; }
+
+  .checkout-qr { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 22px 0 10px; }
+  .checkout-qr img { width: 190px; height: 190px; border-radius: 16px; border: 1px solid #eef2f4; }
+  .checkout-qr .qr-label { font-size: 11px; color: #8a99a0; font-weight: 700; }
+
+  .checkout-upload {
+    margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px 18px; border-radius: 14px; border: 1.5px dashed #dfe8eb; background: #fafcfd; cursor: pointer;
+    transition: border-color .18s ease, background .18s ease;
+  }
+  .checkout-upload:hover { border-color: var(--t2); background: #f2f8fa; }
+  .checkout-upload .txt strong { display: block; font-size: 13px; color: #17303a; }
+  .checkout-upload .txt small { color: #97a5aa; font-size: 10.5px; }
+  .checkout-upload .icon { width: 38px; height: 38px; border-radius: 10px; background: #eef4f7; color: var(--t2); display: grid; place-items: center; flex-shrink: 0; }
+  .checkout-upload input[type="file"] { display: none; }
+
+  .checkout-success { max-width: 560px; margin: 60px auto; background: #fff; border-radius: 22px; padding: 44px 34px; text-align: center; border: 1px solid #e6ecef; box-shadow: 0 20px 50px rgba(23,48,58,.1); position: relative; z-index: 1; }
+  .checkout-success__icon { width: 62px; height: 62px; margin: 0 auto 20px; border-radius: 50%; background: #e9f7ed; color: #19734d; display: grid; place-items: center; font-size: 30px; font-weight: 900; }
+  .checkout-success h2 { margin: 0 0 8px; font-size: 22px; }
+  .checkout-success p { margin: 0 0 4px; color: #6d7d83; font-size: 13.5px; }
+  .checkout-success b { color: var(--t2); direction: ltr; display: inline-block; }
+  .checkout-success__actions { display: flex; gap: 10px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
+  .checkout-success__actions button {
+    height: 44px; padding: 0 22px; border-radius: 11px; font-size: 13px; font-weight: 700; cursor: pointer; border: none;
+  }
+  .checkout-success__actions .primary { background: var(--t2); color: #fff; }
+  .checkout-success__actions .ghost { background: #f0f4f5; color: #17303a; }
+
+  /* ===== Toast ===== */
+  .toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(20px); z-index: 200;
+    background: #123f4c; color: #fff; padding: 13px 22px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 14px 34px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+  }
+  .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== ريسبونسف ===== */
+  @media (max-width: 1024px) {
+    .pricing__grid { grid-template-columns: repeat(2, 1fr); }
+    .pricing-card { transform: none !important; }
+    .checkout-grid { grid-template-columns: 1fr; }
+    .checkout-summary { position: static; }
+  }
+  @media (max-width: 900px) {
+    .pricing__hero h1 { font-size: 30px; }
+    .pricing__compare h2, .pricing__faq h2 { font-size: 22px; }
+  }
+  @media (max-width: 560px) {
+    .pricing__grid { grid-template-columns: 1fr; }
+    .checkout-row2 { grid-template-columns: 1fr; }
+    .checkout-steps__line { width: 24px; }
+    .checkout-head h1 { font-size: 21px; }
+    .checkout-copy-row { flex-wrap: wrap; }
+    .enterprise-config { padding: 10px; }
+    .enterprise-config__head { padding: 28px 20px 20px; }
+    .enterprise-config__head h2 { font-size: 21px; }
+    .enterprise-config__body { padding: 14px; }
+    .current-plan { flex-wrap: wrap; padding: 16px 18px; }
+    .current-plan__upgrade { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="pricing" id="pricingView">
+
+  <!-- ===== الهيرو ===== -->
+  <section class="pricing__hero">
+    <span class="pricing__aurora" aria-hidden="true"></span>
+    <span class="pricing__grid-bg" aria-hidden="true"></span>
+    <canvas class="pricing__hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+
+    <div class="pricing__hero-inner">
+      <span class="pricing__pill">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.6h7.6z"/></svg>
+        باقات عضوية المنصة
+      </span>
+      <h1>كبّر حضورك<br /><span>بالسوق الصناعي</span></h1>
+      <p>من الحضور المجاني لحلول المؤسسات المخصّصة — كل ما ارتقيت بباقتك، زاد ظهورك وثقة المشترين فيك.</p>
+    </div>
+  </section>
+
+  <!-- ===== بانر الإطلاق المجاني ===== -->
+  <section class="pricing__launch reveal" id="launchBanner">
+    <span class="pricing__launch-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.6h7.6z"/></svg>
+    </span>
+    <div class="pricing__launch-copy">
+      <strong>كل باقات المنصة مجانية بالكامل حالياً</strong>
+      <span>من Pro لـ Enterprise — استخدم كل الميزات بدون أي رسوم لحد ما تنطلق المنصة رسمياً بالسوق.</span>
+    </div>
+  </section>
+
+  <!-- ===== باقتك الحالية ===== -->
+  <section class="pricing__current reveal" id="currentPlanSection">
+    <div class="current-plan">
+      <div class="current-plan__icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/></svg>
+      </div>
+      <div class="current-plan__info">
+        <span class="current-plan__label">باقتك الحالية</span>
+        <div class="current-plan__row">
+          <strong class="current-plan__name">Pro</strong>
+          <span class="current-plan__price" id="currentPlanPrice">$749/سنوياً</span>
+        </div>
+        <p class="current-plan__meta">التجديد القادم: 14 مارس 2027 · 63 منتج مدرج من أصل 100 · 12 عرض RFQ مستخدم من أصل 20 هالشهر</p>
+      </div>
+      <button type="button" class="current-plan__upgrade" id="currentPlanUpgradeBtn" onclick="chooseePlanById('verified')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.6h7.6z"/></svg>
+        ترقية إلى Verified
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== البطاقات ===== -->
+  <section class="pricing__grid" id="cardsGrid"></section>
+
+  <!-- ===== جدول المقارنة ===== -->
+  <section class="pricing__compare">
+    <h2 class="reveal">مقارنة تفصيلية</h2>
+    <div class="pricing__table-wrap reveal" style="--d:.1s">
+      <table class="pricing__table" id="compareTable"></table>
+    </div>
+  </section>
+
+  <!-- ===== الأسئلة الشائعة ===== -->
+  <section class="pricing__faq">
+    <h2 class="reveal">أسئلة شائعة</h2>
+    <div class="pricing__faq-list" id="faqList"></div>
+  </section>
+
+  <!-- ===== دعوة أخيرة ===== -->
+  <section class="pricing__final reveal">
+    <span class="pricing__final-glow" aria-hidden="true"></span>
+    <div class="pricing__final-inner">
+      <h2>مش متأكد أي باقة تناسبك؟</h2>
+      <p>فريقنا جاهز يساعدك تختار الأنسب لحجم أعمالك.</p>
+      <button type="button" class="pricing__final-btn" onclick="openEnterpriseModal()">تواصل مع فريق المبيعات</button>
+    </div>
+  </section>
+</div>
+
+<!-- ===== صفحة الدفع (Checkout) ===== -->
+<div class="checkout-view" id="checkoutView">
+  <canvas class="checkout-canvas" id="checkoutCanvas" aria-hidden="true"></canvas>
+
+  <div class="checkout-wrap" id="checkoutWrap">
+    <div class="checkout-head">
+      <span class="checkout-pill">عضوية منصة Industmap</span>
+      <h1>خطوة وحدة وتصير معنا</h1>
+      <div class="checkout-steps">
+        <span class="checkout-steps__item is-done" id="stepItem1"><b>1</b> بيانات الفوترة</span>
+        <span class="checkout-steps__line"></span>
+        <span class="checkout-steps__item" id="stepItem2"><b>2</b> إتمام الدفع</span>
+      </div>
+    </div>
+
+    <div class="checkout-grid">
+      <div class="checkout-main">
+        <!-- ============ الخطوة 1 ============ -->
+        <div id="checkoutStep1">
+          <div class="checkout-card">
+            <h2><span class="checkout-badge">1</span> عنوان الفوترة</h2>
+            <div class="checkout-field"><label>الاسم الكامل *</label><input id="cfName" placeholder="مثال: أحمد محمد" /></div>
+            <div class="checkout-row2">
+              <div class="checkout-field"><label>البريد الإلكتروني *</label><input id="cfEmail" type="email" dir="ltr" placeholder="name@company.com" /></div>
+              <div class="checkout-field"><label>رقم الهاتف</label><input id="cfPhone" dir="ltr" placeholder="+971 5X XXX XXXX" /></div>
+            </div>
+            <div class="checkout-row2">
+              <div class="checkout-field">
+                <label>الدولة *</label>
+                <select id="cfCountry" style="height:44px;border:1px solid #dfe8eb;border-radius:10px;padding:0 13px;font-size:13.5px;outline:none;background:#fff">
+                  <option>الإمارات</option><option>السعودية</option><option>مصر</option><option>سوريا</option>
+                  <option>الأردن</option><option>لبنان</option><option>العراق</option><option>قطر</option>
+                  <option>الكويت</option><option>عُمان</option><option>البحرين</option>
+                </select>
+              </div>
+              <div class="checkout-field"><label>المدينة *</label><input id="cfCity" placeholder="مثال: دمشق" /></div>
+            </div>
+            <div class="checkout-row2">
+              <div class="checkout-field"><label>اسم المنشأة (اختياري)</label><input id="cfCompany" placeholder="مثال: شركة الأفق الصناعية" /></div>
+              <div class="checkout-field"><label>العنوان *</label><input id="cfAddress" placeholder="الشارع، المبنى، الطابق" /></div>
+            </div>
+          </div>
+
+          <div class="checkout-card">
+            <h2><span class="checkout-badge">2</span> طريقة الدفع</h2>
+            <div class="checkout-methods" id="checkoutMethods"></div>
+          </div>
+        </div>
+
+        <!-- ============ الخطوة 2 ============ -->
+        <div id="checkoutStep2" style="display:none">
+          <button type="button" class="checkout-editlink" onclick="goToStep(1)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+            تعديل البيانات
+          </button>
+          <div class="checkout-card checkout-method-panel">
+            <h2><span class="checkout-badge">3</span> <span id="methodPanelTitle">تفاصيل التحويل</span></h2>
+            <div id="methodPanelBody"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="checkout-summary" id="checkoutSummary"></aside>
+    </div>
+  </div>
+
+  <div class="checkout-success" id="checkoutSuccess" style="display:none">
+    <div class="checkout-success__icon">✓</div>
+    <h2 id="csuTitle">تم استلام طلبك</h2>
+    <p id="csuLead">راجعنا التحويل وح تصير باقتك فعّالة خلال ساعات.</p>
+    <p>باقة <b id="csuPlan"></b></p>
+    <p>رقم الطلب: <b id="csuRef"></b></p>
+    <p>المبلغ الإجمالي: <b id="csuTotal"></b></p>
+    <div class="checkout-success__actions">
+      <button type="button" class="primary" onclick="closeCheckout()">العودة للباقات</button>
+      <button type="button" class="ghost" onclick="window.print()">طباعة/حفظ كإيصال</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== مُهيّئ Enterprise (فورم تواصل) ===== -->
+<div class="enterprise-config" id="enterpriseModal" role="dialog" aria-modal="true" hidden>
+  <div class="enterprise-config__panel" onclick="event.stopPropagation()">
+    <button type="button" class="enterprise-config__close" aria-label="إغلاق" onclick="closeEnterpriseModal()">×</button>
+    <div class="enterprise-config__head">
+      <span>Enterprise · باقة حسب احتياجك</span>
+      <h2>تواصل مع فريق المبيعات</h2>
+      <p>بما إنه Industmap لسا بمرحلة الإطلاق، باقة Enterprise هلق مجانية بالكامل — بس محتاجة تواصل مباشر معنا لنجهزلك الإعداد والصلاحيات المناسبة لمنشأتك.</p>
+    </div>
+    <div class="enterprise-config__body">
+      <div id="enterpriseFormWrap">
+        <div class="enterprise-config__contact-form">
+          <div class="enterprise-config__fields">
+            <input id="entCompany" placeholder="اسم المنشأة *" />
+            <input id="entName" placeholder="اسم المسؤول *" />
+            <input id="entEmail" type="email" dir="ltr" placeholder="البريد الإلكتروني *" />
+            <input id="entPhone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
+            <textarea id="entMessage" placeholder="شو الميزات أو المتطلبات الي بتحتاجها؟ (اختياري)"></textarea>
+          </div>
+          <div class="enterprise-config__error" id="entError" style="display:none"></div>
+          <button type="button" id="entSubmitBtn" onclick="submitEnterpriseForm()">إرسال الطلب</button>
+          <p>طبيعياً الباقة تبلش من $6,000 — بس مجانية بالكامل حالياً خلال فترة الإطلاق.</p>
+        </div>
+      </div>
+      <div class="enterprise-config__success" id="enterpriseSuccess" style="display:none">
+        <span>✓</span>
+        <h3>تم إرسال طلبك</h3>
+        <p>رقم الطلب: <b id="entRef"></b></p>
+        <small>فريق المبيعات بيتواصل معك على البريد أو الهاتف المدخل خلال وقت قصير لتحديد الميزات والسعر المناسبين.</small>
+        <button type="button" onclick="closeEnterpriseModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== البيانات ===================== */
+const CheckIconSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+const SparkleIconSmall = '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.6h7.6z"/></svg>';
+
+const Glyphs = {
+  seed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11C12 8 9.5 6 6 6c0 3.5 2.5 5 6 5z"/><path d="M12 13c0-2.5 2-4.5 5-4.5 0 3-2 4.5-5 4.5z"/></svg>',
+  rocket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>',
+  crown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 3.5L12 5l5 6.5L21 8l-2 10H5L3 8z"/><path d="M7.5 14.5h9"/></svg>',
+};
+
+const PLANS = [
+  { id: 'free', name: 'Free', tagline: 'ابدأ حضورك بالسوق الصناعي', price: 0, prefix: '$', suffix: '', period: 'مجاناً للأبد', cta: 'ابدأ مجاناً', glyph: 'seed',
+    features: ['إدراج حتى 10 منتجات', 'ملف شركة أساسي بدون توثيق', 'استقبال استفسارات محدودة', 'ظهور عادي بنتائج البحث (آخر الأولويات)'] },
+  { id: 'pro', name: 'Pro', tagline: 'ظهور أوسع وأدوات احترافية', price: 1200, salePrice: 749, discount: 37.6, prefix: '$', suffix: '/سنة', period: 'سنوياً', cta: 'اشترك بـ Pro', glyph: 'rocket',
+    features: ['إدراج حتى 100 منتج', 'شارة «بائع نشط»', 'ترتيب أعلى بنتائج البحث', 'حتى 20 عرض سعر RFQ شهرياً', 'تواصل مباشر: شات ومكالمات', 'تقارير أداء أساسية', 'رصيد إعلاني شهري بسيط'] },
+  { id: 'verified', name: 'Verified', tagline: 'موثّق + أعلى ظهور وثقة', price: 3500, salePrice: 2274, discount: 35.0, prefix: '$', suffix: '/سنة', period: 'سنوياً', badge: 'الأكثر ثقة', featured: true, cta: 'اشترك بـ Verified', glyph: 'shield',
+    features: ['كل ميزات Pro', 'منتجات غير محدودة', 'شارة «مصنع موثّق» بعد تدقيق طرف ثالث', 'حتى 60 عرض سعر RFQ شهرياً', 'واجهة متجر مخصّصة بتصميم احترافي', 'تحليلات متقدمة لسلوك المشتري', 'مدير حساب مخصّص'] },
+  { id: 'enterprise', name: 'Enterprise', tagline: 'حلول مخصّصة للمؤسسات', price: 6000, salePrice: 3899, discount: 35.0, prefix: 'من $', suffix: '', period: 'باقة مخصّصة', cta: 'خصّص باقتك', isEnterprise: true, glyph: 'crown',
+    features: ['كل ميزات Verified', 'لوحة تحكم مخصّصة بالكامل لفريقك', 'عقود وتسعير جماعي Bulk pricing', 'إدارة فريق متعدد المستخدمين', 'تقارير مخصّصة ودعم SLA مضمون', 'تكامل AI مع نظام المصنع', 'تسعير مخصّص حسب احتياج المنشأة'] },
+];
+
+const COMPARE_ROWS = [
+  { label: 'إدراج المنتجات', values: ['حتى 10', 'حتى 100', 'غير محدود', 'غير محدود'] },
+  { label: 'ملف الشركة والشارة', values: ['أساسي بدون توثيق', 'بائع نشط', 'مصنع موثّق', 'موثّق + فريق'] },
+  { label: 'ترتيب نتائج البحث', values: ['عادي (آخر الأولويات)', 'أعلى', 'أعلى', 'مخصّص'] },
+  { label: 'عروض سعر RFQ شهرياً', values: ['استفسارات محدودة', 'حتى 20', 'حتى 60', 'حسب العقد'] },
+  { label: 'أدوات التواصل المباشر', values: [false, 'شات ومكالمات', 'شات ومكالمات', 'فريق متعدد المستخدمين'] },
+  { label: 'تحليلات الأداء', values: [false, 'أساسية', 'متقدمة لسلوك المشتري', 'تقارير مخصّصة'] },
+  { label: 'رصيد إعلاني شهري', values: [false, 'رصيد بسيط', 'ضمن ميزات Pro', 'ضمن الباقة'] },
+  { label: 'واجهة المتجر', values: ['قالب افتراضي', 'قالب افتراضي', 'متجر مخصّص', 'متجر مخصّص'] },
+  { label: 'ميزات AI للمنصة', values: ['تجربة محدودة', 'وصف منتجات + ترجمة + SEO', 'تحليل RFQ + مطابقة ذكية', 'تكامل AI مع المصنع'] },
+  { label: 'تدقيق طرف ثالث', values: [false, false, 'مصنع موثّق', 'حسب العقد'] },
+  { label: 'عقود وتسعير جماعي', values: [false, false, false, true] },
+  { label: 'إدارة مستخدمين متعددين', values: [false, false, false, true] },
+  { label: 'مدير حساب / دعم SLA', values: [false, false, 'مدير حساب مخصّص', 'SLA مضمون'] },
+];
+
+// 🚀 مرحلة الإطلاق: كل باقات المنصة (Pro / Verified / Enterprise) مجانية بالكامل
+// حالياً بدون أي حد زمني. لما ينقرر لاحقاً تفعيل التسعير الحقيقي، يكفي ترجّع
+// هاي القيمة لـ false — الصفحة رح ترجع تعرض الأسعار وتفعّل الـ checkout تلقائياً.
+const LAUNCH_FREE_MODE = true;
+
+const FAQ = [
+  { q: 'شو الفرق بين اشتراك المنصة واشتراك IndustChat؟', a: 'اشتراك المنصة هو عضويتك كمصنع أو تاجر بالسوق (ظهور، منتجات، توثيق). أما IndustChat فهو باقة المساعد الذكي لتحليل أعمالك — منفصلة تماماً وإلها باقاتها الخاصة.' },
+  { q: 'كيف بتشتغل شارة "موثّق"؟', a: 'بعد الاشتراك بـ Verified بيصير تدقيق طرف ثالث للمصنع ومستنداته. بعد الموافقة بتظهر شارة «مصنع موثّق» على الملف لتزيد ثقة المشترين فيك.' },
+  { q: 'فيني أغيّر باقتي لاحقاً؟', a: 'أكيد. بتقدر ترقّي باقتك بأي وقت وبينحسب الفرق بالتناسب. والتخفيض بيصير بنهاية الدورة الحالية.' },
+  { q: 'الأسعار سنوية ولا شهرية؟', a: 'باقات المنصة سنوية — لأنها عضوية طويلة الأمد بالسوق. IndustChat هو يلي إله باقات شهرية.' },
+  { q: 'شو بيشمل الدعم المخصّص بـ Enterprise؟', a: 'لوحة تحكم مخصّصة لفريقك، عقود وتسعير جماعي، إدارة فريق متعدد المستخدمين، تقارير مخصّصة ودعم SLA مضمون. التسعير يبدأ من $6,000 ويتحدد حسب احتياج منشأتك.' },
+  ...(LAUNCH_FREE_MODE ? [{ q: 'ليش كل الباقات مجانية هلق؟', a: 'إحنا لسا بمرحلة الإطلاق وبنركّز عالأول على بناء قاعدة موردين ومصانع قوية بالسوق. كل الميزات — من Pro لـ Enterprise — متاحة مجاناً بدون أي حد زمني حالياً. رح نعلن بوضوح قبل أي تفعيل للتسعير مستقبلاً.' }] : []),
+];
+
+const PLATFORM_PLANS = {
+  pro: {
+    name: 'Pro', annual: 1200, saleAnnual: 749, discount: 37.6,
+    tagline: 'للمورّدين الجادّين في توسيع حضورهم بالسوق الصناعي',
+    features: ['إدراج حتى 100 منتج', 'شارة بائع نشط', 'حتى 20 طلب عرض سعر شهرياً', 'تواصل مباشر وتقارير أداء أساسية'],
+  },
+  verified: {
+    name: 'Verified', annual: 3500, saleAnnual: 2274, discount: 35,
+    tagline: 'للمصانع التي تحتاج ثقة أكبر ووصولاً أوسع للمشترين',
+    features: ['كل ميزات Pro + منتجات غير محدودة', 'شارة مصنع موثّق من طرف ثالث', 'حتى 60 طلب عرض سعر شهرياً', 'واجهة مصنع مخصّصة ومدير حساب'],
+  },
+  enterprise: {
+    name: 'Enterprise', annual: 6000, saleAnnual: 3899, discount: 35,
+    tagline: 'حلول مخصّصة للمؤسسات والتكتلات الصناعية الكبيرة',
+    features: ['كل ميزات Verified', 'لوحة تحكم مخصّصة لفريقك', 'حسابات وصلاحيات متعددة', 'اتفاقية مستوى خدمة وتقارير مخصّصة'],
+  },
+};
+
+const TAX_RATE = 0.07;
+const SERVICE_FEE = 100;
+const USD_TO_AED_RATE = 3.6725;
+const PAYMENT_FEE_RATES = { bank: 0, sham: 0.01, paymera: 0.025, industpay: 0, ziina: 0.0275 };
+const METHODS = [
+  { id: 'bank', label: 'تحويل بنكي', hint: 'حوالة على حساب الشركة' },
+  { id: 'sham', label: 'شام كاش', hint: 'تحويل فوري عبر المحفظة' },
+  { id: 'paymera', label: 'Paymera', hint: 'بطاقة بنكية سورية — دفع فوري داخل سوريا', badge: 'قريباً', disabled: true },
+  { id: 'industpay', label: 'IndustPay', hint: 'ادفع مباشرة من رصيد محفظتك بالمنصة', badge: 'قريباً', disabled: true },
+  { id: 'ziina', label: 'Ziina', hint: 'دفع آمن بالدرهم الإماراتي' },
+];
+
+const BANK_DETAILS = [
+  { label: 'اسم المستفيد', value: 'Industmap LLC' },
+  { label: 'رقم الحساب', value: 'SY00 1234 5678 9012 3456', mono: true },
+  { label: 'المصرف', value: 'بنك سورية الدولي الإسلامي' },
+];
+const SHAM_ACCOUNT = 'f8c39808f92441c556ae4bf96408024d';
+const SHAM_HOLDER = 'زياد عبدالحميد أرمنازي';
+
+// نفس ويب هوك Ziina الحقيقي المربوط مع الموقع (VITE_ZIINA_N8N_WEBHOOK_URL) — بينشئ
+// Payment Intent فعلي عبر n8n. test:true دايماً هون (نسخة عرض) — ما بيتم أي خصم حقيقي.
+const ZIINA_WEBHOOK = 'https://n8n.teknovex.io/webhook/e90c5706-b2ba-4714-adf0-9eedda2b40e1';
+
+const ENTERPRISE_QUOTE_WEBHOOK = 'https://n8n.teknovex.io/webhook/industmap/enterprise-quote';
+const ENTERPRISE_EMAIL = 'info@teknovex.io';
+
+/* ===================== رسم البطاقات ===================== */
+function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+
+function renderCards() {
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = PLANS.map((plan, i) => {
+    const cls = ['pricing-card', 'pricing-card--' + plan.id, 'reveal', plan.featured ? 'is-featured' : '', plan.isEnterprise ? 'is-enterprise' : ''].filter(Boolean).join(' ');
+    const amount = plan.salePrice ?? plan.price;
+    return `
+      <article class="${cls}" style="--d:${(i * 0.09).toFixed(2)}s" data-tilt>
+        ${plan.badge ? `<span class="pricing-card__badge">${plan.badge}</span>` : ''}
+        <div class="pricing-card__head">
+          <div class="pricing-card__icon">${Glyphs[plan.glyph]}</div>
+          <div>
+            <h3 class="pricing-card__name">${plan.name}</h3>
+            <p class="pricing-card__tagline">${plan.tagline}</p>
+          </div>
+        </div>
+        <div class="pricing-card__price">
+          ${LAUNCH_FREE_MODE && plan.price > 0 ? `
+            <div class="pricing-card__offer"><span class="pricing-card__launch-badge">${SparkleIconSmall} مجاني خلال الإطلاق</span></div>
+            <span class="pricing-card__amount">مجاناً</span>
+            <span class="pricing-card__period">القيمة الحقيقية ${plan.prefix}${fmt(amount)}${plan.suffix}</span>
+          ` : `
+            ${plan.discount ? `<div class="pricing-card__offer"><span class="pricing-card__discount">خصم ${plan.discount}%</span><del>$${fmt(plan.price)}</del></div>` : ''}
+            <span class="pricing-card__amount">${plan.prefix}${fmt(amount)}${plan.suffix}</span>
+            <span class="pricing-card__period">${plan.period}</span>
+            ${plan.price > 0 ? '<span class="pricing-card__inclusive">السعر شامل الضرائب ورسوم الخدمة</span>' : ''}
+          `}
+        </div>
+        <button type="button" class="pricing-card__cta" onclick="chooseePlanById('${plan.id}')">${LAUNCH_FREE_MODE && plan.price > 0 ? `فعّل ${plan.name} مجاناً` : plan.cta}</button>
+        <span class="pricing-card__divider" aria-hidden="true"></span>
+        <ul class="pricing-card__features">
+          ${plan.features.map((f, fi) => `<li style="--fd:${(fi * 0.04).toFixed(2)}s">${CheckIconSvg}<span>${f}</span></li>`).join('')}
+        </ul>
+      </article>`;
+  }).join('');
+
+  // ميلان 3D بسيط يتبع الماوس
+  grid.querySelectorAll('[data-tilt]').forEach((el) => {
+    el.addEventListener('mousemove', (e) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg');
+      el.style.setProperty('--ry', (x * 6).toFixed(2) + 'deg');
+    });
+    el.addEventListener('mouseleave', () => {
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
+    });
+  });
+}
+
+function renderCompareTable() {
+  const table = document.getElementById('compareTable');
+  const thead = `<thead><tr><th>الميزة</th>${PLANS.map((p) => `<th class="${p.featured ? 'is-featured' : ''}">${p.name}</th>`).join('')}</tr></thead>`;
+  const tbody = '<tbody>' + COMPARE_ROWS.map((row) => {
+    const cells = row.values.map((v, i) => {
+      const cls = PLANS[i].featured ? 'is-featured' : '';
+      let content;
+      if (v === true) content = `<span class="pricing-tick pricing-tick--yes">${CheckIconSvg}</span>`;
+      else if (v === false) content = '<span class="pricing-tick pricing-tick--no">—</span>';
+      else content = v;
+      return `<td class="${cls}">${content}</td>`;
+    }).join('');
+    return `<tr><td class="pricing__row-label">${row.label}</td>${cells}</tr>`;
+  }).join('') + '</tbody>';
+  table.innerHTML = thead + tbody;
+}
+
+function renderFaq() {
+  const list = document.getElementById('faqList');
+  list.innerHTML = FAQ.map((item, i) => `
+    <div class="pricing-faq reveal is-visible ${i === 0 ? 'is-open' : ''}" style="--d:${(i * 0.05).toFixed(2)}s" data-faq="${i}">
+      <button type="button" class="pricing-faq__q" onclick="toggleFaq(${i})">
+        <span>${item.q}</span>
+        <i class="pricing-faq__chevron"></i>
+      </button>
+      <div class="pricing-faq__a"><p>${item.a}</p></div>
+    </div>`).join('');
+}
+
+function toggleFaq(i) {
+  document.querySelectorAll('[data-faq]').forEach((el) => {
+    if (Number(el.dataset.faq) === i) el.classList.toggle('is-open');
+    else el.classList.remove('is-open');
+  });
+}
+
+/* ===================== Scroll reveal ===================== */
+function initReveal() {
+  const els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('is-visible')); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  els.forEach((el) => io.observe(el));
+  setTimeout(() => els.forEach((el) => el.classList.add('is-visible')), 1200);
+}
+
+/* ===================== خلفية الهيرو المتحركة (نقاط 3D) ===================== */
+function initHeroCanvas() {
+  const canvas = document.getElementById('heroCanvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, dpr;
+  let nodes = [];
+  const NODE_COUNT = 60;
+  let mx = 0, my = 0;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function makeNodes() {
+    nodes = Array.from({ length: NODE_COUNT }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      z: Math.random(),
+      vx: (Math.random() - 0.5) * 0.15,
+      vy: (Math.random() - 0.5) * 0.15,
+    }));
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+    const parallaxX = mx * 14, parallaxY = my * 14;
+
+    nodes.forEach((n) => {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < 0 || n.x > w) n.vx *= -1;
+      if (n.y < 0 || n.y > h) n.vy *= -1;
+    });
+
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 130) {
+          ctx.strokeStyle = `rgba(214,199,72,${(1 - dist / 130) * 0.16})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x + parallaxX * a.z, a.y + parallaxY * a.z);
+          ctx.lineTo(b.x + parallaxX * b.z, b.y + parallaxY * b.z);
+          ctx.stroke();
+        }
+      }
+    }
+
+    nodes.forEach((n) => {
+      const r = 1 + n.z * 2;
+      ctx.beginPath();
+      ctx.arc(n.x + parallaxX * n.z, n.y + parallaxY * n.z, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${0.15 + n.z * 0.35})`;
+      ctx.fill();
+    });
+
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', () => { resize(); makeNodes(); });
+  canvas.closest('.pricing__hero').addEventListener('mousemove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    mx = (e.clientX - r.left) / r.width - 0.5;
+    my = (e.clientY - r.top) / r.height - 0.5;
+  });
+
+  resize(); makeNodes(); requestAnimationFrame(tick);
+}
+
+/* ===================== باقتك الحالية → checkout ===================== */
+function chooseePlanById(id) {
+  const plan = PLANS.find((p) => p.id === id);
+  if (!plan) return;
+  if (plan.isEnterprise) { openEnterpriseModal(); return; }
+  if (plan.id === 'free') { showToast('الحساب المجاني بيبدأ من داخل حسابك على Industmap.'); return; }
+  // 🚀 مرحلة الإطلاق: كل الباقات مجانية، فبتفعّل متل Free تماماً بدون المرور
+  // بصفحة الدفع — لما LAUNCH_FREE_MODE ترجع false هون رح يرجع يفتح Checkout عادي.
+  if (LAUNCH_FREE_MODE) { showToast(`باقة ${plan.name} مفعّلة مجاناً — سجّل حساب مورّد من التطبيق الرئيسي لتفعيلها.`); return; }
+  openCheckout(id);
+}
+
+/* ===================== Enterprise contact modal ===================== */
+function openEnterpriseModal() {
+  document.getElementById('enterpriseModal').hidden = false;
+  document.getElementById('enterpriseFormWrap').style.display = '';
+  document.getElementById('enterpriseSuccess').style.display = 'none';
+  document.getElementById('entError').style.display = 'none';
+}
+function closeEnterpriseModal() { document.getElementById('enterpriseModal').hidden = true; }
+document.getElementById('enterpriseModal').addEventListener('mousedown', (e) => { if (e.target.id === 'enterpriseModal') closeEnterpriseModal(); });
+
+async function submitEnterpriseForm() {
+  const company = document.getElementById('entCompany').value.trim();
+  const name = document.getElementById('entName').value.trim();
+  const email = document.getElementById('entEmail').value.trim();
+  const phone = document.getElementById('entPhone').value.trim();
+  const message = document.getElementById('entMessage').value.trim();
+  const errorEl = document.getElementById('entError');
+  const btn = document.getElementById('entSubmitBtn');
+
+  if (!company || !name || !/^\S+@\S+\.\S+$/.test(email)) {
+    errorEl.textContent = 'أدخل اسم المنشأة واسم المسؤول وبريداً إلكترونياً صحيحاً لإرسال الطلب.';
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  const reference = 'ENT-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+  btn.disabled = true;
+  btn.textContent = 'جارِ الإرسال...';
+  errorEl.style.display = 'none';
+
+  try {
+    const res = await fetch(ENTERPRISE_QUOTE_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reference, company, name, email, phone, message }),
+    });
+    if (!res.ok) throw new Error('request-failed');
+    document.getElementById('entRef').textContent = reference;
+    document.getElementById('enterpriseFormWrap').style.display = 'none';
+    document.getElementById('enterpriseSuccess').style.display = 'block';
+  } catch {
+    errorEl.textContent = `تعذّر إرسال الطلب تلقائياً. تواصل معنا مباشرة على ${ENTERPRISE_EMAIL}.`;
+    errorEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'إرسال الطلب';
+  }
+}
+
+/* ===================== Checkout ===================== */
+let currentCheckoutPlanId = 'pro';
+let currentCheckoutMethod = 'bank';
+let currentStep = 1;
+let paymentRef = '';
+
+const ShieldIconSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>';
+const UploadIconSvg = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v13"/></svg>';
+const ZiinaIconSvg = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>';
+
+function fmt2(n) { return Math.round(n).toLocaleString('en-US'); }
+
+function makeRef() {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let code = ''; for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return 'IND-' + code;
+}
+
+function computeTotals() {
+  const plan = PLATFORM_PLANS[currentCheckoutPlanId];
+  const listed = plan.saleAnnual;
+  const saved = plan.annual - listed;
+  const serviceFee = Math.min(SERVICE_FEE, listed);
+  const taxable = listed - serviceFee;
+  const tax = Math.round(taxable - taxable / (1 + TAX_RATE));
+  const baseAmount = listed - serviceFee - tax;
+  const rate = PAYMENT_FEE_RATES[currentCheckoutMethod] || 0;
+  const paymentFee = currentCheckoutMethod === 'ziina' ? listed * rate : 0;
+  const total = listed + paymentFee;
+  const totalAed = total * USD_TO_AED_RATE;
+  return { subtotal: plan.annual, saved, baseAmount, tax, serviceFee, paymentFee, total, totalAed };
+}
+
+function renderCheckoutMethods() {
+  const wrap = document.getElementById('checkoutMethods');
+  wrap.innerHTML = METHODS.map((m) => {
+    const active = m.id === currentCheckoutMethod;
+    const cls = ['checkout-method', active ? 'is-selected' : '', m.disabled ? 'is-disabled' : ''].filter(Boolean).join(' ');
+    const logos = m.id === 'ziina'
+      ? '<span class="checkout-method__logos"><span>VISA</span><span>MC</span><span>AMEX</span><span>Apple Pay</span><span>G Pay</span></span>'
+      : '';
+    return `
+      <label class="${cls}" onclick="${m.disabled ? '' : `selectMethod('${m.id}')`}">
+        <input type="radio" name="method" ${active ? 'checked' : ''} ${m.disabled ? 'disabled' : ''} />
+        <span style="flex:1"><strong>${m.label}${m.badge ? `<span class="checkout-method__soon">${m.badge}</span>` : ''}</strong><small>${m.hint}</small></span>
+        ${logos}
+      </label>`;
+  }).join('');
+}
+
+function selectMethod(id) {
+  const m = METHODS.find((x) => x.id === id);
+  if (!m || m.disabled) return;
+  currentCheckoutMethod = id;
+  renderCheckoutMethods();
+  renderSummary();
+}
+
+function renderSummary() {
+  const plan = PLATFORM_PLANS[currentCheckoutPlanId];
+  const t = computeTotals();
+  const methodObj = METHODS.find((m) => m.id === currentCheckoutMethod);
+  const isZiina = currentCheckoutMethod === 'ziina';
+  const el = document.getElementById('checkoutSummary');
+  let html = '';
+
+  if (currentStep === 1) {
+    html += `
+      <span class="plan-name">${plan.name}</span>
+      <p class="plan-cycle">${plan.tagline}</p>
+      <div style="font-size:30px;font-weight:800;color:#fff;direction:ltr">
+        ${isZiina ? t.totalAed.toFixed(2) + ' <span style="font-size:16px">د.إ</span>' : '$' + fmt2(t.total)}
+        <span style="font-size:11.5px;font-weight:600;color:rgba(255,255,255,.5)">/سنوياً</span>
+      </div>
+      ${isZiina ? `<p style="margin:4px 0 0;color:rgba(255,255,255,.55);font-size:11px">$${t.total.toFixed(2)} شامل رسوم Ziina</p>` : ''}
+      ${t.saved > 0 ? `<p style="margin:10px 0 0;display:flex;gap:8px;align-items:center;font-size:11.5px;color:#e9ce58"><span>خصم ${plan.discount}%</span><del style="color:rgba(255,255,255,.4);direction:ltr">$${fmt2(t.subtotal)}</del></p>` : ''}
+      <span style="display:block;height:1px;background:rgba(255,255,255,.15);margin:16px 0"></span>
+    `;
+  }
+
+  html += `<div class="checkout-summary-row"><span>الباقة</span><span>${currentStep === 1 ? plan.name : plan.name + ' · سنوية'}</span></div>`;
+  if (currentStep === 1) html += `<div class="checkout-summary-row"><span>الدورة</span><span>سنوية</span></div>`;
+  if (currentStep === 1 && t.saved > 0) html += `<div class="checkout-summary-row discount"><span>خصم ${plan.discount}%</span><span>−$${fmt2(t.saved)}</span></div>`;
+  html += `<div class="checkout-summary-row"><span>طريقة الدفع</span><span>${methodObj.label}</span></div>`;
+
+  if (currentStep === 1) {
+    html += `<ul class="checkout-summary-features">${plan.features.map((f) => `<li>${CheckIconSvg}<span>${f}</span></li>`).join('')}</ul>`;
+    html += `<p class="checkout-summary-changeplan">لتغيير الباقة أو دورة الفوترة، ارجع <a href="#" onclick="event.preventDefault();closeCheckout()">لصفحة الباقات</a></p>`;
+  }
+
+  html += `
+    <div style="margin-top:${currentStep === 1 ? '2px' : '14px'}">
+      <div class="checkout-summary-costhead"><b>تفاصيل التكلفة</b><span>تُحدَّث تلقائياً</span></div>
+      <div class="checkout-summary-row"><span>قيمة الاشتراك قبل الضرائب والرسوم</span><span>$${fmt2(t.baseAmount)}</span></div>
+      <div class="checkout-summary-row"><span>ضريبة القيمة المضافة (7%) — مشمولة</span><span>$${fmt2(t.tax)}</span></div>
+      ${t.serviceFee > 0 ? `<div class="checkout-summary-row"><span>رسوم الخدمة — مشمولة</span><span>$${fmt2(t.serviceFee)}</span></div>` : ''}
+      <div class="checkout-summary-row"><span>رسوم ${methodObj.label}</span><span>${isZiina ? `$${t.paymentFee.toFixed(2)} (2.75%)` : 'مشمولة ضمن السعر'}</span></div>
+      ${t.saved > 0 ? `<div class="checkout-summary-row discount"><span>خصم الباقة (${plan.discount}%)</span><span>−$${fmt2(t.saved)}</span></div>` : ''}
+    </div>
+    <p style="margin:10px 0 0;font-size:10.5px;color:rgba(255,255,255,.5);line-height:1.7">${isZiina ? 'بوابة الدفع متاحة حالياً بالدرهم الإماراتي فقط، ويشمل الإجمالي رسوم Ziina.' : 'السعر المعروض نهائي ويشمل الضريبة ورسوم الخدمة ورسوم طريقة الدفع؛ لا تُضاف أي مبالغ عند التأكيد.'}</p>
+  `;
+
+  html += `<div class="checkout-summary-row total">
+    <span>الإجمالي</span>
+    ${isZiina
+      ? `<span><span class="aed">${t.totalAed.toFixed(2)} د.إ</span><span class="usd">$${t.total.toFixed(2)}</span></span>`
+      : `<span>$${fmt2(t.total)}</span>`}
+  </div>`;
+
+  const btnLabel = currentStep === 1 ? 'التالي' : (isZiina ? 'الدفع عبر Ziina' : 'تأكيد الاشتراك');
+  html += `<button type="button" class="checkout-confirm-btn" id="checkoutActionBtn" onclick="onActionClick()">${btnLabel}</button>`;
+  html += `<p class="checkout-note">${ShieldIconSvg} بتقدر تلغي الاشتراك وقت ما بدك</p>`;
+
+  el.innerHTML = html;
+}
+
+function renderMethodPanel() {
+  const titleEl = document.getElementById('methodPanelTitle');
+  const bodyEl = document.getElementById('methodPanelBody');
+  const m = currentCheckoutMethod;
+
+  if (m === 'ziina') {
+    titleEl.textContent = 'الدفع عبر Ziina';
+    const t = computeTotals();
+    bodyEl.innerHTML = `
+      <div class="checkout-ziina">
+        <div class="checkout-ziina__icon">${ZiinaIconSvg}</div>
+        <h3>الدفع الآمن عبر Ziina</h3>
+        <p class="sub">عند التأكيد سيتم تحويلك إلى صفحة Ziina لإتمام الدفع.</p>
+        <div class="checkout-ziina__amount">${t.totalAed.toFixed(2)} د.إ</div>
+        <div class="checkout-ziina__usd">ما يعادل $${t.total.toFixed(2)}</div>
+        <p class="checkout-ziina__notice">بوابة الدفع متاحة حالياً بالدرهم الإماراتي فقط.</p>
+        <p id="ziinaError" style="display:none;color:#c0392b;font-size:11.5px;margin:-8px 0 14px"></p>
+      </div>`;
+    return;
+  }
+
+  const isSham = m === 'sham';
+  titleEl.textContent = 'تفاصيل التحويل';
+  const rows = isSham
+    ? [{ label: 'رقم الحساب', value: SHAM_ACCOUNT, mono: true }, { label: 'اسم صاحب الحساب', value: SHAM_HOLDER }]
+    : BANK_DETAILS;
+
+  const qrHtml = isSham ? `
+    <p class="intro">امسح الرمز من تطبيق شام كاش، أو انسخ رقم الحساب واستخدمه بالتحويل اليدوي.</p>
+    <div class="checkout-qr">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(SHAM_ACCOUNT)}" alt="رمز QR لحساب شام كاش" />
+    </div>` : '<p class="intro">حوّل المبلغ لحساب الشركة أدناه، واكتب الكود المرجعي ببيان التحويل.</p>';
+
+  const rowsHtml = rows.map((r) => `
+    <div class="checkout-copy-row">
+      <span class="label">${r.label}</span>
+      <span style="display:flex;align-items:center;gap:8px">
+        <span class="value" ${r.mono ? 'dir="ltr"' : ''}>${r.value}</span>
+        <button type="button" class="checkout-copy-btn" onclick="copyText(this, '${r.value.replace(/'/g, "\\'")}')">نسخ</button>
+      </span>
+    </div>`).join('');
+
+  bodyEl.innerHTML = `
+    ${qrHtml}
+    ${rowsHtml}
+    <div class="checkout-ref-box">
+      <span class="label">الكود المرجعي (مهم)</span>
+      <span style="display:flex;align-items:center;gap:8px">
+        <span class="value">${paymentRef}</span>
+        <button type="button" class="checkout-copy-btn" onclick="copyText(this, '${paymentRef}')">نسخ</button>
+      </span>
+    </div>
+    <p class="checkout-transfer-hint">اكتب الكود المرجعي <b>${paymentRef}</b> بملاحظة/بيان التحويل، حوّل المبلغ، ثم ارفع صورة الإيصال بالأسفل — منتأكد التحويل ومنفعّل الباقة.</p>
+    <label class="checkout-upload">
+      <input type="file" accept="image/*,application/pdf" onchange="onReceiptChange(this)" />
+      <span class="txt" id="uploadText"><strong>ارفع صورة الإيصال</strong><small>PNG أو JPG أو PDF — حتى 10MB</small></span>
+      <span class="icon">${UploadIconSvg}</span>
+    </label>
+  `;
+}
+
+function onReceiptChange(input) {
+  const file = input.files && input.files[0];
+  const txt = document.getElementById('uploadText');
+  if (!txt) return;
+  txt.innerHTML = file ? `<strong>${file.name}</strong><small>اضغط لتغيير الملف</small>` : '<strong>ارفع صورة الإيصال</strong><small>PNG أو JPG أو PDF — حتى 10MB</small>';
+}
+
+function copyText(btn, value) {
+  const done = () => {
+    const old = btn.textContent;
+    btn.textContent = 'تم النسخ';
+    btn.classList.add('is-copied');
+    setTimeout(() => { btn.textContent = old === 'تم النسخ' ? 'نسخ' : old; btn.classList.remove('is-copied'); }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(done).catch(done);
+  else done();
+}
+
+function goToStep2() {
+  const name = document.getElementById('cfName').value.trim();
+  const email = document.getElementById('cfEmail').value.trim();
+  const city = document.getElementById('cfCity').value.trim();
+  const address = document.getElementById('cfAddress').value.trim();
+  if (!name || !email || !city || !address) {
+    showToast('عبّي الاسم، البريد، المدينة والعنوان قبل المتابعة.');
+    return;
+  }
+  currentStep = 2;
+  document.getElementById('checkoutStep1').style.display = 'none';
+  document.getElementById('checkoutStep2').style.display = '';
+  document.getElementById('stepItem2').classList.add('is-done');
+  renderMethodPanel();
+  renderSummary();
+  window.scrollTo({ top: 0 });
+}
+
+function goToStep(n) {
+  if (n === 1) {
+    currentStep = 1;
+    document.getElementById('checkoutStep1').style.display = '';
+    document.getElementById('checkoutStep2').style.display = 'none';
+    document.getElementById('stepItem2').classList.remove('is-done');
+  }
+  renderSummary();
+  window.scrollTo({ top: 0 });
+}
+
+function onActionClick() {
+  if (currentStep === 1) { goToStep2(); return; }
+  if (currentCheckoutMethod === 'ziina') payWithZiina();
+  else finalizeOrder();
+}
+
+function finalizeOrder() {
+  const plan = PLATFORM_PLANS[currentCheckoutPlanId];
+  const t = computeTotals();
+  document.getElementById('csuTitle').textContent = 'تم استلام طلبك';
+  document.getElementById('csuLead').textContent = `راجعنا التحويل والإيصال وح تصير باقة ${plan.name} فعّالة خلال ساعات.`;
+  document.getElementById('csuPlan').textContent = plan.name;
+  document.getElementById('csuRef').textContent = paymentRef;
+  document.getElementById('csuTotal').textContent = '$' + fmt2(t.total);
+  document.getElementById('checkoutWrap').style.display = 'none';
+  document.getElementById('checkoutSuccess').style.display = 'block';
+  window.scrollTo({ top: 0 });
+}
+
+// بيبعت طلب إنشاء Payment Intent حقيقي عبر نفس n8n webhook تبع Ziina المستخدم بالموقع
+// الأساسي (src/services/ziina.js) — test:true ثابتة هون حتى ما يصير أي خصم حقيقي من
+// هالصفحة التجريبية. عند النجاح بيحوّل المستخدم فعلياً لصفحة Ziina لإتمام الدفع.
+async function payWithZiina() {
+  const btn = document.getElementById('checkoutActionBtn');
+  const errEl = document.getElementById('ziinaError');
+  if (!btn || btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = 'جاري التحويل إلى Ziina...';
+  if (errEl) errEl.style.display = 'none';
+
+  const plan = PLATFORM_PLANS[currentCheckoutPlanId];
+  const t = computeTotals();
+  const base = window.location.origin + '/payment/ziina/';
+  const qs = `?plan=${currentCheckoutPlanId}&ref=${encodeURIComponent(paymentRef)}`;
+
+  try {
+    const res = await fetch(ZIINA_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        amount: Math.round(t.totalAed * 100),
+        currency_code: 'AED',
+        message: `عضوية منصة Industmap — ${plan.name}`,
+        success_url: base + 'success' + qs + '&payment_intent_id={PAYMENT_INTENT_ID}',
+        cancel_url: base + 'cancelled' + qs,
+        failure_url: base + 'failed' + qs,
+        test: true,
+        expiry: String(Date.now() + 30 * 60 * 1000),
+        allow_tips: false,
+      }),
+    });
+    const data = await res.json().catch(() => null);
+    const intent = (data && (data.data ?? data)) || null;
+    if (!res.ok || !intent || !intent.redirect_url) throw new Error('no-redirect');
+    window.location.assign(intent.redirect_url);
+  } catch (err) {
+    if (errEl) {
+      errEl.textContent = 'تعذّر إنشاء عملية الدفع عبر Ziina الآن. تأكد إنك فاتح هالصفحة من نفس دومين الموقع وجرّب مرة ثانية، أو اختر تحويل بنكي/شام كاش.';
+      errEl.style.display = 'block';
+    }
+    btn.disabled = false;
+    btn.textContent = 'الدفع عبر Ziina';
+  }
+}
+
+function openCheckout(planId) {
+  currentCheckoutPlanId = planId;
+  currentCheckoutMethod = 'bank';
+  currentStep = 1;
+  paymentRef = makeRef();
+  document.getElementById('pricingView').style.display = 'none';
+  document.getElementById('checkoutView').classList.add('is-open');
+  document.getElementById('checkoutWrap').style.display = '';
+  document.getElementById('checkoutStep1').style.display = '';
+  document.getElementById('checkoutStep2').style.display = 'none';
+  document.getElementById('stepItem2').classList.remove('is-done');
+  document.getElementById('checkoutSuccess').style.display = 'none';
+  renderCheckoutMethods();
+  renderSummary();
+  initCheckoutCanvas();
+  window.scrollTo({ top: 0 });
+}
+
+function closeCheckout() {
+  document.getElementById('pricingView').style.display = '';
+  document.getElementById('checkoutView').classList.remove('is-open');
+  window.scrollTo({ top: 0 });
+}
+
+/* ===================== خلفية صفحة الدفع (نقاط خفيفة فوق الخلفية الفاتحة) ===================== */
+let checkoutCanvasStarted = false;
+function initCheckoutCanvas() {
+  if (checkoutCanvasStarted) return;
+  checkoutCanvasStarted = true;
+  const canvas = document.getElementById('checkoutCanvas');
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, dpr = 1;
+  let nodes = [];
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    if (!w || !h) return;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function makeNodes() {
+    if (!w || !h) return;
+    nodes = Array.from({ length: 32 }, () => ({
+      x: Math.random() * w, y: Math.random() * h, z: Math.random(),
+      vx: (Math.random() - 0.5) * 0.08, vy: (Math.random() - 0.5) * 0.08,
+      gold: Math.random() < 0.32,
+    }));
+  }
+  function tick() {
+    if (document.getElementById('checkoutView').classList.contains('is-open')) {
+      if (!w || !h) { resize(); makeNodes(); }
+      ctx.clearRect(0, 0, w, h);
+      nodes.forEach((n) => {
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+      });
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i], b = nodes[j];
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dist < 120) {
+            ctx.strokeStyle = `rgba(28,93,112,${(1 - dist / 120) * 0.1})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+      }
+      nodes.forEach((n) => {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 1 + n.z * 1.6, 0, Math.PI * 2);
+        ctx.fillStyle = n.gold ? 'rgba(214,199,72,.55)' : 'rgba(28,93,112,.3)';
+        ctx.fill();
+      });
+    }
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener('resize', () => { resize(); });
+  requestAnimationFrame(tick);
+}
+
+/* ===================== Toast ===================== */
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('is-visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2600);
+}
+
+/* ===================== الإطلاق المجاني: تحديث باقتك الحالية + إخفاء البانر لو انطفى الوضع ===================== */
+function initLaunchMode() {
+  const banner = document.getElementById('launchBanner');
+  if (banner) banner.style.display = LAUNCH_FREE_MODE ? '' : 'none';
+
+  const priceEl = document.getElementById('currentPlanPrice');
+  if (priceEl && LAUNCH_FREE_MODE) priceEl.textContent = 'مجاناً خلال الإطلاق';
+
+  const upgradeBtn = document.getElementById('currentPlanUpgradeBtn');
+  if (upgradeBtn && LAUNCH_FREE_MODE) {
+    upgradeBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.6h7.6z"/></svg> فعّل Verified مجاناً`;
+  }
+}
+
+/* ===================== Init ===================== */
+renderCards();
+renderCompareTable();
+renderFaq();
+initReveal();
+initHeroCanvas();
+initLaunchMode();
+</script>
+
+</body>
+</html>

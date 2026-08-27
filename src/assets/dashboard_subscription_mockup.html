@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>معاينة — اشتراك المنصة داخل الداشبورد | INDUSTMAP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --color-teal-1: #f0f9fb;
+    --color-teal-2: #e4f2f5;
+    --color-teal-4: #a7cdd6;
+    --color-teal-8: #1c5d70;
+    --color-teal-9: #174b59;
+    --color-teal-10: #103844;
+    --color-gold: #977547;
+    --color-text-primary: #17303a;
+    --color-text-secondary: #595959;
+    --color-text-muted: #8c8c8c;
+    --color-surface-base: #ffffff;
+    --color-gray-3: #f4f6f7;
+    --color-gray-4: #e8e8e8;
+    --color-gray-5: #d9d9d9;
+    --color-green-9: #115f2e;
+    --color-red: #d93636;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 18px;
+    --radius-full: 999px;
+    --sans: 'Cairo', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--color-gray-3);
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { text-decoration: none; color: inherit; }
+  button { font-family: inherit; }
+
+  /* ===================== شريط معاينة علوي (يظهر فقط بهالملف التصميمي) ===================== */
+  .preview-banner {
+    background: linear-gradient(90deg, #103844, #1c5d70);
+    color: #fff;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 14px;
+    letter-spacing: 0.3px;
+  }
+  .preview-banner b { color: #dbab3e; }
+
+  /* ===================== هيكل الداشبورد ===================== */
+  .dash {
+    display: flex;
+    min-height: calc(100vh - 34px);
+  }
+
+  /* ---------- القائمة الجانبية ---------- */
+  .dash__sidebar {
+    width: 264px;
+    flex-shrink: 0;
+    background: #fff;
+    border-left: 1px solid var(--color-gray-4);
+    display: flex;
+    flex-direction: column;
+    padding: 22px 16px;
+    position: sticky;
+    top: 0;
+    height: calc(100vh - 34px);
+  }
+
+  .dash__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px 22px;
+  }
+
+  .dash__brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--color-teal-9), var(--color-teal-8));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .dash__brand-text strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--color-text-primary);
+  }
+
+  .dash__brand-text span {
+    display: block;
+    font-size: 11px;
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  .dash__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 6px;
+  }
+
+  .dash__nav-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    padding: 12px 12px 6px;
+    letter-spacing: 0.4px;
+  }
+
+  .dash__nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .dash__nav-item svg { flex-shrink: 0; opacity: 0.85; }
+
+  .dash__nav-item:hover {
+    background: var(--color-teal-1);
+    color: var(--color-teal-9);
+  }
+
+  .dash__nav-item.is-active {
+    background: linear-gradient(90deg, var(--color-teal-9), var(--color-teal-8));
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(23, 75, 89, 0.28);
+  }
+
+  .dash__nav-item.is-active svg { opacity: 1; }
+
+  .dash__nav-badge {
+    margin-right: auto;
+    background: #dbab3e;
+    color: #4a3a0f;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: var(--radius-full);
+  }
+
+  .dash__sidebar-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-gray-4);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .dash__user-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius-md);
+    background: var(--color-gray-3);
+    margin-bottom: 6px;
+  }
+
+  .dash__user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #b3841c, #dbab3e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .dash__user-info strong {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  .dash__user-info span {
+    display: block;
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+
+  .dash__nav-item--logout { color: var(--color-red); }
+  .dash__nav-item--logout:hover { background: rgba(217, 54, 54, 0.08); color: var(--color-red); }
+
+  /* ---------- عمود المحتوى ---------- */
+  .dash__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dash__topbar {
+    height: 64px;
+    background: #fff;
+    border-bottom: 1px solid var(--color-gray-4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 26px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  .dash__topbar-title h1 {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 800;
+  }
+
+  .dash__breadcrumb {
+    font-size: 11.5px;
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  .dash__breadcrumb span { color: var(--color-teal-8); font-weight: 700; }
+
+  .dash__topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .dash__icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-gray-3);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+
+  .dash__topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .dash__topbar-user .dash__user-avatar { width: 32px; height: 32px; font-size: 12px; }
+  .dash__topbar-user strong { font-size: 12.5px; font-weight: 700; display: block; }
+  .dash__topbar-user span { font-size: 10.5px; color: var(--color-text-muted); }
+
+  .dash__content {
+    padding: 26px 28px 70px;
+    max-width: 1220px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .dash__page-head {
+    margin-bottom: 22px;
+  }
+
+  .dash__page-head h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .dash__page-head p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--color-text-secondary);
+    max-width: 680px;
+    line-height: 1.7;
+  }
+
+  /* ===================== بطاقة "باقتك الحالية" ===================== */
+
+  .mine-card {
+    background: #fff;
+    border: 1px solid var(--color-gray-4);
+    border-radius: var(--radius-xl);
+    padding: 22px 26px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 22px rgba(23, 48, 58, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .mine-card__left { display: flex; align-items: center; gap: 16px; }
+
+  .mine-card__icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--color-teal-9), var(--color-teal-8));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .mine-card__label {
+    display: block;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    margin-bottom: 3px;
+    font-weight: 600;
+  }
+
+  .mine-card__title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+  }
+
+  .mine-card__title span {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #9a7115;
+    margin-right: 8px;
+  }
+
+  .mine-card__meta {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+  }
+
+  .mine-card__upgrade {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-full);
+    padding: 11px 22px;
+    background: linear-gradient(90deg, #b3841c, #dbab3e);
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .mine-card__upgrade:hover { opacity: 0.92; transform: translateY(-1px); }
+
+  /* ===================== بطاقات الباقات ===================== */
+
+  .section-lead { text-align: center; margin-bottom: 26px; }
+  .section-lead h3 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+  .section-lead p { margin: 0 auto; max-width: 560px; font-size: 13px; line-height: 1.8; color: var(--color-text-secondary); }
+
+  .plan-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    align-items: stretch;
+    margin-bottom: 44px;
+  }
+
+  .plan-card {
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--color-gray-4);
+    border-radius: 20px;
+    padding: 26px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 20px rgba(23, 48, 58, 0.05);
+  }
+
+  .plan-card--dark {
+    background: linear-gradient(165deg, var(--color-teal-10), var(--color-teal-9));
+    border-color: transparent;
+    color: #fff;
+  }
+
+  .plan-card--dark .plan-card__tagline,
+  .plan-card--dark .plan-card__period,
+  .plan-card--dark .plan-card__inclusive { color: rgba(255,255,255,0.68); }
+
+  .plan-card--dark .plan-card__features li { color: rgba(255,255,255,0.92); }
+  .plan-card--dark .plan-card__features li svg { color: #dbab3e; }
+
+  .plan-card__badge {
+    position: absolute;
+    top: -12px;
+    right: 50%;
+    transform: translateX(50%);
+    background: #dbab3e;
+    color: #4a3a0f;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+  }
+
+  .plan-card--featured {
+    border: 2px solid transparent;
+    background:
+      linear-gradient(165deg, #fffdf4, #fff) padding-box,
+      linear-gradient(150deg, #b3841c, #dbab3e) border-box;
+    box-shadow: 0 16px 34px rgba(179, 132, 28, 0.16);
+  }
+
+  .plan-card__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .plan-card__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--color-teal-1);
+    color: var(--color-teal-8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .plan-card--featured .plan-card__icon { background: rgba(179,132,28,0.15); color: #9a7115; }
+  .plan-card--dark .plan-card__icon { background: rgba(255,255,255,0.12); color: #dbab3e; }
+
+  .plan-card__name { margin: 0; font-size: 17px; font-weight: 800; }
+  .plan-card__tagline { margin: 2px 0 0; font-size: 11.5px; font-weight: 600; color: var(--color-text-muted); }
+
+  .plan-card__price { margin-bottom: 16px; }
+
+  .plan-card__offer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .plan-card__discount {
+    background: rgba(21, 128, 61, 0.12);
+    color: var(--color-green-9);
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+  }
+
+  .plan-card--dark .plan-card__discount { background: rgba(255,255,255,0.14); color: #b7e6c8; }
+
+  .plan-card__offer del { font-size: 12px; color: var(--color-text-muted); }
+  .plan-card--dark .plan-card__offer del { color: rgba(255,255,255,0.55); }
+
+  .plan-card__amount { font-size: 27px; font-weight: 800; }
+  .plan-card__period { display: block; font-size: 11.5px; color: var(--color-text-muted); margin-top: 2px; }
+  .plan-card__inclusive { display: block; font-size: 10px; color: var(--color-text-muted); margin-top: 4px; }
+
+  .plan-card__cta {
+    width: 100%;
+    height: 42px;
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--color-teal-8);
+    background: #fff;
+    color: var(--color-teal-8);
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-bottom: 18px;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .plan-card__cta:hover { background: var(--color-teal-8); color: #fff; transform: translateY(-1px); }
+
+  .plan-card--featured .plan-card__cta {
+    background: linear-gradient(90deg, #b3841c, #dbab3e);
+    border: none;
+    color: #fff;
+  }
+
+  .plan-card--dark .plan-card__cta {
+    background: #fff;
+    border: none;
+    color: var(--color-teal-9);
+  }
+
+  .plan-card__cta.is-current { background: var(--color-gray-3); border-color: var(--color-gray-5); color: var(--color-text-muted); cursor: default; }
+  .plan-card__cta.is-current:hover { transform: none; }
+
+  .plan-card__divider { height: 1px; background: var(--color-gray-4); margin-bottom: 16px; }
+  .plan-card--dark .plan-card__divider { background: rgba(255,255,255,0.15); }
+
+  .plan-card__features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .plan-card__features li { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; font-weight: 600; color: #33454c; line-height: 1.5; }
+  .plan-card__features li svg { flex-shrink: 0; margin-top: 2px; color: var(--color-teal-8); }
+  .plan-card--featured .plan-card__features li svg { color: #b3841c; }
+
+  .plan-card--current::after {
+    content: 'باقتك الحالية';
+    position: absolute;
+    top: -12px;
+    left: 18px;
+    background: var(--color-teal-9);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+  }
+
+  /* ===================== جدول المقارنة ===================== */
+
+  .compare-section { margin-bottom: 46px; }
+
+  .compare-table-wrap {
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid var(--color-gray-4);
+    border-radius: var(--radius-lg);
+  }
+
+  table.compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    min-width: 760px;
+  }
+
+  .compare-table th, .compare-table td {
+    padding: 11px 13px;
+    text-align: center;
+    white-space: nowrap;
+    border-top: 1px solid var(--color-gray-4);
+  }
+
+  .compare-table thead th {
+    border-top: none;
+    background: var(--color-gray-3);
+    color: var(--color-text-secondary);
+    font-weight: 800;
+  }
+
+  .compare-table .row-label { text-align: right !important; color: var(--color-text-muted); font-weight: 600; white-space: normal; }
+
+  .compare-table th.is-current, .compare-table td.is-current { background: rgba(179, 132, 28, 0.08); }
+
+  .compare-table td svg { color: var(--color-green-9); vertical-align: middle; }
+  .compare-table .dash-mark { color: #c7d0d3; }
+
+  /* ===================== الأسئلة الشائعة ===================== */
+
+  .faq-section { max-width: 760px; margin: 0 auto; }
+
+  .faq-item {
+    background: #fff;
+    border: 1px solid var(--color-gray-4);
+    border-radius: var(--radius-lg);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .faq-item__q {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 15px 18px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    text-align: right;
+  }
+
+  .faq-item__chevron { transition: transform 0.2s ease; flex-shrink: 0; color: var(--color-text-muted); }
+  .faq-item.is-open .faq-item__chevron { transform: rotate(180deg); }
+
+  .faq-item__a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.25s ease;
+  }
+
+  .faq-item.is-open .faq-item__a { max-height: 220px; }
+
+  .faq-item__a p {
+    margin: 0;
+    padding: 0 18px 16px;
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: var(--color-text-secondary);
+  }
+
+  /* ===================== ريسبونسف ===================== */
+
+  @media (max-width: 1100px) {
+    .plan-cards { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 640px) {
+    .plan-cards { grid-template-columns: 1fr; }
+    .mine-card { flex-direction: column; align-items: flex-start; }
+    .mine-card__upgrade { align-self: stretch; }
+  }
+
+  @media (max-width: 860px) {
+    .dash__sidebar { position: fixed; right: 0; top: 0; z-index: 50; transform: translateX(100%); transition: transform 0.2s ease; box-shadow: -10px 0 30px rgba(0,0,0,0.15); }
+    .dash__sidebar.is-open { transform: translateX(0); }
+    .dash__content { padding: 20px 16px 60px; }
+    .dash__topbar { padding: 0 14px; }
+    .dash__mobile-menu-btn { display: flex !important; }
+  }
+
+  .dash__mobile-menu-btn {
+    display: none;
+    width: 36px; height: 36px;
+    align-items: center; justify-content: center;
+    border-radius: 8px;
+    border: 1px solid var(--color-gray-4);
+    background: #fff;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="preview-banner">معاينة تصميم ثابتة — <b>اشتراك المنصة داخل الداشبورد</b> (عضوية الموردين والمصانع — Free / Pro / Verified / Enterprise)</div>
+
+<div class="dash">
+
+  <!-- ===================== القائمة الجانبية ===================== -->
+  <aside class="dash__sidebar" id="sidebar">
+    <div class="dash__brand">
+      <div class="dash__brand-mark">IM</div>
+      <div class="dash__brand-text">
+        <strong>INDUSTMAP</strong>
+        <span>لوحة الموردين</span>
+      </div>
+    </div>
+
+    <nav class="dash__nav">
+      <span class="dash__nav-label">عام</span>
+      <a class="dash__nav-item" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        نظرة عامة
+      </a>
+      <a class="dash__nav-item" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 8l9 5 9-5M12 13v8" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        منتجاتي
+      </a>
+      <a class="dash__nav-item" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        الطلبات
+      </a>
+      <a class="dash__nav-item" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.38 8.38 0 0 1-4.9 7.6 8.5 8.5 0 0 1-8.1-.3L3 21l1.9-4.9A8.5 8.5 0 1 1 21 11.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        الرسائل
+      </a>
+      <a class="dash__nav-item" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m16 4 2.1 5.3L23 11l-4.9 2.2L16 18l-2.1-4.8L9 11l4.9-1.7L16 4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 15.5 8 18l2 1-2 1-1 2.5-1-2.5-2-1 2-1 1-2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        IndustChat AI
+      </a>
+
+      <span class="dash__nav-label">الحساب</span>
+      <a class="dash__nav-item is-active" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 6.6L21 10l-5.2 4.3L17.5 21 12 17.3 6.5 21l1.7-6.7L3 10l6.6-1.4L12 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        اشتراك المنصة
+        <span class="dash__nav-badge">PRO</span>
+      </a>
+      <a class="dash__nav-item" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9.09a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        إعدادات الحساب
+      </a>
+    </nav>
+
+    <div class="dash__sidebar-footer">
+      <div class="dash__user-card">
+        <div class="dash__user-avatar">م</div>
+        <div class="dash__user-info">
+          <strong>مصنع الأمل للمعادن</strong>
+          <span>مورّد معتمد</span>
+        </div>
+      </div>
+      <a class="dash__nav-item dash__nav-item--logout" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 17l5-5-5-5M20 12H9M13 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        تسجيل الخروج
+      </a>
+    </div>
+  </aside>
+
+  <!-- ===================== عمود المحتوى ===================== -->
+  <div class="dash__main">
+    <header class="dash__topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="dash__mobile-menu-btn" id="menuBtn" aria-label="القائمة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <div class="dash__topbar-title">
+          <div class="dash__breadcrumb">لوحة التحكم / <span>اشتراك المنصة</span></div>
+          <h1>اشتراك المنصة</h1>
+        </div>
+      </div>
+      <div class="dash__topbar-actions">
+        <button class="dash__icon-btn" aria-label="الإشعارات">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.7 21a2 2 0 0 1-3.4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <div class="dash__topbar-user">
+          <div class="dash__user-avatar">م</div>
+          <div>
+            <strong>مصنع الأمل للمعادن</strong>
+            <span>مورّد معتمد</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="dash__content">
+      <div class="dash__page-head">
+        <p>عضويتك كمصنع/مورّد على INDUSTMAP — تتحكم بعدد المنتجات المدرجة، ظهورك بنتائج البحث، وعدد عروض أسعار RFQ اللي فيك تستقبلها شهرياً. منفصلة تماماً عن باقات IndustChat AI.</p>
+      </div>
+
+      <!-- ===== باقتك الحالية ===== -->
+      <section class="mine-card">
+        <div class="mine-card__left">
+          <div class="mine-card__icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/></svg>
+          </div>
+          <div>
+            <span class="mine-card__label">باقتك الحالية</span>
+            <h3 class="mine-card__title">Pro <span>$749/سنوياً</span></h3>
+            <p class="mine-card__meta">التجديد القادم: 14 مارس 2027 — 63 منتج مدرج من أصل 100 · 12 عرض RFQ استُخدم من أصل 20 هالشهر</p>
+          </div>
+        </div>
+        <button class="mine-card__upgrade" onclick="document.getElementById('cardsSection').scrollIntoView({behavior:'smooth'})">ترقية إلى Verified ↑</button>
+      </section>
+
+      <!-- ===== بطاقات الباقات ===== -->
+      <div id="cardsSection">
+        <div class="section-lead">
+          <h3>باقات عضوية المنصة</h3>
+          <p>من الحضور المجاني لحلول المؤسسات المخصّصة — كل ما ارتقيت بباقتك، زاد ظهورك وثقة المشترين فيك. الأسعار سنوية وشاملة الضريبة.</p>
+        </div>
+
+        <div class="plan-cards">
+          <!-- Free -->
+          <div class="plan-card">
+            <div class="plan-card__head">
+              <div class="plan-card__icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11C12 8 9.5 6 6 6c0 3.5 2.5 5 6 5z"/><path d="M12 13c0-2.5 2-4.5 5-4.5 0 3-2 4.5-5 4.5z"/></svg>
+              </div>
+              <div>
+                <h3 class="plan-card__name">Free</h3>
+                <p class="plan-card__tagline">ابدأ حضورك بالسوق الصناعي</p>
+              </div>
+            </div>
+            <div class="plan-card__price">
+              <span class="plan-card__amount">$0</span>
+              <span class="plan-card__period">مجاناً للأبد</span>
+            </div>
+            <button class="plan-card__cta">ابدأ مجاناً</button>
+            <div class="plan-card__divider"></div>
+            <ul class="plan-card__features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>إدراج حتى 10 منتجات</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>ملف شركة أساسي بدون توثيق</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>استقبال استفسارات محدودة</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>ظهور عادي بنتائج البحث (آخر الأولويات)</span></li>
+            </ul>
+          </div>
+
+          <!-- Pro (الباقة الحالية بهالمعاينة) -->
+          <div class="plan-card plan-card--current">
+            <div class="plan-card__head">
+              <div class="plan-card__icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/></svg>
+              </div>
+              <div>
+                <h3 class="plan-card__name">Pro</h3>
+                <p class="plan-card__tagline">ظهور أوسع وأدوات احترافية</p>
+              </div>
+            </div>
+            <div class="plan-card__price">
+              <div class="plan-card__offer">
+                <span class="plan-card__discount">خصم 37.6%</span>
+                <del>$1,200</del>
+              </div>
+              <span class="plan-card__amount">$749<small style="font-size:12px;font-weight:700;">/سنة</small></span>
+              <span class="plan-card__period">سنوياً</span>
+              <span class="plan-card__inclusive">السعر شامل الضرائب ورسوم الخدمة</span>
+            </div>
+            <button class="plan-card__cta is-current">باقتك الحالية</button>
+            <div class="plan-card__divider"></div>
+            <ul class="plan-card__features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>إدراج حتى 100 منتج</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>شارة «بائع نشط»</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>ترتيب أعلى بنتائج البحث</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>حتى 20 عرض سعر RFQ شهرياً</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>تواصل مباشر: شات ومكالمات</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>تقارير أداء أساسية</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>رصيد إعلاني شهري بسيط</span></li>
+            </ul>
+          </div>
+
+          <!-- Verified (المميّزة) -->
+          <div class="plan-card plan-card--featured">
+            <span class="plan-card__badge">الأكثر ثقة</span>
+            <div class="plan-card__head">
+              <div class="plan-card__icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <div>
+                <h3 class="plan-card__name">Verified</h3>
+                <p class="plan-card__tagline">موثّق + أعلى ظهور وثقة</p>
+              </div>
+            </div>
+            <div class="plan-card__price">
+              <div class="plan-card__offer">
+                <span class="plan-card__discount">خصم 35%</span>
+                <del>$3,500</del>
+              </div>
+              <span class="plan-card__amount">$2,274<small style="font-size:12px;font-weight:700;">/سنة</small></span>
+              <span class="plan-card__period">سنوياً</span>
+              <span class="plan-card__inclusive">السعر شامل الضرائب ورسوم الخدمة</span>
+            </div>
+            <button class="plan-card__cta">اشترك بـ Verified</button>
+            <div class="plan-card__divider"></div>
+            <ul class="plan-card__features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>كل ميزات Pro</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>منتجات غير محدودة</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>شارة «مصنع موثّق» بعد تدقيق طرف ثالث</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>حتى 60 عرض سعر RFQ شهرياً</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>واجهة متجر مخصّصة بتصميم احترافي</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>تحليلات متقدمة لسلوك المشتري</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>مدير حساب مخصّص</span></li>
+            </ul>
+          </div>
+
+          <!-- Enterprise -->
+          <div class="plan-card plan-card--dark">
+            <div class="plan-card__head">
+              <div class="plan-card__icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 3.5L12 5l5 6.5L21 8l-2 10H5L3 8z"/><path d="M7.5 14.5h9"/></svg>
+              </div>
+              <div>
+                <h3 class="plan-card__name">Enterprise</h3>
+                <p class="plan-card__tagline">حلول مخصّصة للمؤسسات</p>
+              </div>
+            </div>
+            <div class="plan-card__price">
+              <div class="plan-card__offer">
+                <span class="plan-card__discount">خصم 35%</span>
+                <del>$6,000</del>
+              </div>
+              <span class="plan-card__amount">من $3,899</span>
+              <span class="plan-card__period">باقة مخصّصة</span>
+            </div>
+            <button class="plan-card__cta">خصّص باقتك</button>
+            <div class="plan-card__divider"></div>
+            <ul class="plan-card__features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>كل ميزات Verified</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>ربط API مع أنظمة ERP والمخزون</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>عقود وتسعير جماعي Bulk pricing</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>إدارة فريق متعدد المستخدمين</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>تقارير مخصّصة ودعم SLA مضمون</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>تكامل AI مع نظام المصنع</span></li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>تسعير مخصّص حسب احتياج المنشأة</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== جدول المقارنة ===== -->
+      <section class="compare-section">
+        <div class="section-lead">
+          <h3>مقارنة تفصيلية</h3>
+        </div>
+        <div class="compare-table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th class="row-label" style="text-align:right !important;">الميزة</th>
+                <th>Free</th>
+                <th class="is-current">Pro</th>
+                <th>Verified</th>
+                <th>Enterprise</th>
+              </tr>
+            </thead>
+            <tbody id="compareBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== الأسئلة الشائعة ===== -->
+      <section class="faq-section">
+        <div class="section-lead">
+          <h3>أسئلة شائعة</h3>
+        </div>
+        <div id="faqList"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  // ===== جدول المقارنة (نفس بيانات COMPARE_ROWS بصفحة Pricing.jsx) =====
+  const CHECK_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.16"/><path d="M8 12.5l2.6 2.6L16.5 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const DASH_SVG = '<span class="dash-mark">—</span>';
+
+  const compareRows = [
+    { label: 'إدراج المنتجات', values: ['حتى 10', 'حتى 100', 'غير محدود', 'غير محدود'] },
+    { label: 'ملف الشركة والشارة', values: ['أساسي بدون توثيق', 'بائع نشط', 'مصنع موثّق', 'موثّق + فريق'] },
+    { label: 'ترتيب نتائج البحث', values: ['عادي (آخر الأولويات)', 'أعلى', 'أعلى', 'مخصّص'] },
+    { label: 'عروض سعر RFQ شهرياً', values: ['استفسارات محدودة', 'حتى 20', 'حتى 60', 'حسب العقد'] },
+    { label: 'أدوات التواصل المباشر', values: [false, 'شات ومكالمات', 'شات ومكالمات', 'فريق متعدد المستخدمين'] },
+    { label: 'تحليلات الأداء', values: [false, 'أساسية', 'متقدمة لسلوك المشتري', 'تقارير مخصّصة'] },
+    { label: 'رصيد إعلاني شهري', values: [false, 'رصيد بسيط', 'ضمن ميزات Pro', 'ضمن الباقة'] },
+    { label: 'واجهة المتجر', values: ['قالب افتراضي', 'قالب افتراضي', 'متجر مخصّص', 'متجر مخصّص'] },
+    { label: 'ميزات AI للمنصة', values: ['تجربة محدودة', 'وصف منتجات + ترجمة + SEO', 'تحليل RFQ + مطابقة ذكية', 'تكامل AI مع المصنع'] },
+    { label: 'تدقيق طرف ثالث', values: [false, false, 'مصنع موثّق', 'حسب العقد'] },
+    { label: 'تكامل API مع ERP والمخزون', values: [false, false, false, true] },
+    { label: 'عقود وتسعير جماعي', values: [false, false, false, true] },
+    { label: 'إدارة مستخدمين متعددين', values: [false, false, false, true] },
+    { label: 'مدير حساب / دعم SLA', values: [false, false, 'مدير حساب مخصّص', 'SLA مضمون'] },
+  ];
+
+  const compareBody = document.getElementById('compareBody');
+  compareRows.forEach((row) => {
+    const tr = document.createElement('tr');
+    let cells = `<td class="row-label">${row.label}</td>`;
+    row.values.forEach((v, i) => {
+      const cls = i === 1 ? ' class="is-current"' : '';
+      let content;
+      if (v === true) content = CHECK_SVG;
+      else if (v === false) content = DASH_SVG;
+      else content = v;
+      cells += `<td${cls}>${content}</td>`;
+    });
+    tr.innerHTML = cells;
+    compareBody.appendChild(tr);
+  });
+
+  // ===== الأسئلة الشائعة (نفس بيانات FAQ بصفحة Pricing.jsx) =====
+  const faqData = [
+    { q: 'شو الفرق بين اشتراك المنصة واشتراك IndustChat؟', a: 'اشتراك المنصة هو عضويتك كمصنع أو تاجر بالسوق (ظهور، منتجات، توثيق). أما IndustChat فهو باقة المساعد الذكي لتحليل أعمالك — منفصلة تماماً وإلها باقاتها الخاصة.' },
+    { q: 'كيف بتشتغل شارة "موثّق"؟', a: 'بعد الاشتراك بـ Verified بيصير تدقيق طرف ثالث للمصنع ومستنداته. بعد الموافقة بتظهر شارة «مصنع موثّق» على الملف لتزيد ثقة المشترين فيك.' },
+    { q: 'فيني أغيّر باقتي لاحقاً؟', a: 'أكيد. بتقدر ترقّي باقتك بأي وقت وبينحسب الفرق بالتناسب. والتخفيض بيصير بنهاية الدورة الحالية.' },
+    { q: 'الأسعار سنوية ولا شهرية؟', a: 'باقات المنصة سنوية — لأنها عضوية طويلة الأمد بالسوق. IndustChat هو يلي إله باقات شهرية.' },
+    { q: 'شو بيشمل الدعم المخصّص بـ Enterprise؟', a: 'تكامل API مع ERP والمخزون، عقود وتسعير جماعي، فريق متعدد المستخدمين، تقارير مخصّصة ودعم SLA مضمون. التسعير يبدأ من $6,000 ويتحدد حسب احتياج منشأتك.' },
+  ];
+
+  const faqList = document.getElementById('faqList');
+  faqData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'faq-item' + (i === 0 ? ' is-open' : '');
+    div.innerHTML = `
+      <button type="button" class="faq-item__q">
+        <span>${item.q}</span>
+        <svg class="faq-item__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="faq-item__a"><p>${item.a}</p></div>
+    `;
+    div.querySelector('.faq-item__q').addEventListener('click', () => div.classList.toggle('is-open'));
+    faqList.appendChild(div);
+  });
+
+  // ===== فتح/إغلاق القائمة الجانبية بالموبايل =====
+  const sidebar = document.getElementById('sidebar');
+  const menuBtn = document.getElementById('menuBtn');
+  menuBtn?.addEventListener('click', () => sidebar.classList.toggle('is-open'));
+</script>
+
+</body>
+</html>

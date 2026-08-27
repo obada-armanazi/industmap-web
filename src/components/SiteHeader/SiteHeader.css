@@ -7,9 +7,11 @@
 }
 
 .site-header__inner {
-  max-width: 1920px;
+  /* هامش خارجي أقصى 200px من كل طرف بالشاشات العريضة (content-box، فالـ padding
+     60px من كل جهة بيضاف برا الـ max-width، لهيك بننزل 520px = 400 + 120) */
+  max-width: max(1320px, calc(100vw - 520px));
   margin: 0 auto;
-  padding: 0 200px;
+  padding: 0 60px;
   height: 80px;
   display: flex;
   align-items: center;

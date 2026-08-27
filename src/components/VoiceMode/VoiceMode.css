@@ -351,7 +351,6 @@
   cursor: not-allowed;
 }
 
-<<<<<<< HEAD
 .voice-mode__ctrl--close {
   background: #17303a;
   color: #fff;
@@ -398,35 +397,5 @@
   .voice-mode__ctrl {
     width: 48px;
     height: 48px;
-=======
-/* ===================== الاستجابة للشاشات الصغيرة ===================== */
-
-@media (max-width: 480px) {
-  .voice-mode {
-    gap: 28px;
-    padding: 0 16px;
-  }
-
-  .voice-mode__orb {
-    width: 190px;
-    height: 190px;
-  }
-
-  .voice-mode__status {
-    font-size: 14px;
-    text-align: center;
-  }
-
-  .voice-mode__close {
-    top: 16px;
-    left: 16px;
-    width: 36px;
-    height: 36px;
-  }
-
-  .voice-mode__mic {
-    width: 60px;
-    height: 60px;
->>>>>>> 1ee1388d43c3f158cb4a9dad218bf1be645d1e92
   }
 }

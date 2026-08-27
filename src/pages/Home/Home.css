@@ -9,13 +9,16 @@
   background: var(--color-teal-1);
 }
 
-/* الهامش الجانبي بحد أقصى 200px من حافة الشاشة على أي عرض — رفعنا max-width لـ 1920px
-   (يغطي أغلب شاشات سطح المكتب) عشان ما يضل في هامش تمركز إضافي فوق الـ 200px نفسها */
+/* Figma: كل الأقسام (Frame1110/1113/1115/best-offers/top-rated) عندها نفس الهامش
+   الجانبي الحقيقي x=60 على حاوية عرضها 1320 من أصل 1440 — مو 80px متل ما كان مكتوب قبل */
 .home__container {
-  max-width: 1920px;
+  /* الفراغ الفاضي على الطرفين ما لازم يتعدى 200px بالشاشات العريضة — فبدل
+     ما يضل الكونتينر واقف عند 1440 ويكبر الهامش الخارجي بلا حد، منخليه
+     يكبر هو نفسه لما الشاشة توسع أكتر من 1440+400 */
+  max-width: max(1440px, calc(100vw - 400px));
   width: 100%;
   margin: 0 auto;
-  padding: 0 200px;
+  padding: 0 60px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -637,17 +640,52 @@
 
 /* ===== Product grids (best offers / top rated) ===== */
 
-/* 6 بطاقات منتجات بجانب بعضهن بالصف الواحد (متل عرض Alibaba) */
+/* كرت ثابت المقاس بالحرف 229×365px (حاوية الموقع 1440px، 6 كروت × 229px = 1374px،
+   والباقي 66px موزّع كـ 5 فجوات × 8px = 40px بين الكروت + الباقي هامش خارجي —
+   العرض ثابت 229px دايماً (مو minmax/مرن)، وبيتوسط الصف بالمنتصف لو زادت
+   المساحة. الفجوة 8px بين كل بطاقة سواء أفقياً (columns) أو عمودياً (rows) */
 .home-products-grid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(6, 229px);
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ارتفاع ثابت 365px لكل كرت بهالقسمين تحديداً (مو بكل استخدامات hpc بالموقع،
+   متل صفحة البحث اللي إلها عرض/عدد أعمدة مختلف) — ثابت دايماً، ما بيكبر ولا
+   بيصغر مع المحتوى، بما إنه .hpc أصلاً عندها overflow:hidden فما في مجال تفيض.
+   + padding داخلي 12px من كل الاتجاهات (border-box، يعني داخل الـ229px مش
+   زيادة عليه)، وصورة المنتج مقاسها ثابت 209×209 بدل ما تاخد عرض الكرت كامل —
+   صارت "مؤطّرة" جوا هامش الـ12px متل باقي محتوى الكرت. */
+.home-products-grid .hpc {
+  height: 365px;
+  padding: 12px;
+  gap: 6px;
+  box-sizing: border-box;
+}
+
+.home-products-grid .hpc__image-wrap {
+  width: 209px;
+  height: 209px;
+  aspect-ratio: auto;
+  align-self: center;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.home-products-grid .hpc__body {
+  padding: 0;
 }
 
 /* ===== استجابة الشاشات المتوسطة/الصغيرة ===== */
 
 @media (max-width: 1600px) {
-  .home-products-grid { grid-template-columns: repeat(4, 1fr); }
+  .home-products-grid { grid-template-columns: repeat(5, 229px); }
+}
+
+@media (max-width: 1400px) {
+  .home-products-grid { grid-template-columns: repeat(4, 229px); }
 }
 
 @media (max-width: 1200px) {
@@ -659,7 +697,11 @@
   .home-categories-grid { grid-template-columns: repeat(2, 1fr); }
   .home-quick-actions { grid-template-columns: repeat(2, 1fr); }
   .home-industries-grid { grid-template-columns: repeat(3, 1fr); }
-  .home-products-grid { grid-template-columns: repeat(3, 1fr); }
+  .home-products-grid { grid-template-columns: repeat(3, 229px); }
+}
+
+@media (max-width: 900px) {
+  .home-products-grid { grid-template-columns: repeat(2, 229px); }
 }
 
 @media (max-width: 720px) {
@@ -678,7 +720,7 @@
   .home-categories-grid { grid-template-columns: 1fr 1fr; }
   .home-quick-actions { grid-template-columns: 1fr; }
   .home-industries-grid { grid-template-columns: repeat(2, 1fr); }
-  .home-products-grid { grid-template-columns: repeat(2, 1fr); }
+  .home-products-grid { grid-template-columns: 229px; }
   .home-promo { padding: 0 24px; }
   .home-promo__inner { flex-direction: column; align-items: flex-end; padding: 32px 24px; min-height: auto; }
   .home-promo__text h3 { font-size: 24px; }

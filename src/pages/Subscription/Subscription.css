@@ -143,7 +143,7 @@
 .subscription-page__pricing-inner {
   position: relative;
   z-index: 1;
-  max-width: 1180px;
+  max-width: max(1180px, calc(100vw - 400px));
   margin: 0 auto;
   text-align: center;
 }
@@ -162,6 +162,23 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* بانر الإطلاق المجاني — تحت العنوان مباشرة */
+
+.subscription-page__launch-note {
+  margin: 0 0 22px;
+  max-width: 620px;
+  margin-inline: auto;
+  background: rgba(27, 138, 90, 0.09);
+  border: 1px solid rgba(27, 138, 90, 0.28);
+  color: #14683f;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+  padding: 10px 20px;
+  border-radius: 14px;
+  animation: sub-rise 0.7s ease 0.05s both;
 }
 
 /* توغل شهري / سنوي — Glass فاتح */
@@ -340,6 +357,21 @@
   font-weight: 600;
 }
 
+/* شارة "مجاني خلال الإطلاق" فوق السعر */
+
+.subscription-plan-card__launch-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  background: #e9f7ed;
+  color: #19734d;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(25, 115, 77, 0.25);
+}
+
 /* الميزات */
 
 .subscription-plan-card__features {
@@ -491,7 +523,7 @@
 .subscription-page__compare {
   position: relative;
   width: 100%;
-  max-width: 1100px;
+  max-width: max(1100px, calc(100vw - 400px));
   margin: 0 auto;
   padding: 56px 20px 10px;
   box-sizing: border-box;
@@ -632,7 +664,7 @@
 .subscription-page__mine {
   position: relative;
   width: 100%;
-  max-width: 1100px;
+  max-width: max(1100px, calc(100vw - 400px));
   margin: 0 auto;
   padding: 46px 20px 70px;
   box-sizing: border-box;
@@ -753,6 +785,20 @@
   margin: 18px 0 0;
   font-size: 12px;
   color: #97a5aa;
+}
+
+/* استبدال شبكة الاستهلاك بملاحظة "غير محدود" خلال فترة الإطلاق */
+
+.subscription-page__unlimited-note {
+  margin: 0;
+  background: rgba(27, 138, 90, 0.08);
+  border: 1px solid rgba(27, 138, 90, 0.22);
+  color: #14683f;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.8;
+  padding: 16px 20px;
+  border-radius: 14px;
 }
 
 /* ============================================================

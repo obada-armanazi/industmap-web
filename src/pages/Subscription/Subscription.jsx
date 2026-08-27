@@ -7,6 +7,7 @@ import SubBackground3D from '../../components/SubBackground3D/SubBackground3D'
 import { useAiSettings } from '../../hooks/useAiSettings'
 import './Subscription.css'
 import { selectToken, selectUser } from '../../store/selectors/authSelector'
+import { AI_FREE_MODE } from '../../config/pricing'
 
 // ⚠️ بيانات وهمية مؤقتة (Demo) — لحد ما يجهز endpoint حقيقي بالباك اند يرجع خطة
 // المستخدم الحالية واستخدامه اليومي الفعلي (حسب جداول industchat_plans /
@@ -225,6 +226,12 @@ const Subscription = () => {
             <span>تناسب كل المصانع</span>
           </h1>
 
+          {AI_FREE_MODE && (
+            <p className="subscription-page__launch-note">
+              كل باقات IndustChat — من Plus لـ Max — مجانية بالكامل حالياً خلال فترة الإطلاق، بدون أي حد للتوكن.
+            </p>
+          )}
+
           <div className="subscription-page__billing">
             <button
               type="button"
@@ -263,12 +270,26 @@ const Subscription = () => {
                   <h3 className="subscription-plan-card__name">{plan.name}</h3>
                   <p className="subscription-plan-card__tagline">{plan.tagline}</p>
 
-                  <div className="subscription-plan-card__price" key={billing}>
-                    <span className="subscription-plan-card__price-cur">$</span>
-                    <span className="subscription-plan-card__price-num">{priceOf(plan)}</span>
-                    <span className="subscription-plan-card__price-period">{periodLabel}</span>
-                  </div>
-                  <small className="subscription-plan-card__inclusive">السعر شامل الضريبة — دون رسوم إضافية عند الدفع</small>
+                  {AI_FREE_MODE ? (
+                    <>
+                      <span className="subscription-plan-card__launch-badge">مجاني خلال الإطلاق</span>
+                      <div className="subscription-plan-card__price" key={billing}>
+                        <span className="subscription-plan-card__price-num">مجاناً</span>
+                      </div>
+                      <small className="subscription-plan-card__inclusive">
+                        القيمة الحقيقية ${priceOf(plan)}{periodLabel}
+                      </small>
+                    </>
+                  ) : (
+                    <>
+                      <div className="subscription-plan-card__price" key={billing}>
+                        <span className="subscription-plan-card__price-cur">$</span>
+                        <span className="subscription-plan-card__price-num">{priceOf(plan)}</span>
+                        <span className="subscription-plan-card__price-period">{periodLabel}</span>
+                      </div>
+                      <small className="subscription-plan-card__inclusive">السعر شامل الضريبة — دون رسوم إضافية عند الدفع</small>
+                    </>
+                  )}
 
                   <ul className="subscription-plan-card__features">
                     {plan.features.map((f) => (
@@ -282,10 +303,10 @@ const Subscription = () => {
                   <button
                     type="button"
                     className="subscription-plan-card__btn"
-                    disabled={isCurrent}
+                    disabled={isCurrent || AI_FREE_MODE}
                     onClick={() => requestUpgrade(plan.id)}
                   >
-                    {isCurrent ? 'باقتك الحالية' : 'اشترك الآن'}
+                    {AI_FREE_MODE ? 'مفعّلة ضمن حسابك' : isCurrent ? 'باقتك الحالية' : 'اشترك الآن'}
                   </button>
 
                   {plan.featured && <span className="subscription-plan-card__offer">{plan.offer}</span>}
@@ -351,21 +372,30 @@ const Subscription = () => {
               <span className="subscription-page__mine-label">باقتك الحالية</span>
               <h3>
                 {currentPlan.name}{' '}
-                <span>{currentPlan.monthly === 0 ? 'مجاناً' : `$${currentPlan.monthly}/شهرياً`}</span>
+                <span>{AI_FREE_MODE ? 'مجاناً خلال الإطلاق' : currentPlan.monthly === 0 ? 'مجاناً' : `$${currentPlan.monthly}/شهرياً`}</span>
               </h3>
             </div>
-            <a href="#" className="subscription-page__mine-upgrade" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
-              ترقية الباقة ↑
-            </a>
+            {!AI_FREE_MODE && (
+              <a href="#" className="subscription-page__mine-upgrade" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
+                ترقية الباقة ↑
+              </a>
+            )}
           </div>
 
-          <div className="subscription-page__usage-grid">
-            <UsageBar label="التوكن الداخلي" used={USAGE_TODAY.tokens} max={USAGE_LIMITS.tokens} unit="توكن" />
-            <UsageBar label="توليد الصور" used={USAGE_TODAY.images_generated} max={USAGE_LIMITS.images_generated} unit="صورة" />
-            <UsageBar label="تحليل الصور" used={USAGE_TODAY.images_analyzed} max={USAGE_LIMITS.images_analyzed} unit="صورة" />
-          </div>
-
-          <p className="subscription-page__reset-note">بيتصفّر الاستخدام تلقائياً كل يوم — الساعة 00:00.</p>
+          {AI_FREE_MODE ? (
+            <p className="subscription-page__unlimited-note">
+              استخدام غير محدود للتوكن وتوليد الصور وتحليلها خلال فترة الإطلاق — بلا أي سقف يومي.
+            </p>
+          ) : (
+            <>
+              <div className="subscription-page__usage-grid">
+                <UsageBar label="التوكن الداخلي" used={USAGE_TODAY.tokens} max={USAGE_LIMITS.tokens} unit="توكن" />
+                <UsageBar label="توليد الصور" used={USAGE_TODAY.images_generated} max={USAGE_LIMITS.images_generated} unit="صورة" />
+                <UsageBar label="تحليل الصور" used={USAGE_TODAY.images_analyzed} max={USAGE_LIMITS.images_analyzed} unit="صورة" />
+              </div>
+              <p className="subscription-page__reset-note">بيتصفّر الاستخدام تلقائياً كل يوم — الساعة 00:00.</p>
+            </>
+          )}
         </div>
       </section>
 
