@@ -9,13 +9,13 @@
   background: var(--color-teal-1);
 }
 
-/* Figma: كل الأقسام (Frame1110/1113/1115/best-offers/top-rated) عندها نفس الهامش
-   الجانبي الحقيقي x=60 على حاوية عرضها 1320 من أصل 1440 — مو 80px متل ما كان مكتوب قبل */
+/* الهامش الجانبي بحد أقصى 200px من حافة الشاشة على أي عرض — رفعنا max-width لـ 1920px
+   (يغطي أغلب شاشات سطح المكتب) عشان ما يضل في هامش تمركز إضافي فوق الـ 200px نفسها */
 .home__container {
-  max-width: 1440px;
+  max-width: 1920px;
   width: 100%;
   margin: 0 auto;
-  padding: 0 60px;
+  padding: 0 200px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -637,14 +637,18 @@
 
 /* ===== Product grids (best offers / top rated) ===== */
 
-/* Figma: بطاقات المنتجات بعرض 305px وفجوة 32px (var(--spacing---xl)) بين كل بطاقة */
+/* 6 بطاقات منتجات بجانب بعضهن بالصف الواحد (متل عرض Alibaba) */
 .home-products-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 32px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 20px;
 }
 
 /* ===== استجابة الشاشات المتوسطة/الصغيرة ===== */
+
+@media (max-width: 1600px) {
+  .home-products-grid { grid-template-columns: repeat(4, 1fr); }
+}
 
 @media (max-width: 1200px) {
   .home__container { padding-left: 40px; padding-right: 40px; }
@@ -655,7 +659,7 @@
   .home-categories-grid { grid-template-columns: repeat(2, 1fr); }
   .home-quick-actions { grid-template-columns: repeat(2, 1fr); }
   .home-industries-grid { grid-template-columns: repeat(3, 1fr); }
-  .home-products-grid { grid-template-columns: repeat(2, 1fr); }
+  .home-products-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 720px) {
@@ -674,7 +678,7 @@
   .home-categories-grid { grid-template-columns: 1fr 1fr; }
   .home-quick-actions { grid-template-columns: 1fr; }
   .home-industries-grid { grid-template-columns: repeat(2, 1fr); }
-  .home-products-grid { grid-template-columns: 1fr; }
+  .home-products-grid { grid-template-columns: repeat(2, 1fr); }
   .home-promo { padding: 0 24px; }
   .home-promo__inner { flex-direction: column; align-items: flex-end; padding: 32px 24px; min-height: auto; }
   .home-promo__text h3 { font-size: 24px; }

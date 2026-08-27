@@ -12,6 +12,8 @@ import {
   SendIcon,
   PaperclipIcon,
   FileIcon,
+  ArrowUpIcon,
+  MailIcon,
 } from '../Icons/Icons'
 import './ChatWidget.css'
 
@@ -24,6 +26,21 @@ const ChatWidget = () => {
   const goToFullChat = () => {
     window.location.href = '/chat'
   }
+  const goToMessages = () => {
+    window.location.href = '/messages'
+  }
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  // زر "الرجوع للأعلى" — يظهر بس بعد ما المستخدم ينزل بالصفحة (متل نفس السلوك بـ Alibaba)
+  const [showBackToTop, setShowBackToTop] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setShowBackToTop(window.scrollY > 320)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   const {
     messages,
     input,
@@ -186,6 +203,21 @@ const ChatWidget = () => {
               <span>إرسال</span>
             </button>
           </form>
+        </div>
+      )}
+
+      {!isOpen && (
+        <div className="chat-widget__quick-rail" role="navigation" aria-label="روابط سريعة">
+          <button type="button" className="chat-widget__quick-item" onClick={goToMessages}>
+            <MailIcon size={20} />
+            <span>محادثاتي</span>
+          </button>
+          {showBackToTop && (
+            <button type="button" className="chat-widget__quick-item" onClick={scrollToTop}>
+              <ArrowUpIcon size={20} />
+              <span>الأعلى</span>
+            </button>
+          )}
         </div>
       )}
 

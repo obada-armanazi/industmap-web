@@ -1,33 +1,33 @@
-/* Figma node 134:6965 "Product Card" — قيم مطابقة لـ get_design_context */
+/* Figma node 134:6965 "Product Card" — أعيد تصميم الشكل ليطابق كروت Alibaba:
+   صورة مربعة + أيقونة بحث بالصورة بزاوية الصورة، عنوان مقتضب سطرين، سعر بارز،
+   MOQ، وسطر ميتاداتا مضغوط بالأسفل. */
 
 .hpc {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 16px;
   width: 100%;
   background: #ffffff;
-  border: 1px solid var(--color-gray-5, #d9d9d9);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+  border: 1px solid var(--color-gray-6, #ececec);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   box-sizing: border-box;
   /* الكرت كله صار <Link> بدل <div> — لازم نصفّر ستايل الرابط الافتراضي */
   text-decoration: none;
   color: inherit;
   cursor: pointer;
-  transition: box-shadow 0.2s ease, transform 0.15s ease;
+  transition: box-shadow 0.2s ease, transform 0.15s ease, border-color 0.15s ease;
 }
 
 .hpc:hover {
-  box-shadow: 0 12px 24px -12px rgba(23, 75, 89, 0.22);
+  box-shadow: 0 12px 24px -14px rgba(23, 75, 89, 0.22);
   transform: translateY(-2px);
+  border-color: var(--color-gray-5, #d9d9d9);
 }
 
 .hpc__image-wrap {
   position: relative;
   width: 100%;
-  height: 200px;
+  aspect-ratio: 1 / 1;
   background: var(--color-gray-4);
 }
 
@@ -38,211 +38,103 @@
   display: block;
 }
 
-.hpc__image-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 12px;
-  box-sizing: border-box;
-}
-
 .hpc__visual-search {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-full);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   background: #ffffff;
   border: none;
   cursor: pointer;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.1);
-}
-
-.hpc__badge-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-}
-
-.hpc__highlight-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 8px;
-  border-radius: var(--radius-lg);
-  background: var(--color-yellow);
-  color: var(--color-text-primary);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.hpc__match-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 8px;
-  border-radius: var(--radius-lg);
-  background: var(--color-teal-9);
-  color: #fff;
-  font-size: 11.5px;
-  font-weight: 700;
-  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
 }
 
 .hpc__body {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 12px;
   width: 100%;
-  padding: 16px;
+  padding: 10px 12px 12px;
   box-sizing: border-box;
 }
 
-.hpc__badges-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.hpc__badges {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.hpc__verified-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 4px;
-  background: var(--color-green-2);
-  color: var(--color-green-9);
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.hpc__certified-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px;
-  border-radius: 4px;
-  background: var(--color-blue-1);
-  color: var(--color-text-brand);
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.hpc__category {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--color-text-brand);
-  white-space: nowrap;
-}
-
 .hpc__name {
-  margin: 0;
+  margin: 0 0 8px;
   width: 100%;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-align: left;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(1.4em * 2);
+}
+
+.hpc__price-row {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+}
+
+.hpc__price {
   font-size: 16px;
   font-weight: 700;
   color: var(--color-text-primary);
-  text-align: right;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.hpc__desc {
-  margin: 0;
-  width: 100%;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  text-align: right;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.hpc__meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.hpc__meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--color-text-primary);
-  white-space: nowrap;
-}
-
-.hpc__meta-divider {
-  font-size: 14px;
-  color: var(--color-text-brand);
-}
-
-.hpc__meta-country {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-}
-
-.hpc__meta-flag {
-  font-size: 16px;
-}
-
-.hpc__rating {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-}
-
-.hpc__rating-value {
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.hpc__divider {
-  width: 100%;
-  height: 1px;
-  background: var(--color-gray-4);
-}
-
-.hpc__price-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding-top: 4px;
-}
-
-.hpc__price {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-text-brand);
-  white-space: nowrap;
-}
-
 .hpc__moq {
+  margin: 3px 0 0;
   font-size: 12px;
   font-weight: 500;
   color: var(--color-text-secondary);
+}
+
+.hpc__footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-gray-6, #f0f0f0);
+}
+
+.hpc__footer-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  min-width: 0;
+  overflow: hidden;
   white-space: nowrap;
 }
 
+.hpc__verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--color-green-9, #115f2e);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hpc__footer-country {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
+}

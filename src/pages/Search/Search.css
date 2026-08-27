@@ -295,10 +295,6 @@
   aspect-ratio: 1.52 / 1;
 }
 
-.search-results .hpc__image-overlay {
-  padding: 10px;
-}
-
 .search-results .hpc__visual-search {
   width: 30px;
   height: 30px;
@@ -309,20 +305,11 @@
   padding: 12px 10px;
 }
 
-.search-results .hpc__category { font-size: 12px; }
 .search-results .hpc__name { font-size: 14px; }
-.search-results .hpc__desc { font-size: 12px; }
-.search-results .hpc__meta,
-.search-results .hpc__rating,
 .search-results .hpc__moq { font-size: 11px; }
 .search-results .hpc__price { font-size: 13px; }
-.search-results .hpc__cta {
-  width: calc(100% - 20px);
-  height: 46px;
-  margin: 0 10px 10px;
-  border-radius: 8px;
-  font-size: 14px;
-}
+.search-results .hpc__footer-meta,
+.search-results .hpc__footer-country { font-size: 11px; }
 
 @media (max-width: 1200px) {
   .search-results__grid { grid-template-columns: repeat(3, 1fr); }

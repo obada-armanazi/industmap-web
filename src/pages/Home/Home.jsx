@@ -13,6 +13,10 @@ import waterPumpImage from '../../assets/web-photos/products/water-pump.jpg'
 import airCompressorImage from '../../assets/web-photos/products/air-compressor.jpg'
 import forkliftImage from '../../assets/web-photos/products/forklift.jpg'
 import dieselGeneratorImage from '../../assets/web-photos/products/diesel-generator.jpg'
+import conveyorBeltImage from '../../assets/web-photos/products/conveyor-belt.jpg'
+import coolingUnitImage from '../../assets/web-photos/products/cooling-unit.jpg'
+import plcPanelImage from '../../assets/web-photos/products/plc-panel.png'
+import barcodeScannerImage from '../../assets/web-photos/products/barcode-scanner.jpg'
 import './Home.css'
 import { selectToken, selectUser } from '../../store/selectors/authSelector'
 import { fileToDataUri } from '../../hooks/useImageSearch'
@@ -257,6 +261,36 @@ const BEST_OFFERS = [
     highlight: 'أقل سعر',
     image: airCompressorImage,
   },
+  {
+    id: 'conveyor-belt',
+    name: 'سير ناقل صناعي',
+    category: 'معدات النقل والمناولة',
+    description: 'نقل مستمر وموثوق للمواد الخام والمنتجات داخل خطوط الإنتاج بسرعات قابلة للتعديل.',
+    price: '2,100  دولار / قطعة',
+    moq: 'الحد الأدنى: 1 قطعة',
+    rating: 4.5,
+    reviewCount: 63,
+    experience: '9+ سنوات',
+    countryName: 'مصر',
+    countryCode: 'EG',
+    highlight: 'عرض خاص',
+    image: conveyorBeltImage,
+  },
+  {
+    id: 'cooling-unit',
+    name: 'وحدة تبريد صناعية',
+    category: 'أنظمة التبريد',
+    description: 'تبريد فعّال للخطوط الإنتاجية والمعدات الثقيلة مع استهلاك طاقة منخفض.',
+    price: '3,450  دولار / قطعة',
+    moq: 'الحد الأدنى: 1 قطعة',
+    rating: 4.7,
+    reviewCount: 41,
+    experience: '8+ سنوات',
+    countryName: 'مصر',
+    countryCode: 'EG',
+    highlight: 'الأكثر مبيعاً',
+    image: coolingUnitImage,
+  },
 ]
 
 const TOP_RATED = [
@@ -319,6 +353,36 @@ const TOP_RATED = [
     countryCode: 'EG',
     highlight: 'أقل سعر',
     image: hydraulicPumpImage,
+  },
+  {
+    id: 'plc-panel',
+    name: 'لوحة تحكم PLC صناعية',
+    category: 'أنظمة التحكم والأتمتة',
+    description: 'تحكم دقيق وموثوق بخطوط الإنتاج الآلية مع إمكانية البرمجة حسب احتياج المصنع.',
+    price: '1,850  دولار / قطعة',
+    moq: 'الحد الأدنى: 1 قطعة',
+    rating: 4.8,
+    reviewCount: 52,
+    experience: '10+ سنوات',
+    countryName: 'مصر',
+    countryCode: 'EG',
+    highlight: 'الأعلى تقييماً',
+    image: plcPanelImage,
+  },
+  {
+    id: 'barcode-scanner',
+    name: 'ماسح باركود صناعي',
+    category: 'معدات الجرد والمستودعات',
+    description: 'قراءة سريعة ودقيقة للباركود بأجواء العمل الصناعية القاسية والمستودعات الكبيرة.',
+    price: '190  دولار / قطعة',
+    moq: 'الحد الأدنى: 5 قطع',
+    rating: 4.6,
+    reviewCount: 38,
+    experience: '6+ سنوات',
+    countryName: 'مصر',
+    countryCode: 'EG',
+    highlight: 'موصى به',
+    image: barcodeScannerImage,
   },
 ]
 
