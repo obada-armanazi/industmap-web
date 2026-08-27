@@ -1,0 +1,83 @@
+/* شريط سريع الوصول الثابت على الحافة اليسرى للشاشة — ثابت فيزيائياً (left) بغض
+   النظر عن اتجاه النص RTL، تماماً متل شريط Alibaba.com. */
+
+.contact-rail {
+  position: fixed;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 900;
+}
+
+.contact-rail__list {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  /* حاوية الشريط: نصف قطر ~8-12px موافق لـ alimod-fixed-icon [~approx,
+     docs/alibaba-design-system.md §5]، وظل أخف (subtle drop shadow) بدل الظل
+     الثقيل السابق */
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.contact-rail__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  /* أزرار أيقونة بحدود ~40-48px [~approx, docs/alibaba-design-system.md §5] —
+     كانت 60px، أوسع من نطاق Alibaba النموذجي. أبقيناها بأعلى النطاق (48px) لأنها
+     تحمل تسمية نصية تحت الأيقونة (مو أيقونة صرفة) فلازم مسافة قراءة كافية. */
+  width: 48px;
+  min-height: 50px;
+  padding: 8px 4px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #174b59;
+  font-family: var(--sans);
+  transition: background-color 0.15s ease;
+}
+
+.contact-rail__item:hover,
+.contact-rail__item:focus-visible {
+  background: #f1f5f6;
+}
+
+.contact-rail__icon {
+  flex-shrink: 0;
+}
+
+.contact-rail__label {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.contact-rail__divider {
+  height: 1px;
+  margin: 0 8px;
+  background: #e5e7eb;
+}
+
+/* ===================== الاستجابة للشاشات الصغيرة ===================== */
+
+@media (max-width: 480px) {
+  .contact-rail {
+    left: 6px;
+  }
+
+  .contact-rail__item {
+    width: 42px;
+    min-height: 44px;
+    padding: 6px 3px;
+  }
+
+  .contact-rail__label {
+    font-size: 9px;
+  }
+}

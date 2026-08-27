@@ -15,6 +15,7 @@ import './Checkout.css'
 import { selectUser } from '../../store/selectors/authSelector'
 import { PHONE_COUNTRIES, formatNationalPhone } from '../../utils/phoneCountries'
 import { createZiinaPaymentIntent } from '../../services/ziina'
+import { LAUNCH_FREE_MODE, AI_FREE_MODE } from '../../config/pricing'
 
 /**
  * صفحة الدفع — خطوتين:
@@ -69,7 +70,7 @@ const PLATFORM_PLANS = {
     ac1: '#123f4c',
     ac2: '#286b7a',
     tagline: 'حلول مخصّصة للمؤسسات والتكتلات الصناعية الكبيرة',
-    features: ['كل ميزات Verified', 'تكامل API مع ERP والمخزون', 'حسابات وصلاحيات متعددة', 'اتفاقية مستوى خدمة وتقارير مخصّصة'],
+    features: ['كل ميزات Verified', 'لوحة تحكم مخصّصة لفريقك', 'حسابات وصلاحيات متعددة', 'اتفاقية مستوى خدمة وتقارير مخصّصة'],
   },
 }
 
@@ -356,6 +357,28 @@ const Checkout = () => {
   const { set: setAiSetting } = useAiSettings()
 
   const isPlatformCheckout = params.get('type') === 'platform'
+
+  // 🚀 مرحلة الإطلاق: باقات المنصة مجانية بالكامل حالياً (شوف src/config/pricing.js).
+  // أي حدا يوصل لهون بشكل مباشر (رابط قديم محفوظ، تعديل يدوي بالـ URL...) لازم
+  // يترجّع فوراً بدل ما يشوف شاشة دفع فعلية. لما تنقرر تفعيل التسعير، بيكفي
+  // ترجّع LAUNCH_FREE_MODE لـ false وهالتحويلة بتوقف تلقائياً.
+  useEffect(() => {
+    if (isPlatformCheckout && LAUNCH_FREE_MODE) {
+      navigate('/account/settings', { replace: true })
+    }
+  }, [isPlatformCheckout, navigate])
+
+  // 🚀 نفس المبدأ — بس لباقات IndustChat (Free/Plus/Pro/Max). طول ما
+  // AI_FREE_MODE مفعّل، كل حساب صار عندو صلاحيات Max تلقائياً بدون دفع
+  // (شوف useAiSettings.jsx)، فمافي شي للشراء هون. لما ينقرر لاحقاً تفعيل
+  // باقات IndustChat الحقيقية، بيكفي ترجّع AI_FREE_MODE لـ false بملف
+  // src/config/pricing.js وهالتحويلة بتوقف تلقائياً.
+  useEffect(() => {
+    if (!isPlatformCheckout && AI_FREE_MODE) {
+      navigate('/account/subscription', { replace: true })
+    }
+  }, [isPlatformCheckout, navigate])
+
   const plans = isPlatformCheckout ? PLATFORM_PLANS : AI_PLANS
   const planId = plans[params.get('plan')] ? params.get('plan') : 'pro'
   const plan = plans[planId]

@@ -1,6 +1,6 @@
 .orders-page { background: #f4f7f8; min-height: 100vh; }
 
-.orders { max-width: 1100px; margin: 0 auto; padding: 40px 24px 90px; }
+.orders { max-width: max(1100px, calc(100vw - 448px)); margin: 0 auto; padding: 40px 24px 90px; }
 
 .orders__head {
   display: flex;

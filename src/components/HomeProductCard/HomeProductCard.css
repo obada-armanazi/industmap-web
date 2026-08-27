@@ -1,34 +1,32 @@
-/* Figma node 134:6965 "Product Card" — قيم مطابقة لـ get_design_context */
+/* ريديزاين بصري ليطابق كروت منتجات Alibaba.com — كرت مضغوط، خط صغير، صورة مربعة */
 
 .hpc {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 16px;
   width: 100%;
   background: #ffffff;
-  border: 1px solid var(--color-gray-5, #d9d9d9);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+  border: 1px solid var(--color-gray-5, #e4e7eb);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   overflow: hidden;
   box-sizing: border-box;
   /* الكرت كله صار <Link> بدل <div> — لازم نصفّر ستايل الرابط الافتراضي */
   text-decoration: none;
   color: inherit;
   cursor: pointer;
-  transition: box-shadow 0.2s ease, transform 0.15s ease;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .hpc:hover {
-  box-shadow: 0 12px 24px -12px rgba(23, 75, 89, 0.22);
-  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  border-color: var(--color-gray-6, #cfd4da);
 }
 
 .hpc__image-wrap {
   position: relative;
   width: 100%;
-  height: 200px;
-  background: var(--color-gray-4);
+  aspect-ratio: 1 / 1;
+  background: var(--color-gray-4, #f2f3f5);
 }
 
 .hpc__image {
@@ -38,56 +36,54 @@
   display: block;
 }
 
-.hpc__image-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 12px;
-  box-sizing: border-box;
-}
-
 .hpc__visual-search {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-full);
-  background: #ffffff;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
   border: none;
   cursor: pointer;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
 }
 
 .hpc__badge-stack {
+  position: absolute;
+  top: 8px;
+  left: 8px;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: calc(100% - 44px);
 }
 
-.hpc__highlight-badge {
+.hpc__cert-chip {
   display: inline-flex;
   align-items: center;
-  padding: 4px 8px;
-  border-radius: var(--radius-lg);
-  background: var(--color-yellow);
-  color: var(--color-text-primary);
-  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--color-text-brand, #174b59);
+  font-size: 10px;
   font-weight: 700;
   white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
-.hpc__match-badge {
+.hpc__match-chip {
   display: inline-flex;
   align-items: center;
-  padding: 4px 8px;
-  border-radius: var(--radius-lg);
-  background: var(--color-teal-9);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--color-teal-9, #0d6b7a);
   color: #fff;
-  font-size: 11.5px;
+  font-size: 10px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -95,154 +91,110 @@
 .hpc__body {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 12px;
+  align-items: stretch;
+  gap: 0;
   width: 100%;
-  padding: 16px;
+  padding: 10px;
   box-sizing: border-box;
-}
-
-.hpc__badges-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.hpc__badges {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.hpc__verified-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 4px;
-  background: var(--color-green-2);
-  color: var(--color-green-9);
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.hpc__certified-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px;
-  border-radius: 4px;
-  background: var(--color-blue-1);
-  color: var(--color-text-brand);
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.hpc__category {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--color-text-brand);
-  white-space: nowrap;
+  direction: rtl;
+  text-align: right;
 }
 
 .hpc__name {
   margin: 0;
   width: 100%;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--color-text-primary);
-  text-align: right;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.hpc__desc {
-  margin: 0;
-  width: 100%;
   font-size: 14px;
-  font-weight: 500;
-  color: var(--color-text-secondary);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--color-text-primary, #1a1a1a);
   text-align: right;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.hpc__meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.hpc__meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--color-text-primary);
-  white-space: nowrap;
-}
-
-.hpc__meta-divider {
-  font-size: 14px;
-  color: var(--color-text-brand);
-}
-
-.hpc__meta-country {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-}
-
-.hpc__meta-flag {
-  font-size: 16px;
-}
-
-.hpc__rating {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 14px;
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-}
-
-.hpc__rating-value {
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.hpc__divider {
-  width: 100%;
-  height: 1px;
-  background: var(--color-gray-4);
+  min-height: calc(14px * 1.25 * 2);
 }
 
 .hpc__price-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
   width: 100%;
-  padding-top: 4px;
+  margin-top: 2px;
 }
 
 .hpc__price {
-  font-size: 14px;
+  font-size: 20px;
   font-weight: 700;
-  color: var(--color-text-brand);
+  color: var(--color-text-brand, #1a1a1a);
+  white-space: nowrap;
+}
+
+.hpc__price-unit {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-secondary, #767676);
+}
+
+/* سعر "قبل الخصم" اختياري — أصغر/أخف/مشطوب جنب السعر الحالي الأبرز (bold)،
+   نفس نمط fobPriceTmp/fobPrice المؤكد بـ docs/alibaba-design-system.md §2 و§6 */
+.hpc__price-old {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-muted, #8c8c8c);
+  text-decoration: line-through;
   white-space: nowrap;
 }
 
 .hpc__moq {
-  font-size: 12px;
+  margin: 0;
+  font-size: 14px;
   font-weight: 500;
-  color: var(--color-text-secondary);
+  color: var(--color-text-secondary, #8a8a8a);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+.hpc__trust-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--color-gray-4, #f0f1f2);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-secondary, #8a8a8a);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.hpc__trust-country {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hpc__trust-flag {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.hpc__trust-dot {
+  color: var(--color-gray-6, #c2c6cc);
+}
+
+.hpc__verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  /* شارة "Verified Supplier" ع Alibaba موصوفة خارجياً باللون الأزرق (مو الذهبي —
+     الذهبي كان تاريخياً لتصنيف "Gold Supplier" المختلف). docs/alibaba-design-system.md
+     §1 و§3. استخدمنا --color-teal-8 الموجود أصلاً بباليت الموقع (أزرق-تركواز) بدل
+     اختراع لون أزرق غريب عن الهوية. */
+  color: var(--color-teal-8, #1c5d70);
+  font-weight: 700;
+}

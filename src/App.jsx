@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux'
 import { RouterProvider } from 'react-router-dom'
 import { router } from './routes'
 import AppLoader from './components/AppLoader/AppLoader'
+import ContactRail from './components/ContactRail/ContactRail'
 import { APP_LOADER_EVENT } from './utils/appLoader'
 import { fetchCurrentUserThunk } from './store/thunks/authThunk'
 import './AppLoaderOverlay.css'
@@ -52,6 +53,7 @@ const App = () => {
 
   return <>
     <RouterProvider router={router} />
+    <ContactRail />
     {isNavigating && <div className="app-route-loader" aria-hidden="true"><AppLoader compact label="جاري الانتقال" /></div>}
   </>
 }

@@ -5,7 +5,8 @@
 }
 
 .site-footer__inner {
-  max-width: 1440px;
+  /* نفس منطق الهيدر — هامش خارجي أقصى 200px من كل طرف */
+  max-width: max(1440px, calc(100vw - 520px));
   margin: 0 auto;
   padding: 64px 60px 0;
 }

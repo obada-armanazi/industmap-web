@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { selectUser } from '../store/selectors/authSelector'
+import { AI_FREE_MODE } from '../config/pricing'
 
 /**
  * مخزن إعدادات IndustChat — مصدر الحقيقة الوحيد لكل الإعدادات.
@@ -178,9 +179,18 @@ export const AiSettingsProvider = ({ children }) => {
     []
   )
 
+  // 🚀 مرحلة الإطلاق (AI_FREE_MODE): كل مستخدمي IndustChat بياخدوا صلاحيات باقة
+  // Max تلقائياً وبدون أي دفع — بدون ما نلمس القيمة المخزّنة فعلياً بـ localStorage
+  // (settings.plan)، حتى لو رجعنا نطفي AI_FREE_MODE لاحقاً ترجع كل باقة تشتغل
+  // متل ما كانت. شوف src/config/pricing.js لتغيير هالسلوك.
+  const effectiveSettings = useMemo(
+    () => (AI_FREE_MODE ? { ...settings, plan: 'max' } : settings),
+    [settings]
+  )
+
   const value = useMemo(
-    () => ({ settings, set, update, reset, toggleFocus }),
-    [settings, set, update, reset, toggleFocus]
+    () => ({ settings: effectiveSettings, set, update, reset, toggleFocus }),
+    [effectiveSettings, set, update, reset, toggleFocus]
   )
 
   return <AiSettingsContext.Provider value={value}>{children}</AiSettingsContext.Provider>

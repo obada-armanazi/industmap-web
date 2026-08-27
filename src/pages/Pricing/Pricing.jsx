@@ -3,9 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import SiteHeader from '../../components/SiteHeader/SiteHeader'
 import SiteFooter from '../../components/SiteFooter/SiteFooter'
+import SubBackground3D from '../../components/SubBackground3D/SubBackground3D'
 import { CheckIcon, SparkleIcon } from '../../components/Icons/Icons'
 import './Pricing.css'
 import { selectToken, selectUser } from '../../store/selectors/authSelector'
+import { LAUNCH_FREE_MODE } from '../../config/pricing'
+
+// n8n webhook حقيقي — بيبعت إيميل فعلي لفريق المبيعات (info@teknovex.io) بتفاصيل
+// طلب Enterprise فور الإرسال (شوف workflow "Industmap - Enterprise Quote Request").
+const ENTERPRISE_QUOTE_WEBHOOK = 'https://n8n.teknovex.io/webhook/industmap/enterprise-quote'
 
 /**
  * صفحة اشتراكات المنصة (عضوية المصنع/التاجر) — مختلفة عن باقات IndustChat.
@@ -93,7 +99,7 @@ const PLANS = [
     glyph: 'crown',
     features: [
       'كل ميزات Verified',
-      'ربط API مع أنظمة ERP والمخزون',
+      'لوحة تحكم مخصّصة بالكامل لفريقك',
       'عقود وتسعير جماعي Bulk pricing',
       'إدارة فريق متعدد المستخدمين',
       'تقارير مخصّصة ودعم SLA مضمون',
@@ -114,24 +120,22 @@ const COMPARE_ROWS = [
   { label: 'واجهة المتجر', values: ['قالب افتراضي', 'قالب افتراضي', 'متجر مخصّص', 'متجر مخصّص'] },
   { label: 'ميزات AI للمنصة', values: ['تجربة محدودة', 'وصف منتجات + ترجمة + SEO', 'تحليل RFQ + مطابقة ذكية', 'تكامل AI مع المصنع'] },
   { label: 'تدقيق طرف ثالث', values: [false, false, 'مصنع موثّق', 'حسب العقد'] },
-  { label: 'تكامل API مع ERP والمخزون', values: [false, false, false, true] },
   { label: 'عقود وتسعير جماعي', values: [false, false, false, true] },
   { label: 'إدارة مستخدمين متعددين', values: [false, false, false, true] },
   { label: 'مدير حساب / دعم SLA', values: [false, false, 'مدير حساب مخصّص', 'SLA مضمون'] },
 ]
 
-const ENTERPRISE_BASE_PRICE = 3899
-const ENTERPRISE_OPTIONS = [
-  { id: 'verification', label: 'تدقيق طرف ثالث وشارة مصنع موثّق', note: 'من جدول: تدقيق طرف ثالث', price: 300 },
-  { id: 'rfq', label: 'سعة RFQ مخصّصة حسب حجم فريق المبيعات', note: 'من جدول: عروض سعر RFQ شهرياً', price: 600 },
-  { id: 'storefront', label: 'واجهة متجر مخصّصة للمنشأة', note: 'من جدول: واجهة المتجر', price: 450 },
-  { id: 'analytics', label: 'تحليلات متقدمة لسلوك المشترين', note: 'من جدول: تحليلات الأداء', price: 350 },
-  { id: 'ai', label: 'تكامل AI مع نظام المصنع', note: 'من جدول: ميزات AI للمنصة', price: 750 },
-  { id: 'api', label: 'تكامل API مع ERP والمخزون', note: 'من جدول: تكامل API مع ERP والمخزون', price: 900 },
-  { id: 'bulk', label: 'عقود وتسعير جماعي للمشتريات', note: 'من جدول: عقود وتسعير جماعي', price: 500 },
-  { id: 'users', label: 'إدارة مستخدمين وصلاحيات متعددة', note: 'من جدول: إدارة مستخدمين متعددين', price: 400 },
-  { id: 'sla', label: 'مدير حساب ودعم SLA مخصّص', note: 'من جدول: مدير حساب / دعم SLA', price: 650 },
-]
+// باقتك الحالية — Demo: بيانات وهمية للعرض. بالإطلاق: GET /api/platform/subscription/me
+const CURRENT_PLAN = {
+  planId: 'pro',
+  planName: 'Pro',
+  price: 749,
+  renewsOn: '14 مارس 2027',
+  productsUsed: 63,
+  productsLimit: 100,
+  rfqUsed: 12,
+  rfqLimit: 20,
+}
 
 const FAQ = [
   {
@@ -152,8 +156,16 @@ const FAQ = [
   },
   {
     q: 'شو بيشمل الدعم المخصّص بـ Enterprise؟',
-    a: 'تكامل API مع ERP والمخزون، عقود وتسعير جماعي، فريق متعدد المستخدمين، تقارير مخصّصة ودعم SLA مضمون. التسعير يبدأ من $6,000 ويتحدد حسب احتياج منشأتك.',
+    a: 'لوحة تحكم مخصّصة لفريقك، عقود وتسعير جماعي، إدارة فريق متعدد المستخدمين، تقارير مخصّصة ودعم SLA مضمون. التسعير يبدأ من $6,000 ويتحدد حسب احتياج منشأتك.',
   },
+  ...(LAUNCH_FREE_MODE
+    ? [
+        {
+          q: 'ليش كل الباقات مجانية هلق؟',
+          a: 'إحنا لسا بمرحلة الإطلاق وبنركّز عالأول على بناء قاعدة موردين ومصانع قوية بالسوق. كل الميزات — من Pro لـ Enterprise — متاحة مجاناً بدون أي حد زمني حالياً. رح نعلن بوضوح وقبل وقت كافي قبل أي تفعيل للتسعير مستقبلاً.',
+        },
+      ]
+    : []),
 ]
 
 /* أيقونات الباقات */
@@ -302,23 +314,20 @@ const Pricing = () => {
   const navigate = useNavigate()
   const [openFaq, setOpenFaq] = useState(0)
   const [enterpriseOpen, setEnterpriseOpen] = useState(false)
-  const [enterpriseSelections, setEnterpriseSelections] = useState([])
-  const [enterpriseDetails, setEnterpriseDetails] = useState({ company: '', name: '', email: '', phone: '' })
+  const [enterpriseDetails, setEnterpriseDetails] = useState({ company: '', name: '', email: '', phone: '', message: '' })
   const [enterpriseError, setEnterpriseError] = useState('')
   const [enterpriseRequestRef, setEnterpriseRequestRef] = useState('')
+  const [enterpriseSubmitting, setEnterpriseSubmitting] = useState(false)
   const rootRef = useReveal()
   const tilt = useTilt()
 
-  const selectedEnterpriseOptions = ENTERPRISE_OPTIONS.filter((option) => enterpriseSelections.includes(option.id))
-  const enterpriseEstimate = ENTERPRISE_BASE_PRICE + selectedEnterpriseOptions.reduce((sum, option) => sum + option.price, 0)
+  const currentPlanIndex = PLANS.findIndex((p) => p.id === CURRENT_PLAN.planId)
+  const nextPlan = currentPlanIndex >= 0 ? PLANS[currentPlanIndex + 1] : null
 
-  const contactEnterprise = (includeSelections = false) => {
-    const selectedText = selectedEnterpriseOptions.length
-      ? selectedEnterpriseOptions.map((option) => `- ${option.label} (+$${option.price.toLocaleString('en-US')})`).join('\n')
-      : '- الباقة الأساسية فقط'
+  const contactEnterprise = () => {
     const subject = encodeURIComponent('طلب باقة Enterprise — Industmap')
     const body = encodeURIComponent(
-      `مرحباً فريق Industmap،\n\nمهتم بباقة Enterprise. تفاصيل نشاطي:\n\n- اسم الشركة: \n- نوع النشاط: \n- حجم الأعمال التقريبي: \n\n${includeSelections ? `الخيارات التي اخترتها:\n${selectedText}\n\nالسعر التقديري السنوي: $${enterpriseEstimate.toLocaleString('en-US')}\n` : ''}\n- المتطلبات الخاصة: \n\nشكراً.`
+      `مرحباً فريق Industmap،\n\nمهتم بباقة Enterprise. تفاصيل نشاطي:\n\n- اسم الشركة: \n- نوع النشاط: \n- حجم الأعمال التقريبي: \n- الميزات التي بحتاجها: \n\nشكراً.`
     )
     window.location.href = `mailto:${ENTERPRISE_EMAIL}?subject=${subject}&body=${body}`
   }
@@ -329,33 +338,57 @@ const Pricing = () => {
       setEnterpriseRequestRef('')
       return setEnterpriseOpen(true)
     }
+    // Free مجانية بدون أي دفع — ما في داعي تمر بصفحة Checkout أصلاً (يلي ما عندها
+    // خطة 'free' بقائمة PLATFORM_PLANS بالمقام الأول). المستخدم المسجّل عنده
+    // بالفعل وصول Free افتراضياً، فبنوجهه مباشرة لإكمال ملفه المهني كمورّد.
+    //
+    // 🚀 مرحلة الإطلاق (LAUNCH_FREE_MODE): كل باقات المنصة — مو بس Free — مجانية
+    // حالياً، فبنعامل أي باقة (غير Enterprise يلي محتاجة تواصل مباشر) متل Free
+    // تماماً وما بنمرّق حدا عبر صفحة الدفع. لما ينقرر لاحقاً تفعيل التسعير، بيكفي
+    // نرجّع LAUNCH_FREE_MODE بملف src/config/pricing.js لـ false.
+    if (plan.id === 'free' || LAUNCH_FREE_MODE) {
+      return navigate(isAuthenticated ? '/account/settings' : '/auth?mode=signup&redirect=%2Faccount%2Fsettings')
+    }
     const checkoutPath = `/account/checkout?type=platform&plan=${plan.id}`
     navigate(isAuthenticated ? checkoutPath : `/auth?mode=login&redirect=${encodeURIComponent(checkoutPath)}`)
   }
 
-  const toggleEnterpriseOption = (id) => {
-    setEnterpriseSelections((current) => current.includes(id) ? current.filter((optionId) => optionId !== id) : [...current, id])
-  }
-
-  const submitEnterpriseRequest = () => {
+  const submitEnterpriseRequest = async () => {
     const { company, name, email } = enterpriseDetails
     if (!company.trim() || !name.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) {
       setEnterpriseError('أدخل اسم المنشأة واسم المسؤول وبريداً إلكترونياً صحيحاً لإرسال الطلب.')
       return
     }
+    if (enterpriseSubmitting) return
 
     const reference = `ENT-${Math.random().toString(36).slice(2, 7).toUpperCase()}`
-    const request = {
-      reference,
-      createdAt: new Date().toISOString(),
-      details: enterpriseDetails,
-      options: selectedEnterpriseOptions.map(({ id, label, price }) => ({ id, label, price })),
-      annualEstimate: enterpriseEstimate,
-    }
-    const stored = JSON.parse(window.localStorage.getItem('industmap-enterprise-requests') || '[]')
-    window.localStorage.setItem('industmap-enterprise-requests', JSON.stringify([...stored, request]))
+    setEnterpriseSubmitting(true)
     setEnterpriseError('')
-    setEnterpriseRequestRef(reference)
+
+    try {
+      // بيبعت الطلب لـ n8n اللي بيرسل إيميل حقيقي لفريق المبيعات (info@teknovex.io)
+      // فريق الدعم بيرجع يتواصل معك ليحدد الميزات والسعر سوا — مو فورم تسعير تلقائي.
+      const response = await fetch(ENTERPRISE_QUOTE_WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          reference,
+          company: company.trim(),
+          name: name.trim(),
+          email: email.trim(),
+          phone: enterpriseDetails.phone.trim(),
+          message: enterpriseDetails.message.trim(),
+        }),
+      })
+      if (!response.ok) throw new Error('request-failed')
+      setEnterpriseRequestRef(reference)
+    } catch {
+      setEnterpriseError(
+        `تعذّر إرسال الطلب تلقائياً. تواصل معنا مباشرة على ${ENTERPRISE_EMAIL} أو جرّب زر "تواصل مع فريق المبيعات" تحت.`
+      )
+    } finally {
+      setEnterpriseSubmitting(false)
+    }
   }
 
   return (
@@ -366,6 +399,7 @@ const Pricing = () => {
       <section className="pricing__hero">
         <span className="pricing__aurora" aria-hidden="true" />
         <span className="pricing__grid-bg" aria-hidden="true" />
+        <SubBackground3D variant="dark" withImage={false} nodeCount={70} lowPower />
 
         <div className="pricing__hero-inner">
           <span className="pricing__pill">
@@ -381,6 +415,48 @@ const Pricing = () => {
           </p>
         </div>
       </section>
+
+      {/* ===== بانر الإطلاق المجاني ===== */}
+      {LAUNCH_FREE_MODE && (
+        <section className="pricing__launch reveal">
+          <span className="pricing__launch-icon">
+            <SparkleIcon size={16} />
+          </span>
+          <div className="pricing__launch-copy">
+            <strong>كل باقات المنصة مجانية بالكامل حالياً</strong>
+            <span>من Pro لـ Enterprise — استخدم كل الميزات بدون أي رسوم لحد ما تنطلق المنصة رسمياً بالسوق.</span>
+          </div>
+        </section>
+      )}
+
+      {/* ===== باقتك الحالية ===== */}
+      {isAuthenticated && (
+        <section className="pricing__current reveal">
+          <div className="current-plan">
+            <div className="current-plan__icon">
+              <Glyphs.rocket />
+            </div>
+            <div className="current-plan__info">
+              <span className="current-plan__label">باقتك الحالية</span>
+              <div className="current-plan__row">
+                <strong className="current-plan__name">{CURRENT_PLAN.planName}</strong>
+                <span className="current-plan__price">
+                  {LAUNCH_FREE_MODE ? 'مجاناً خلال الإطلاق' : `$${CURRENT_PLAN.price.toLocaleString('en-US')}/سنوياً`}
+                </span>
+              </div>
+              <p className="current-plan__meta">
+                التجديد القادم: {CURRENT_PLAN.renewsOn} · {CURRENT_PLAN.productsUsed} منتج مدرج من أصل {CURRENT_PLAN.productsLimit} ·{' '}
+                {CURRENT_PLAN.rfqUsed} عرض RFQ مستخدم من أصل {CURRENT_PLAN.rfqLimit} هالشهر
+              </p>
+            </div>
+            {nextPlan && (
+              <button type="button" className="current-plan__upgrade" onClick={() => choose(nextPlan)}>
+                <SparkleIcon size={13} /> {LAUNCH_FREE_MODE ? `فعّل ${nextPlan.name} مجاناً` : `ترقية إلى ${nextPlan.name}`}
+              </button>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* ===== البطاقات ===== */}
       <section className="pricing__grid">
@@ -408,21 +484,39 @@ const Pricing = () => {
               </div>
 
               <div className="pricing-card__price">
-                {plan.discount && (
-                  <div className="pricing-card__offer">
-                    <span className="pricing-card__discount">خصم {plan.discount}%</span>
-                    <del>${plan.price.toLocaleString('en-US')}</del>
-                  </div>
+                {LAUNCH_FREE_MODE && plan.price > 0 ? (
+                  <>
+                    <div className="pricing-card__offer">
+                      <span className="pricing-card__launch-badge">
+                        <SparkleIcon size={11} /> مجاني خلال الإطلاق
+                      </span>
+                    </div>
+                    <span className="pricing-card__amount">مجاناً</span>
+                    <span className="pricing-card__period">
+                      القيمة الحقيقية {plan.prefix}
+                      {(plan.salePrice ?? plan.price).toLocaleString('en-US')}
+                      {plan.suffix}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    {plan.discount && (
+                      <div className="pricing-card__offer">
+                        <span className="pricing-card__discount">خصم {plan.discount}%</span>
+                        <del>${plan.price.toLocaleString('en-US')}</del>
+                      </div>
+                    )}
+                    <span className="pricing-card__amount">
+                      <CountUp to={plan.salePrice ?? plan.price} prefix={plan.prefix} suffix={plan.suffix} />
+                    </span>
+                    <span className="pricing-card__period">{plan.period}</span>
+                    {plan.price > 0 && <span className="pricing-card__inclusive">السعر شامل الضرائب ورسوم الخدمة</span>}
+                  </>
                 )}
-                <span className="pricing-card__amount">
-                  <CountUp to={plan.salePrice ?? plan.price} prefix={plan.prefix} suffix={plan.suffix} />
-                </span>
-                <span className="pricing-card__period">{plan.period}</span>
-                {plan.price > 0 && <span className="pricing-card__inclusive">السعر شامل الضرائب ورسوم الخدمة</span>}
               </div>
 
               <button type="button" className="pricing-card__cta" onClick={() => choose(plan)}>
-                {plan.cta}
+                {LAUNCH_FREE_MODE && plan.price > 0 ? `فعّل ${plan.name} مجاناً` : plan.cta}
               </button>
 
               <span className="pricing-card__divider" aria-hidden="true" />
@@ -515,55 +609,48 @@ const Pricing = () => {
             <button type="button" className="enterprise-config__close" aria-label="إغلاق" onClick={() => setEnterpriseOpen(false)}>×</button>
             <div className="enterprise-config__head">
               <span>Enterprise · باقة حسب احتياجك</span>
-              <h2 id="enterprise-config-title">اختر الميزات التي تحتاجها</h2>
-              <p>ابدأ بالباقة الأساسية، وأضف فقط ما يناسب تشغيل منشأتك. السعر الظاهر تقديري سنوي قبل اعتماد فريق المبيعات.</p>
+              <h2 id="enterprise-config-title">تواصل مع فريق المبيعات</h2>
+              <p>
+                {LAUNCH_FREE_MODE
+                  ? 'بما إنه Industmap لسا بمرحلة الإطلاق، باقة Enterprise هلق مجانية بالكامل — بس محتاجة تواصل مباشر معنا لنجهزلك الإعداد والصلاحيات المناسبة لمنشأتك.'
+                  : 'عبّي بياناتك، واكتب أي ميزات أو متطلبات ببالك — وفريقنا بيتواصل معك لتحديد الباقة والسعر المناسبين سوا.'}
+              </p>
             </div>
 
-            <div className="enterprise-config__body">
-              <div className="enterprise-config__options">
-                {ENTERPRISE_OPTIONS.map((option) => {
-                  const isSelected = enterpriseSelections.includes(option.id)
-                  return (
-                    <label key={option.id} className={`enterprise-option ${isSelected ? 'is-selected' : ''}`}>
-                      <input type="checkbox" checked={isSelected} onChange={() => toggleEnterpriseOption(option.id)} />
-                      <span className="enterprise-option__check"><CheckIcon size={14} /></span>
-                      <span className="enterprise-option__copy">
-                        <strong>{option.label}</strong>
-                        <small>{option.note}</small>
-                      </span>
-                      <b>+${option.price.toLocaleString('en-US')}</b>
-                    </label>
-                  )
-                })}
-              </div>
-
-              <aside className="enterprise-config__summary">
-                {enterpriseRequestRef ? (
-                  <div className="enterprise-config__success">
-                    <span>✓</span>
-                    <h3>تم إرسال طلبك</h3>
-                    <p>رقم الطلب: <b>{enterpriseRequestRef}</b></p>
-                    <small>سنراجع اختياراتك وسنتواصل معك على البريد المدخل لتأكيد السعر النهائي.</small>
-                    <button type="button" onClick={() => setEnterpriseOpen(false)}>إغلاق</button>
+            <div className="enterprise-config__body enterprise-config__body--contact">
+              {enterpriseRequestRef ? (
+                <div className="enterprise-config__success">
+                  <span>✓</span>
+                  <h3>تم إرسال طلبك</h3>
+                  <p>رقم الطلب: <b>{enterpriseRequestRef}</b></p>
+                  <small>فريق المبيعات بيتواصل معك على البريد أو الهاتف المدخل خلال وقت قصير لتحديد الميزات والسعر المناسبين.</small>
+                  <button type="button" onClick={() => setEnterpriseOpen(false)}>إغلاق</button>
+                </div>
+              ) : (
+                <div className="enterprise-config__contact-form">
+                  <div className="enterprise-config__fields">
+                    <input placeholder="اسم المنشأة *" value={enterpriseDetails.company} onChange={(e) => setEnterpriseDetails((current) => ({ ...current, company: e.target.value }))} />
+                    <input placeholder="اسم المسؤول *" value={enterpriseDetails.name} onChange={(e) => setEnterpriseDetails((current) => ({ ...current, name: e.target.value }))} />
+                    <input type="email" placeholder="البريد الإلكتروني *" dir="ltr" value={enterpriseDetails.email} onChange={(e) => setEnterpriseDetails((current) => ({ ...current, email: e.target.value }))} />
+                    <input type="tel" placeholder="رقم الهاتف (اختياري)" dir="ltr" value={enterpriseDetails.phone} onChange={(e) => setEnterpriseDetails((current) => ({ ...current, phone: e.target.value }))} />
+                    <textarea
+                      placeholder="شو الميزات أو المتطلبات الي بتحتاجها؟ (اختياري)"
+                      rows={4}
+                      value={enterpriseDetails.message}
+                      onChange={(e) => setEnterpriseDetails((current) => ({ ...current, message: e.target.value }))}
+                    />
                   </div>
-                ) : (
-                  <>
-                    <span>تقديرك السنوي</span>
-                    <strong key={enterpriseEstimate} className="enterprise-config__estimate"><i>$</i>{enterpriseEstimate.toLocaleString('en-US')}</strong>
-                    <small>يشمل الباقة الأساسية من $3,899</small>
-                    <div className="enterprise-config__count">{selectedEnterpriseOptions.length} ميزات إضافية محددة</div>
-                    <div className="enterprise-config__fields">
-                      <input placeholder="اسم المنشأة *" value={enterpriseDetails.company} onChange={(e) => setEnterpriseDetails((current) => ({ ...current, company: e.target.value }))} />
-                      <input placeholder="اسم المسؤول *" value={enterpriseDetails.name} onChange={(e) => setEnterpriseDetails((current) => ({ ...current, name: e.target.value }))} />
-                      <input type="email" placeholder="البريد الإلكتروني *" dir="ltr" value={enterpriseDetails.email} onChange={(e) => setEnterpriseDetails((current) => ({ ...current, email: e.target.value }))} />
-                      <input type="tel" placeholder="رقم الهاتف (اختياري)" dir="ltr" value={enterpriseDetails.phone} onChange={(e) => setEnterpriseDetails((current) => ({ ...current, phone: e.target.value }))} />
-                    </div>
-                    {enterpriseError && <span className="enterprise-config__error">{enterpriseError}</span>}
-                    <button type="button" onClick={submitEnterpriseRequest}>إرسال طلب التسعير</button>
-                    <p>السعر النهائي يتأكد بعد مراجعة عدد المستخدمين ومتطلبات الربط والتشغيل.</p>
-                  </>
-                )}
-              </aside>
+                  {enterpriseError && <span className="enterprise-config__error">{enterpriseError}</span>}
+                  <button type="button" onClick={submitEnterpriseRequest} disabled={enterpriseSubmitting}>
+                    {enterpriseSubmitting ? 'جارِ الإرسال...' : 'إرسال الطلب'}
+                  </button>
+                  <p>
+                    {LAUNCH_FREE_MODE
+                      ? 'طبيعياً الباقة تبلش من $6,000 — بس مجانية بالكامل حالياً خلال فترة الإطلاق.'
+                      : 'الباقة تبدأ من $6,000 وبتحدد نهائياً حسب احتياج منشأتك بعد التواصل.'}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>

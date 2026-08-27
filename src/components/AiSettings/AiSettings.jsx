@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAiSettings } from '../../hooks/useAiSettings'
 import { getAiCopy, PLAN_LIMITS } from '../../hooks/aiCopy'
 import { WarningIcon } from '../Icons/Icons'
+import { AI_FREE_MODE } from '../../config/pricing'
 import './AiSettings.css'
 
 /**
@@ -420,27 +421,36 @@ const AiSettings = ({ open, onClose, initialSection = 'general', plan = 'plus', 
               <div className="ais__usage-head">
                 <div>
                   <h2 className="ais__h">{t.usageToday}</h2>
-                  <p className="ais__hint">{t.usageReset}</p>
+                  <p className="ais__hint">{AI_FREE_MODE ? 'استخدام غير محدود خلال فترة الإطلاق.' : t.usageReset}</p>
                 </div>
                 <span className={`ais__plan-badge is-${plan}`}>{limits.label}</span>
               </div>
 
-              <div className="ais__usage-summary">
-                <strong>{Math.min(100, Math.round((u.tokens_used / limits.tokens) * 100))}%</strong>
-                <span>{t.usagePercent(Math.min(100, Math.round((u.tokens_used / limits.tokens) * 100)))}</span>
-                <div className="ais__usage-track" aria-hidden="true">
-                  <i style={{ width: `${Math.min(100, Math.round((u.tokens_used / limits.tokens) * 100))}%` }} />
+              {AI_FREE_MODE ? (
+                <div className="ais__usage-summary">
+                  <strong>∞</strong>
+                  <span>بلا أي حد للتوكنز أو الصور أو الملفات حالياً — كل الميزات مفعّلة.</span>
                 </div>
-              </div>
+              ) : (
+                <>
+                  <div className="ais__usage-summary">
+                    <strong>{Math.min(100, Math.round((u.tokens_used / limits.tokens) * 100))}%</strong>
+                    <span>{t.usagePercent(Math.min(100, Math.round((u.tokens_used / limits.tokens) * 100)))}</span>
+                    <div className="ais__usage-track" aria-hidden="true">
+                      <i style={{ width: `${Math.min(100, Math.round((u.tokens_used / limits.tokens) * 100))}%` }} />
+                    </div>
+                  </div>
 
-              <div className="ais__upgrade-card">
-                <strong>{t.usageUpgradeTitle}</strong>
-                <p>{t.usageUpgradeHint}</p>
-              </div>
+                  <div className="ais__upgrade-card">
+                    <strong>{t.usageUpgradeTitle}</strong>
+                    <p>{t.usageUpgradeHint}</p>
+                  </div>
 
-              <button type="button" className="ais__btn ais__btn--primary ais__btn--full" onClick={goUpgrade}>
-                {t.upgradeCta}
-              </button>
+                  <button type="button" className="ais__btn ais__btn--primary ais__btn--full" onClick={goUpgrade}>
+                    {t.upgradeCta}
+                  </button>
+                </>
+              )}
             </div>
           )}
 

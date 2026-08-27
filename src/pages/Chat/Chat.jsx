@@ -5,6 +5,7 @@ import { selectUser } from '../../store/selectors/authSelector'
 import { useExpertChat } from '../../hooks/useExpertChat'
 import { useAiSettings } from '../../hooks/useAiSettings'
 import { getAiCopy, PLAN_LIMITS } from '../../hooks/aiCopy'
+import { AI_FREE_MODE } from '../../config/pricing'
 import VoiceMode from '../../components/VoiceMode/VoiceMode'
 import CameraMode from '../../components/CameraMode/CameraMode'
 import LiveMode from '../../components/LiveMode/LiveMode'
@@ -470,15 +471,17 @@ const Chat = () => {
   const displayRole = t.roles[aiSettings.role] ?? CURRENT_USER.role
 
   // نسبة الاستهلاك ومستوى التنبيه (ok < 50% ≤ mid < 80% ≤ high < 100% ≤ full)
+  // 🚀 مرحلة الإطلاق (AI_FREE_MODE): ما في تشييك على التوكنز أصلاً — الاستخدام
+  // غير محدود لكل المستخدمين، فمنوقف حساب النسبة وتنبيه الاقتراب من الحد.
   const planKey = PLAN_LIMITS[aiSettings.plan] ? aiSettings.plan : 'free'
   const planLimits = PLAN_LIMITS[planKey]
   const usage = USAGE_BY_PLAN[planKey]
   const usageLimit = planLimits.tokens
-  const usagePct = Math.round((usage.tokens / usageLimit) * 100)
-  const usageLevel = usagePct >= 100 ? 'full' : usagePct >= 80 ? 'high' : usagePct >= 50 ? 'mid' : 'ok'
+  const usagePct = AI_FREE_MODE ? 0 : Math.round((usage.tokens / usageLimit) * 100)
+  const usageLevel = AI_FREE_MODE ? 'ok' : usagePct >= 100 ? 'full' : usagePct >= 80 ? 'high' : usagePct >= 50 ? 'mid' : 'ok'
   const [usageToast, setUsageToast] = useState(null)
   useEffect(() => {
-    if (!aiSettings.notifyUsage || usagePct < 80) {
+    if (AI_FREE_MODE || !aiSettings.notifyUsage || usagePct < 80) {
       setUsageToast(null)
       return
     }
@@ -1163,38 +1166,49 @@ const Chat = () => {
         </div>
 
         <div className="chat-page__sidebar-footer">
-          {/* بطاقة الاستهلاك + الترقية — فوق اسم المستخدم */}
-          <div className={`chat-page__usage chat-page__usage--${usageLevel}`}>
-            <div className="chat-page__usage-top">
-              <span className="chat-page__usage-plan">
-                {t.planBadge(planLimits.label)}
-                {usageLevel !== 'ok' && <i className="chat-page__usage-dot" />}
-              </span>
-              <span className="chat-page__usage-pct">{usagePct}%</span>
+          {/* بطاقة الاستهلاك — فوق اسم المستخدم. بمرحلة الإطلاق (AI_FREE_MODE)
+              منعرض حالة "غير محدود" بدل نسبة التوكنز وزر الترقية. */}
+          {AI_FREE_MODE ? (
+            <div className="chat-page__usage chat-page__usage--ok">
+              <div className="chat-page__usage-top">
+                <span className="chat-page__usage-plan">{t.planBadge(planLimits.label)}</span>
+                <span className="chat-page__usage-pct">∞</span>
+              </div>
+              <p className="chat-page__usage-msg">استخدام غير محدود خلال فترة الإطلاق — بلا أي حد للتوكنز.</p>
             </div>
+          ) : (
+            <div className={`chat-page__usage chat-page__usage--${usageLevel}`}>
+              <div className="chat-page__usage-top">
+                <span className="chat-page__usage-plan">
+                  {t.planBadge(planLimits.label)}
+                  {usageLevel !== 'ok' && <i className="chat-page__usage-dot" />}
+                </span>
+                <span className="chat-page__usage-pct">{usagePct}%</span>
+              </div>
 
-            <div className="chat-page__usage-bar">
-              <span style={{ width: `${Math.min(usagePct, 100)}%` }} />
+              <div className="chat-page__usage-bar">
+                <span style={{ width: `${Math.min(usagePct, 100)}%` }} />
+              </div>
+
+              <p className="chat-page__usage-msg">
+                {usageLevel === 'full'
+                  ? t.usageFull
+                  : usageLevel === 'high'
+                    ? t.usageHigh(usagePct)
+                    : usageLevel === 'mid'
+                      ? t.usageMid(usagePct)
+                      : t.usageOk(Math.max(usageLimit - usage.tokens, 0))}
+              </p>
+
+              <button
+                type="button"
+                className="chat-page__usage-btn"
+                onClick={() => navigate('/account/subscription')}
+              >
+                <SparkleIcon size={14} /> {t.upgradeBtn}
+              </button>
             </div>
-
-            <p className="chat-page__usage-msg">
-              {usageLevel === 'full'
-                ? t.usageFull
-                : usageLevel === 'high'
-                  ? t.usageHigh(usagePct)
-                  : usageLevel === 'mid'
-                    ? t.usageMid(usagePct)
-                    : t.usageOk(Math.max(usageLimit - usage.tokens, 0))}
-            </p>
-
-            <button
-              type="button"
-              className="chat-page__usage-btn"
-              onClick={() => navigate('/account/subscription')}
-            >
-              <SparkleIcon size={14} /> {t.upgradeBtn}
-            </button>
-          </div>
+          )}
 
           {/* قائمة الحساب — بنمط Claude */}
           <AiAccountMenu

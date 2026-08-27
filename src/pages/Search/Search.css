@@ -12,7 +12,8 @@
    Frame1116/17/18، Pagination، Footer Columns) عندها x=80 width=1280 من أصل 1440،
    يعني هامش جانبي 80px هون (مش 60 متل صفحة Home) */
 .search-results {
-  max-width: 1440px;
+  /* هامش خارجي أقصى 200px من كل طرف بالشاشات العريضة */
+  max-width: max(1440px, calc(100vw - 400px));
   width: 100%;
   margin: 0 auto;
   padding: 28px 80px 60px;
@@ -271,7 +272,7 @@
    ضمن حاوية 1280px، مش 3 أعمدة/24px متل قبل */
 .search-results__grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 20px;
 }
 
@@ -322,6 +323,14 @@
   margin: 0 10px 10px;
   border-radius: 8px;
   font-size: 14px;
+}
+
+@media (max-width: 1600px) {
+  .search-results__grid { grid-template-columns: repeat(5, 1fr); }
+}
+
+@media (max-width: 1400px) {
+  .search-results__grid { grid-template-columns: repeat(4, 1fr); }
 }
 
 @media (max-width: 1200px) {
@@ -531,7 +540,7 @@
 
 /* ── No Result ── */
 .search-no-result {
-  max-width: 1440px;
+  max-width: max(1440px, calc(100vw - 400px));
   width: 100%;
   margin: 0 auto;
   padding: 0 80px 60px;
@@ -555,7 +564,7 @@
 
 .search-skeleton,
 .search-state {
-  max-width: 1440px;
+  max-width: max(1440px, calc(100vw - 400px));
   width: 100%;
   margin: 0 auto;
   padding: 28px 80px 72px;
@@ -592,7 +601,7 @@
   border-bottom: 1px solid var(--color-gray-4);
 }
 .search-skeleton__filters span { height: 38px; }
-.search-skeleton__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.search-skeleton__grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
 .search-skeleton__card {
   overflow: hidden;
   padding-bottom: 12px;
@@ -751,12 +760,28 @@
 
 .search-no-result__suggestions-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 20px;
+}
+
+@media (max-width: 1600px) {
+  .search-no-result__suggestions-grid { grid-template-columns: repeat(5, 1fr); }
+}
+
+@media (max-width: 1400px) {
+  .search-no-result__suggestions-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (max-width: 1200px) {
+  .search-no-result__suggestions-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 1024px) {
   .search-no-result__suggestions-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .search-no-result__suggestions-grid { grid-template-columns: 1fr; }
 }
 
 /* Category card */
@@ -815,6 +840,14 @@
 .search-category-card__arrow {
   font-size: 18px;
   color: var(--color-teal-9);
+}
+
+@media (max-width: 1600px) {
+  .search-skeleton__grid { grid-template-columns: repeat(5, 1fr); }
+}
+
+@media (max-width: 1400px) {
+  .search-skeleton__grid { grid-template-columns: repeat(4, 1fr); }
 }
 
 @media (max-width: 1200px) {
