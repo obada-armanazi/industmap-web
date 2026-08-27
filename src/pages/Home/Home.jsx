@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import SiteHeader from '../../components/SiteHeader/SiteHeader'
 import SiteFooter from '../../components/SiteFooter/SiteFooter'
 import HomeProductCard from '../../components/HomeProductCard/HomeProductCard'
-import heroImage from '../../assets/web-photos/hero.png'
+import heroImage from '../../assets/web-photos/new-hero.png'
 import robotArmImage from '../../assets/web-photos/products/robot-arm.jpg'
 import electricMotorImage from '../../assets/web-photos/products/electric-motor.jpg'
 import hydraulicPumpImage from '../../assets/web-photos/products/hydraulic-pump.jpg'
@@ -19,24 +19,15 @@ import tigWeldingImage from '../../assets/web-photos/products/tig-welding.png'
 import pressureSensorImage from '../../assets/web-photos/products/pressure-sensor.jpg'
 import './Home.css'
 import { selectToken, selectUser } from '../../store/selectors/authSelector'
-import { fileToDataUri } from '../../hooks/useImageSearch'
 
 // Figma file: INDUSTMAP - PROJECT (E6vp995uUvIHIGlUje2TNl) — قسم "search"، شاشة "Home Desktop" (134:6858)
 // نفس القاعدة المتبعة بباقي كومبوننتس Figma بهاد المشروع: أي جزء منسوخ حرفياً عن
 // ترتيب DOM اللي رجعه get_design_context بيضل من غير dir="rtl" (الصفحة أصلاً dir="ltr"
 // افتراضياً من html)، والنصوص العربية وحدها عليها dir="auto".
 
-const SearchIcon = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-    <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2" />
-    <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-)
-
-const CameraIcon = () => (
-  <svg viewBox="0 0 24 24" width="19" height="19" fill="none">
-    <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-    <circle cx="12" cy="14" r="3.2" stroke="currentColor" strokeWidth="1.6" />
+const StarIcon = () => (
+  <svg viewBox="0 0 14 14" width="13" height="13" fill="none">
+    <path d="M7 1l1.8 3.7 4 .6-2.9 2.8.7 4L7 10.2 3.4 12.1l.7-4L1.2 5.3l4-.6L7 1z" fill="#d6c748" />
   </svg>
 )
 
@@ -410,93 +401,113 @@ const TOP_RATED = [
   },
 ]
 
-const QUICK_TAGS = ['مضخات صناعية', 'ماكينات CNC', 'أنابيب صلب', 'كيماويات', 'محركات كهربائية']
-
 /**
  * الصفحة الرئيسية — مبنية بالكامل حسب تصميم Figma "Home Desktop" (node 134:6858،
  * ملف INDUSTMAP - PROJECT E6vp995uUvIHIGlUje2TNl)، جزء section "search".
  */
 const Home = () => {
-  const [query, setQuery] = useState('')
   const navigate = useNavigate()
   const user = useSelector(selectUser)
   const token = useSelector(selectToken)
   const isAuthenticated = Boolean(user || token)
 
-  const handleSearch = (e) => {
+  // حقل "اطلب عرض سعر" بالهيرو صار input حقيقي (مش نص ثابت جنب الزر) — بالضغط
+  // ع بحث بيروح المستخدم لصفحة طلب عرض السعر (أو التسجيل لو مش مسجّل دخول)،
+  // نفس منطق زر الـ RFQ القديم بالضبط
+  const [rfqQuery, setRfqQuery] = useState('')
+  const handleRfqSubmit = (e) => {
     e.preventDefault()
-    navigate(`/search?q=${encodeURIComponent(query.trim() || ' ')}`)
-  }
-
-  // اختيار صورة للبحث بالصورة من شريط البحث الرئيسي بالهيرو — نفس فكرة الزر
-  // بالهيدر المضغوط، بس هون هي نقطة الدخول الأساسية للمستخدم
-  const imageSearchInputRef = useRef(null)
-  const handleImageSearchFile = async (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
-    const dataUri = await fileToDataUri(file)
-    navigate('/search', { state: { imageQuery: { dataUri, mimeType: file.type || 'image/jpeg' } } })
+    navigate(isAuthenticated ? '/rfq' : '/signup')
   }
 
   return (
     <div className="home">
       <SiteHeader />
 
-      {/* Figma node 134:6861 "Hero Section" */}
-      <section className="home-hero" style={{ backgroundImage: `linear-gradient(180deg, rgba(16,56,68,0.55), rgba(16,56,68,0.75)), url(${heroImage})` }}>
-        <div className="home-hero__text" dir="rtl">
-          <h1 dir="auto">منصة الصناعات والموردين الأكثر احترافية في سوريا والشرق الأوسط</h1>
-          <p dir="auto">ساعد الشركات في العثور على أفضل الموردين والمنتجات الصناعية بسهولة وضمان الجودة الكاملة</p>
+      {/* هيرو — صورة مصنع full-bleed (new-hero.jpg، فيها تدرّج أبيض مدمج
+          بجهتها اليسرى) والنص عائم فوقها، مع بطاقتي إثبات عائمتين فوق الصورة.
+          حقل "اطلب عرض سعر" input حقيقي (مش نص ثابت). البحث صار بالكامل
+          بالهيدر، فمابعاد جوا الهيرو شريط بحث عام. */}
+      <section className="home-hero" dir="ltr">
+        <img src={heroImage} alt="" className="home-hero__bg" />
+
+        <div className="home-hero__content">
+          <div className="home-hero__text-col">
+            <p className="home-hero__overline" dir="auto">— منصّة B2B صناعية · منذ 2024</p>
+
+            <div className="home-hero__badge">
+              <span className="home-hero__badge-dot" aria-hidden="true" />
+              <span dir="auto">أكثر من 12,500 مورد موثّق حول العالم</span>
+            </div>
+
+            <h1>
+              <span className="home-hero__title-dark" dir="auto">اربط مصنعك</span>
+              <span className="home-hero__title-gold" dir="auto">مباشرة بالعالم</span>
+            </h1>
+
+            <p className="home-hero__desc" dir="auto">
+              إندست ماب يجمع المصنّعين والموردين والمشترين الصناعيين في مكان واحد —
+              طلبات أسعار موثّقة، تفاوض مباشر، وتتبّع كامل من عرض السعر حتى التسليم،
+              بدون عمولة على المبيعات.
+            </p>
+
+            <form className="home-hero__rfq" onSubmit={handleRfqSubmit} dir="ltr">
+              <button type="submit" className="home-hero__btn home-hero__btn--dark">
+                <ArrowLeftIcon color="#ffffff" size={16} />
+                <span dir="auto">اطلب عرض سعر</span>
+              </button>
+              <input
+                className="home-hero__rfq-input"
+                value={rfqQuery}
+                onChange={(e) => setRfqQuery(e.target.value)}
+                placeholder="ما الذي تحتاج توريده؟ مثال: مضخات هيدروليكية"
+                dir="rtl"
+              />
+            </form>
+
+            <div className="home-hero__cta-row">
+              <a href="#products" className="home-hero__btn home-hero__btn--gold">
+                <span dir="auto">استكشف المنتجات</span>
+              </a>
+              <a href="/search?q=%20" className="home-hero__link">
+                <ArrowLeftIcon size={14} />
+                <span dir="auto">استعرض الموردين الموثّقين</span>
+              </a>
+            </div>
+
+            <span className="home-hero__divider" aria-hidden="true" />
+
+            <div className="home-hero__stats">
+              <div className="home-hero__stat">
+                <strong dir="auto">+12,500</strong>
+                <span dir="auto">مورد موثّق</span>
+              </div>
+              <div className="home-hero__stat">
+                <strong dir="auto">45 دولة</strong>
+                <span dir="auto">تغطية عالمية</span>
+              </div>
+              <div className="home-hero__stat home-hero__stat--gold">
+                <strong dir="auto">2.4$ مليار</strong>
+                <span dir="auto">حجم صفقات سنوي</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="home-hero__ctas" dir="ltr">
-          <a href="#products" className="home-hero__btn home-hero__btn--outline">
-            <span dir="auto">تصفح المنتجات</span>
-          </a>
-          <button type="button" onClick={() => navigate(isAuthenticated ? '/rfq' : '/signup')} className="home-hero__btn home-hero__btn--gold">
-            <RfqIcon />
-            <span dir="auto">ابدأ طلب عرض سعر</span>
-          </button>
+        <div className="home-hero__proof home-hero__proof--verified" dir="rtl">
+          <span className="home-hero__proof-icon"><ShieldIcon /></span>
+          <span className="home-hero__proof-text">
+            <span dir="auto">حالة التحقق</span>
+            <strong dir="auto">موثّق ✓</strong>
+          </span>
         </div>
 
-        <form className="home-hero__search" onSubmit={handleSearch} dir="ltr">
-          <button type="submit" className="home-hero__search-btn">
-            <SearchIcon />
-            <span dir="auto">بحث</span>
-          </button>
-          <input
-            className="home-hero__search-input"
-            placeholder="ابحث عن منتج، مورد، مصنع..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            dir="rtl"
-          />
-          <input
-            type="file"
-            accept="image/*"
-            ref={imageSearchInputRef}
-            onChange={handleImageSearchFile}
-            style={{ display: 'none' }}
-          />
-          <button
-            type="button"
-            className="home-hero__search-camera"
-            aria-label="بحث بالصورة"
-            title="بحث بالصورة"
-            onClick={() => imageSearchInputRef.current?.click()}
-          >
-            <CameraIcon />
-          </button>
-        </form>
-
-        <div className="home-hero__tags" dir="ltr">
-          {QUICK_TAGS.map((tag) => (
-            <button key={tag} type="button" className="home-hero__tag" onClick={() => navigate(`/search?q=${encodeURIComponent(tag)}`)}>
-              <span dir="auto">{tag}</span>
-            </button>
-          ))}
-          <span className="home-hero__tags-label" dir="auto">الوصول السريع:</span>
+        <div className="home-hero__proof home-hero__proof--rating">
+          <span className="home-hero__proof-stars" aria-hidden="true">
+            <StarIcon /><StarIcon /><StarIcon /><StarIcon /><StarIcon />
+          </span>
+          <strong dir="auto">4.9/5.0</strong>
+          <span dir="auto">2,847+ تقييم</span>
         </div>
       </section>
 

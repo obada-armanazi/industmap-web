@@ -14,14 +14,16 @@ import './Auth.css'
 // قابلة للربط المباشر
 const VALID_MODES = ['signup', 'login', 'otp', 'forgot', 'reset', 'resetSuccess']
 
-// ⚠️ مؤقت لمرحلة التجربة فقط: الباك اند حالياً بيرجّع رمز الـ OTP بالرد نفسه (حقل
-// "otp" — nullable حسب توثيق الـ Swagger) قبل ما يتوصل فعلياً بواتساب حقيقي، حتى
-// نقدر نجرب تدفق تسجيل الدخول/التسجيل بدون ما نستنى رسالة واتساب فعلية. لما الباك
-// اند يوصل واتساب حقيقي بالنسخة الجاية، هالحقل رح يرجع null دايماً تلقائياً (هيك
+// ⚠️ مؤقت لمرحلة التجربة فقط: لو الباك اند رجّع رمز الـ OTP بالرد نفسه (حقل
+// "otp" — nullable حسب توثيق الـ Swagger) قبل ما يتوصل فعلياً برسالة بريد إلكتروني
+// حقيقية، حتى نقدر نجرب تدفق تسجيل الدخول/التسجيل بدون ما نستنى الإيميل فعلياً. لما
+// الباك اند يوصل إرسال بريد إلكتروني حقيقي، هالحقل رح يرجع null دايماً تلقائياً (هيك
 // موثّق أصلاً بالسواغر) وهالصندوق رح يختفي لحاله بدون أي تعديل إضافي مطلوب هون.
 // حاطين كذا اسم حقل بديل احتياطاً لحالة تغيّر اسم الحقل بالباك اند.
 const extractDevOtp = (payload) =>
   payload?.otp ?? payload?.debug_otp ?? payload?.test_otp ?? payload?.otp_code ?? payload?.code ?? null
+
+const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim())
 
 const ArrowIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
@@ -112,6 +114,7 @@ const Auth = () => {
   const [facilityName, setFacilityName] = useState('')
   const [phone, setPhone] = useState('')
   const [phoneCountry, setPhoneCountry] = useState(PHONE_COUNTRIES.find((c) => c.code === 'ae') || PHONE_COUNTRIES[0])
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [acceptedTerms, setAcceptedTerms] = useState(false)
@@ -173,24 +176,34 @@ const Auth = () => {
   }, [])
 
   // خطوة 1 من تسجيل الدخول أو إنشاء الحساب: تحقق محلي من صحة المدخلات، ثم طلب حقيقي
-  // من الـ API (POST /v1/auth/login أو /v1/auth/register) اللي بيرسل رمز OTP عبر واتساب.
-  const beginPhoneVerification = async (event, source) => {
+  // من الـ API (POST /v1/auth/login أو /v1/auth/register) اللي بيرسل رمز OTP عبر
+  // البريد الإلكتروني. الهوية (تسجيل الدخول) صارت بالبريد الإلكتروني + كلمة المرور؛
+  // رقم الهاتف بقي مطلوب بنموذج إنشاء الحساب بس كبيانات تواصل إضافية تُرسل مع الطلب.
+  const beginAuthVerification = async (event, source) => {
     event.preventDefault()
-    if (!phone.trim()) return setAuthError('أدخل رقم الهاتف أولاً')
+    if (!email.trim() || !isValidEmail(email)) return setAuthError('أدخل بريداً إلكترونياً صحيحاً')
     if (source === 'signup') {
       if (!facilityName.trim()) return setAuthError('أدخل اسمك الكامل')
+      if (!phone.trim()) return setAuthError('أدخل رقم الهاتف')
       if (password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) return setAuthError('يرجى استيفاء جميع متطلبات كلمة المرور')
       if (password !== confirmPassword) return setAuthError('كلمتا المرور غير متطابقتين')
       if (!acceptedTerms) return setAuthError('يجب الموافقة على الشروط والأحكام للمتابعة')
     }
 
     setAuthError('')
-    const apiPhone = toApiPhone(phone, phoneCountry)
     try {
       const payload =
         source === 'signup'
-          ? await dispatch(requestRegisterOtpThunk({ userName: facilityName.trim(), phone: apiPhone, password, passwordConfirmation: confirmPassword, agreeToTerms: acceptedTerms })).unwrap()
-          : await dispatch(requestLoginOtpThunk({ phone: apiPhone, password })).unwrap()
+          ? await dispatch(
+              requestRegisterOtpThunk({
+                userName: facilityName.trim(),
+                phone: toApiPhone(phone, phoneCountry),
+                email: email.trim(),
+                password,
+                agreeToTerms: acceptedTerms,
+              })
+            ).unwrap()
+          : await dispatch(requestLoginOtpThunk({ email: email.trim(), password })).unwrap()
       setOtp('')
       setOtpStatus('idle')
       setDevOtpHint(extractDevOtp(payload))
@@ -201,7 +214,7 @@ const Auth = () => {
     }
   }
 
-  const completePhoneVerification = async (event) => {
+  const completeOtpVerification = async (event) => {
     event.preventDefault()
     if (otpStatus !== 'idle') return
     if (otp.length !== 6) return setAuthError('أدخل رمز التحقق كاملاً (6 أرقام)')
@@ -220,7 +233,7 @@ const Auth = () => {
     try {
       await dispatch(
         verifyOtpThunk({
-          phone: toApiPhone(phone, phoneCountry),
+          email: email.trim(),
           otp,
           purpose: pendingAuth === 'signup' ? 'register' : 'login',
         })
@@ -264,16 +277,16 @@ const Auth = () => {
     if (event.key === 'ArrowRight' && index > 0) otpInputRefs.current[index - 1]?.focus()
   }
 
-  // نسيت كلمة المرور: بيبعت OTP حقيقي عبر واتساب لرقم الهاتف (POST /v1/auth/password/forgot)
+  // نسيت كلمة المرور: بيبعت OTP حقيقي عبر البريد الإلكتروني (POST /v1/auth/password/forgot)
   const sendResetOtp = async (event) => {
     event.preventDefault()
-    if (!phone.trim()) {
-      setForgotError('أدخل رقم هاتفك المسجّل أولاً')
+    if (!email.trim() || !isValidEmail(email)) {
+      setForgotError('أدخل بريدك الإلكتروني المسجّل أولاً')
       return
     }
     setForgotError('')
     try {
-      const payload = await dispatch(forgotPasswordThunk({ phone: toApiPhone(phone, phoneCountry) })).unwrap()
+      const payload = await dispatch(forgotPasswordThunk({ email: email.trim() })).unwrap()
       setOtp('')
       setOtpStatus('idle')
       // نفس آلية بيئة الاختبار (شوف تعليق extractDevOtp بالأعلى) — لو الباك اند ما
@@ -300,7 +313,7 @@ const Auth = () => {
     }
     setResetError('')
     try {
-      await dispatch(resetPasswordThunk({ phone: toApiPhone(phone, phoneCountry), otp: resetOtp, password: newPassword })).unwrap()
+      await dispatch(resetPasswordThunk({ email: email.trim(), otp: resetOtp, password: newPassword })).unwrap()
       setMode('resetSuccess')
     } catch (message) {
       setResetError(typeof message === 'string' ? message : 'تعذّر تغيير كلمة المرور')
@@ -310,7 +323,7 @@ const Auth = () => {
   return (
     <AuthLayout topNav={<TopNav mode={mode} onSwitch={setMode} />} video={signUpImage}>
       {mode === 'signup' && (
-        <form className="auth-form auth-form--grid auth-form--signup" onSubmit={(event) => beginPhoneVerification(event, 'signup')}>
+        <form className="auth-form auth-form--grid auth-form--signup" onSubmit={(event) => beginAuthVerification(event, 'signup')}>
           <div className="auth-login-heading auth-signup-heading">
             <button type="button" className="auth-login-support" aria-label="الدعم" onClick={() => navigate('/home')}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1" /><path d="M4 13h2v5H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2ZM20 13h-2v5h2a2 2 0 0 0 2-2v-1a2 2 0 0 0-2-2ZM18 18c0 1.1-.9 2-2 2h-2" /></svg>
@@ -318,8 +331,9 @@ const Auth = () => {
             <button type="button" className="auth-login-back" aria-label="العودة" onClick={() => navigate('/home')}><span aria-hidden="true" /></button>
             <h1 className="auth-heading auth-heading--gradient">أنشئ حسابك الصناعي</h1>
           </div>
-          <p className="auth-subtext">ابدأ بخطوة واحدة، ثم أكّد رقم هاتفك لحماية حسابك.</p>
+          <p className="auth-subtext">ابدأ بخطوة واحدة، ثم أكّد بريدك الإلكتروني لحماية حسابك.</p>
           <Field label="" placeholder="الاسم الكامل" value={facilityName} onChange={(event) => setFacilityName(event.target.value)} required />
+          <Field label="" type="email" placeholder="البريد الإلكتروني" value={email} onChange={(event) => setEmail(event.target.value)} required />
           <PhoneField label="" value={phone} onChange={setPhone} country={phoneCountry} onCountryChange={setPhoneCountry} required />
           <Field className="auth-field--full" label="" type="password" passwordRules placeholder="كلمة المرور" value={password} onChange={(event) => setPassword(event.target.value)} required />
           <Field className="auth-field--full" label="" type="password" placeholder="تأكيد كلمة المرور" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required />
@@ -336,7 +350,7 @@ const Auth = () => {
       )}
 
       {mode === 'login' && (
-        <form className="auth-form auth-form--login" onSubmit={(event) => beginPhoneVerification(event, 'login')}>
+        <form className="auth-form auth-form--login" onSubmit={(event) => beginAuthVerification(event, 'login')}>
           <div className="auth-login-heading">
             <button type="button" className="auth-login-support" aria-label="الدعم" onClick={() => navigate('/home')}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1" /><path d="M4 13h2v5H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2ZM20 13h-2v5h2a2 2 0 0 0 2-2v-1a2 2 0 0 0-2-2ZM18 18c0 1.1-.9 2-2 2h-2" /></svg>
@@ -344,7 +358,7 @@ const Auth = () => {
             <button type="button" className="auth-login-back" aria-label="العودة" onClick={() => navigate('/home')}><span aria-hidden="true" /></button>
             <h1 className="auth-heading auth-heading--gradient auth-heading--lg">تسجيل الدخول</h1>
           </div>
-          <PhoneField label="" value={phone} onChange={setPhone} country={phoneCountry} onCountryChange={setPhoneCountry} required />
+          <Field label="" type="email" placeholder="البريد الإلكتروني" value={email} onChange={(event) => setEmail(event.target.value)} required />
           <Field label="" type="password" placeholder="إدخال كلمة المرور" value={password} onChange={(event) => setPassword(event.target.value)} required />
           <button type="button" className="auth-link auth-link--muted auth-login-forgot" onClick={() => setMode('forgot')}>هل نسيت كلمة المرور؟</button>
           {authError && <p className="auth-field-error">{authError}</p>}
@@ -355,10 +369,10 @@ const Auth = () => {
       )}
 
       {mode === 'otp' && (
-        <form className="auth-form auth-form--centered auth-otp" onSubmit={completePhoneVerification}>
+        <form className="auth-form auth-form--centered auth-otp" onSubmit={completeOtpVerification}>
           <div className="auth-illustration" aria-hidden="true">✓</div>
-          <h1 className="auth-heading auth-heading--gradient auth-heading--lg">تأكيد رقم الهاتف</h1>
-          <p className="auth-subtext">أرسلنا رمز تحقق عبر واتساب إلى <b dir="ltr">{phoneCountry.dial} {phone}</b></p>
+          <h1 className="auth-heading auth-heading--gradient auth-heading--lg">تأكيد البريد الإلكتروني</h1>
+          <p className="auth-subtext">أرسلنا رمز تحقق إلى بريدك الإلكتروني <b dir="ltr">{email}</b></p>
           {devOtpHint && (
             <div
               className="auth-otp__demo"
@@ -380,22 +394,22 @@ const Auth = () => {
           {authError && <p className="auth-field-error">{authError}</p>}
           {otpStatus !== 'idle' && <div className={`auth-otp__status is-${otpStatus}`}><i>{otpStatus === 'verifying' ? '' : '✓'}</i><span>{otpStatus === 'verifying' ? 'جارٍ تأكيد رقم الهاتف...' : 'تم تأكيد رقم الهاتف بنجاح'}</span></div>}
           <button type="submit" disabled={otpStatus !== 'idle'} className="auth-btn auth-btn--full"><span>{otpStatus === 'verifying' ? 'جارٍ التحقق...' : otpStatus === 'success' ? 'تم التأكيد' : 'تأكيد الرمز والمتابعة'}</span>{otpStatus === 'idle' && <ArrowIcon />}</button>
-          <button type="button" className="auth-link auth-link--center" onClick={() => setMode(pendingAuth === 'reset' ? 'forgot' : pendingAuth)}>تعديل رقم الهاتف</button>
+          <button type="button" className="auth-link auth-link--center" onClick={() => setMode(pendingAuth === 'reset' ? 'forgot' : pendingAuth)}>تعديل البريد الإلكتروني</button>
         </form>
       )}
 
       {mode === 'forgot' && (
         <form className="auth-form auth-form--forgot" onSubmit={sendResetOtp}>
           <h1 className="auth-heading auth-heading--gradient auth-heading--lg">استعادة كلمة المرور</h1>
-          <p className="auth-subtext">أدخل رقم هاتفك المسجّل، وسنرسل لك رمز تحقق عبر واتساب لإعادة تعيين كلمة المرور</p>
-          <PhoneField
-            value={phone}
-            onChange={(value) => {
-              setPhone(value)
+          <p className="auth-subtext">أدخل بريدك الإلكتروني المسجّل، وسنرسل لك رمز تحقق عبره لإعادة تعيين كلمة المرور</p>
+          <Field
+            type="email"
+            placeholder="البريد الإلكتروني"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value)
               setForgotError('')
             }}
-            country={phoneCountry}
-            onCountryChange={setPhoneCountry}
             required
           />
           {forgotError && <p className="auth-field-error">{forgotError}</p>}

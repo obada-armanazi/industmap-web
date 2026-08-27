@@ -1,36 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import Logo from '../Logo/Logo'
 import { selectUser } from '../../store/selectors/authSelector'
 import { logoutThunk, logoutAllThunk } from '../../store/thunks/authThunk'
 import buyerAvatar from '../../assets/buyer-avatar.svg'
 import { showAppLoader } from '../../utils/appLoader'
-import { fileToDataUri } from '../../hooks/useImageSearch'
 import './SiteHeader.css'
 
-// Figma node 96:10532 "Search Bar Card" — شريط بحث مضغوط داخل الهيدر، مستخدم فقط
-// بصفحات النتائج (Search) عبر showSearch prop، وغير مستخدم بصفحة Home اللي عندها
-// شريط بحثها الكبير الخاص بالهيرو
+// إعادة بناء كاملة للهيدر على تصميم مرجعي جديد بعتو المستخدم (3 صفوف: شريط
+// أدوات علوي داكن + شريط رئيسي أبيض فيه البحث + صف فئات) — بديل تام للهيدر
+// القديم بصف واحد. شريط البحث صار ذاتي الاكتفاء (بيقرأ q من الرابط مباشرة)
+// وبيظهر بكل صفحات الموقع بدل ما يكون خاص بصفحة النتائج بس عبر showSearch.
+
 const SearchIcon = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
     <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2" />
     <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
   </svg>
 )
 
-// زر "البحث بالصورة" — بيفتح منتقي صور، وبعد ما المستخدم يختار صورة بتتحول
-// لـ data URI وبينتقل مباشرة لصفحة النتائج مع الصورة (بتشغّل workflow البحث
-// بالصورة تبع n8n هناك)
 const CameraIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
-    <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-    <circle cx="12" cy="14" r="3.2" stroke="currentColor" strokeWidth="1.6" />
+  <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+    <path d="M4 8a2 2 0 0 1 2-2h1.2l.8-1.4A2 2 0 0 1 9.73 3.6h4.54A2 2 0 0 1 16 4.6l.8 1.4H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="12" cy="13" r="3.5" stroke="currentColor" strokeWidth="1.6" />
   </svg>
 )
 
 const CartIcon = () => (
-  <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
     <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     <line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     <path d="M16 10a4 4 0 01-8 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -38,55 +36,26 @@ const CartIcon = () => (
 )
 
 const HeartIcon = () => (
-  <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
+const BellIcon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+    <path d="M6 9a6 6 0 0 1 12 0c0 4.2 1.2 5.6 2 6.5H4c.8-.9 2-2.3 2-6.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M10 19a2 2 0 0 0 4 0" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+)
+
 const ChevronDownSmallIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
     <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 )
 
-const LocationPinIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
-    <path d="M12 21.5s7-6.4 7-12A7 7 0 0 0 5 9.5c0 5.6 7 12 7 12Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-    <circle cx="12" cy="9.5" r="2.4" stroke="currentColor" strokeWidth="1.6" />
-  </svg>
-)
-
-const CheckIcon = () => (
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
-    <path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
-
-// دول ومدن أساسية لقائمة "مكان التوصيل" — مو مربوطة بأي API حالياً، بس بتتحكم
-// بالشارة (SY/EG/...) المعروضة بالهيدر وبتخزن اختيار المستخدم بحالة الصفحة
-const DELIVERY_COUNTRIES = [
-  { code: 'SY', name: 'سوريا', cities: ['دمشق', 'حلب', 'حمص', 'اللاذقية', 'حماة'] },
-  { code: 'EG', name: 'مصر', cities: ['القاهرة', 'الإسكندرية', 'الجيزة'] },
-  { code: 'SA', name: 'السعودية', cities: ['الرياض', 'جدة', 'الدمام'] },
-  { code: 'AE', name: 'الإمارات', cities: ['دبي', 'أبوظبي', 'الشارقة'] },
-  { code: 'JO', name: 'الأردن', cities: ['عمان', 'إربد', 'الزرقاء'] },
-  { code: 'LB', name: 'لبنان', cities: ['بيروت', 'طرابلس', 'صيدا'] },
-  { code: 'IQ', name: 'العراق', cities: ['بغداد', 'البصرة', 'أربيل'] },
-]
-
-// نفس مصدر الأعلام الدائرية المستخدم بصفحة الدفع (Checkout.jsx) — مكتبة circle-flags
-// مفتوحة المصدر، أعلام مصممة كدائرة من الأساس مش صورة مستطيلة مقصوصة
-const circleFlag = (code) => `https://hatscripts.github.io/circle-flags/flags/${code}.svg`
-
-// قائمة لغات شكلية فقط — الاختيار بيتخزن ويظهر بالهيدر بس ما بيبدّل لغة الموقع
-// الفعلية (i18n) متل ما طلب المستخدم صراحة
-const UI_LANGUAGES = [
-  { code: 'ar', name: 'العربية', flagSrc: circleFlag('sy') },
-  { code: 'en', name: 'English', flagSrc: circleFlag('gb') },
-]
-
 const MenuIcon = () => (
-  <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
     <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
   </svg>
 )
@@ -98,9 +67,8 @@ const CloseIcon = () => (
 )
 
 const AIExpertIcon = () => (
-  <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <svg viewBox="0 0 32 32" width="21" height="21" fill="none" aria-hidden="true">
     <path d="M26.2 15.2c0 6.1-4.85 10.8-10.82 10.8-1.7 0-3.3-.39-4.7-1.1L5.2 27l1.84-4.6a10.7 10.7 0 0 1-2.48-6.89C4.56 9.45 9.4 4.7 15.38 4.7c5.97 0 10.82 4.56 10.82 10.5Z" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="m16 7.45 2.1 5.3 5.55 2.2-5.55 2.2L16 22.5l-2.1-5.35-5.55-2.2 5.55-2.2L16 7.45Z" fill="#d4bd2d" stroke="#fff8cd" strokeWidth=".7" strokeLinejoin="round" />
   </svg>
 )
 
@@ -129,33 +97,68 @@ const LogoutIcon = () => (
   </svg>
 )
 
-const SiteHeader = ({
-  showSearch = false,
-  searchValue = '',
-  onSearchChange,
-  onSearchSubmit,
-  searchPlaceholder = 'ابحث عن منتج، مورد، مصنع...',
-}) => {
+// فئات صف التصفح بالهيدر — تصنيف خاص بالهيدر (مختلف عن CATEGORIES تبع
+// صفحة Home)، نفس الأسماء المستخدمة بصورة التصميم المرجعية بالضبط
+const HEADER_CATEGORIES = [
+  'المعادن والحديد',
+  'الكيماويات',
+  'مواد البناء',
+  'المعدات الصناعية',
+  'التعبئة والتغليف',
+  'البلاستيك والمطاط',
+  'الأغذية الصناعية',
+]
+
+const ALL_CATEGORIES_LABEL = 'جميع الفئات'
+
+// قوائم فرعية توضيحية لكل فئة رئيسية بالهيدر — نصوص واجهة استرشادية بس (متل
+// باقي محتوى الصفحة التوضيحي كـ TRUST_ITEMS/QUICK_ACTIONS)، مش مرتبطة بتصنيف
+// حقيقي من الباك اند لأنه ما في endpoint فئات فرعية موثّق لهلق.
+const MEGA_MENU_SUBCATEGORIES = {
+  'المعادن والحديد': ['حديد التسليح', 'الألواح المعدنية', 'الأنابيب والمواسير', 'الألمنيوم', 'النحاس والبرونز', 'الفولاذ المقاوم', 'خردة المعادن', 'قطع الغيار المعدنية'],
+  'الكيماويات': ['المواد الخام الكيماوية', 'البوليمرات والراتنجات', 'الأصباغ والدهانات', 'المذيبات الصناعية', 'الأسمدة الزراعية', 'مواد التنظيف الصناعي', 'اللواصق والمواد اللاصقة', 'الغازات الصناعية'],
+  'مواد البناء': ['الإسمنت والخرسانة', 'الطوب والبلوك', 'مواد العزل', 'الرخام والحجر', 'الجبس والمعجون', 'الأسقف المعلقة', 'أدوات السباكة', 'الدهانات والطلاء'],
+  'المعدات الصناعية': ['المضخات الهيدروليكية', 'المحركات الكهربائية', 'أنظمة الضغط الهوائي', 'معدات اللحام', 'الرافعات والونش', 'خطوط الإنتاج', 'أجهزة الاستشعار', 'قطع الغيار الصناعية'],
+  'التعبئة والتغليف': ['صناديق الكرتون', 'الأكياس البلاستيكية', 'أفلام التغليف', 'ملصقات وعبوات', 'مواد التعبئة الواقية', 'آلات التعبئة', 'حاويات وبراميل', 'شرائط التغليف'],
+  'البلاستيك والمطاط': ['حبيبات البلاستيك الخام', 'الألواح والأنابيب البلاستيكية', 'قطع المطاط الصناعي', 'خراطيم مطاطية', 'إطارات وحلقات مطاطية', 'أغشية بلاستيكية', 'مواد العزل المطاطي', 'قوالب الحقن البلاستيكي'],
+  'الأغذية الصناعية': ['المواد الغذائية الخام', 'زيوت ودهون صناعية', 'المضافات الغذائية', 'التوابل والبهارات بالجملة', 'منتجات الألبان بالجملة', 'الحبوب والبقوليات', 'معدات تصنيع الأغذية', 'مواد التعبئة الغذائية'],
+}
+
+const SiteHeader = () => {
   const [menuOpen, setMenuOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const accountRef = useRef(null)
+  const [megaOpen, setMegaOpen] = useState(false)
+  const [megaActive, setMegaActive] = useState(HEADER_CATEGORIES[0])
+  const megaCloseTimer = useRef(null)
+
+  const openMega = () => {
+    if (megaCloseTimer.current) clearTimeout(megaCloseTimer.current)
+    setMegaOpen(true)
+  }
+  const closeMega = () => {
+    megaCloseTimer.current = setTimeout(() => setMegaOpen(false), 120)
+  }
   const user = useSelector(selectUser)
   const dispatch = useDispatch()
   const navigate = useNavigate()
-
-  const [deliverOpen, setDeliverOpen] = useState(false)
-  const [langOpen, setLangOpen] = useState(false)
-  const deliverRef = useRef(null)
-  const langRef = useRef(null)
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
 
   const [language, setLanguage] = useState('ar')
-  const [deliverCountry, setDeliverCountry] = useState('SY')
-  const [deliverCity, setDeliverCity] = useState('')
-  const [deliverZip, setDeliverZip] = useState('')
-  const [deliverPicker, setDeliverPicker] = useState(null)
 
-  const activeCountry = DELIVERY_COUNTRIES.find((c) => c.code === deliverCountry) || DELIVERY_COUNTRIES[0]
-  const activeLanguage = UI_LANGUAGES.find((l) => l.code === language) || UI_LANGUAGES[0]
+  const [categoryOpen, setCategoryOpen] = useState(false)
+  const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES_LABEL)
+  const categoryRef = useRef(null)
+
+  // شريط البحث صار ذاتي الاكتفاء بالكامل (مش عم ياخد props من الصفحة الأم
+  // متل قبل) — بيقرأ query الحالي من الرابط لو موجود (مثلاً واقف بصفحة
+  // النتائج) وبيتزامن معه كل ما يتغيّر الرابط، بنفس منطق Search.jsx القديم
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    setQuery(params.get('q') ?? '')
+  }, [location.search])
 
   useEffect(() => {
     if (!accountOpen) return undefined
@@ -169,19 +172,15 @@ const SiteHeader = ({
   }, [accountOpen])
 
   useEffect(() => {
-    if (!deliverOpen && !langOpen) return undefined
+    if (!categoryOpen) return undefined
     const onClickOutside = (e) => {
-      if (deliverOpen && deliverRef.current && !deliverRef.current.contains(e.target)) {
-        setDeliverOpen(false)
-        setDeliverPicker(null)
-      }
-      if (langOpen && langRef.current && !langRef.current.contains(e.target)) {
-        setLangOpen(false)
+      if (categoryRef.current && !categoryRef.current.contains(e.target)) {
+        setCategoryOpen(false)
       }
     }
     document.addEventListener('mousedown', onClickOutside)
     return () => document.removeEventListener('mousedown', onClickOutside)
-  }, [deliverOpen, langOpen])
+  }, [categoryOpen])
 
   const handleLogout = () => {
     setAccountOpen(false)
@@ -199,311 +198,306 @@ const SiteHeader = ({
     navigate('/login')
   }
 
-  // اختيار صورة للبحث بالصورة — بيحولها لـ data URI وينتقل لصفحة النتائج
-  // ماشياً بالصورة عبر location state، بدون ما تنحفظ بالـ URL (كبيرة كتير)
-  const imageSearchInputRef = useRef(null)
-  const handleImageSearchFile = async (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
-    const dataUri = await fileToDataUri(file)
-    navigate('/search', { state: { imageQuery: { dataUri, mimeType: file.type || 'image/jpeg' } } })
+  const handleSearchSubmit = (e) => {
+    e.preventDefault()
+    const finalQuery = selectedCategory !== ALL_CATEGORIES_LABEL
+      ? `${selectedCategory} ${query}`.trim()
+      : query.trim()
+    setMenuOpen(false)
+    setCategoryOpen(false)
+    navigate(`/search?q=${encodeURIComponent(finalQuery || ' ')}`)
   }
+
+  const goToCategory = (name) => {
+    setMenuOpen(false)
+    navigate(`/search?q=${encodeURIComponent(name)}`)
+  }
+
 
   // نوع الحساب (مشتري/مورّد/مدير المنصة) — جاي من roleLabel المحسوبة بـ authThunk.js
   // من حقل role الحقيقي، مش نص ثابت. null لو الباك اند لسا ما بيرسل نوع الحساب أصلاً.
   const accountRole = user?.roleLabel || null
   const accountAvatar = user?.avatarUrl || user?.avatar_url || user?.avatar || user?.profileImage || buyerAvatar
 
+  const accountMenu = accountOpen && (
+    <div className="site-header__account-menu">
+      <div className="site-header__account-menu-header">
+        <img className="site-header__account-menu-avatar" src={accountAvatar} alt="" />
+        <div className="site-header__account-menu-identity">
+          <strong>{user.name || 'مستخدم'}</strong>
+          {accountRole && <span>{accountRole}</span>}
+        </div>
+      </div>
+      <Link to="/account/settings" className="site-header__account-menu-item" onClick={() => setAccountOpen(false)}>
+        <SettingsIcon />
+        <span>إعدادات الحساب</span>
+      </Link>
+      <a href="#" className="site-header__account-menu-item" onClick={() => setAccountOpen(false)}>
+        <OrdersIcon />
+        <span>طلباتي</span>
+      </a>
+      <Link to="/account/subscription" className="site-header__account-menu-item" onClick={() => setAccountOpen(false)}>
+        <SubscriptionIcon />
+        <span>الاشتراك والاستخدام</span>
+      </Link>
+      <span className="site-header__account-menu-divider" aria-hidden="true" />
+      <button type="button" className="site-header__account-menu-item site-header__account-menu-item--danger" onClick={handleLogout}>
+        <LogoutIcon />
+        <span>تسجيل الخروج</span>
+      </button>
+      <button type="button" className="site-header__account-menu-item site-header__account-menu-item--danger" onClick={handleLogoutAll}>
+        <LogoutIcon />
+        <span>تسجيل الخروج من كل الأجهزة</span>
+      </button>
+    </div>
+  )
+
   return (
-    <header className="site-header" dir="rtl">
-      <div className="site-header__inner">
-        <Link to="/home" className="site-header__logo">
-          <Logo size={26} />
-        </Link>
+    <header className={`site-header${menuOpen ? ' site-header--menu-open' : ''}`} dir="rtl">
+      {/* الصف 1: شريط الأدوات العلوي الداكن */}
+      <div className="site-header__utility">
+        <div className="site-header__utility-inner">
+          <div className="site-header__utility-group">
+            <Link to="/signup" className="site-header__utility-link">بيع على إندست ماب</Link>
+            <span className="site-header__utility-divider" aria-hidden="true" />
+            <a href="#" className="site-header__utility-link">مركز المساعدة</a>
+            <span className="site-header__utility-divider" aria-hidden="true" />
+            <Link to="/orders" className="site-header__utility-link">تتبّع الطلبات</Link>
+          </div>
 
-        <button
-          type="button"
-          className="site-header__burger"
-          aria-label="القائمة"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? <CloseIcon /> : <MenuIcon />}
-        </button>
-
-        {/* Figma node 96:10532 "Search Bar Card" — موجودة فقط بصفحات النتائج (عبر
-            showSearch)، مش بصفحة Home اللي عندها شريط بحث كبير خاص جوا الهيرو */}
-        {showSearch && (
-          <form
-            className="site-header__search"
-            dir="ltr"
-            onSubmit={(e) => { e.preventDefault(); onSearchSubmit?.(e) }}
-          >
-            <button type="submit" className="site-header__search-btn">
-              <SearchIcon />
-              <span dir="auto">بحث</span>
-            </button>
-            <input
-              className="site-header__search-input"
-              value={searchValue}
-              onChange={(e) => onSearchChange?.(e.target.value)}
-              placeholder={searchPlaceholder}
-              dir="rtl"
-            />
-            <input
-              type="file"
-              accept="image/*"
-              ref={imageSearchInputRef}
-              onChange={handleImageSearchFile}
-              style={{ display: 'none' }}
-            />
-            <button
-              type="button"
-              className="site-header__search-camera"
-              aria-label="بحث بالصورة"
-              title="بحث بالصورة"
-              onClick={() => imageSearchInputRef.current?.click()}
-            >
-              <CameraIcon />
-            </button>
-          </form>
-        )}
-
-        <nav className={`site-header__nav${menuOpen ? ' site-header__nav--open' : ''}`}>
-          {/* Figma node 134:7077 "top bar" / Frame 1108 — الترتيب البصري الحقيقي من
-              اليمين لليسار: التوصيل إلى SY، اللغة، القلب، السلة، ثم تسجيل الدخول/إنشاء
-              حساب. بما إنه الـ nav كله dir=rtl، أول عنصر بالـ DOM هون بيطلع أقصى اليمين. */}
-          <div className="site-header__mobile-utility">
-            <div className="site-header__utility-item site-header__utility-item--deliver" ref={deliverRef}>
+          <div className="site-header__utility-group">
+            <div className="site-header__lang-toggle" role="group" aria-label="اللغة">
               <button
                 type="button"
-                className="site-header__deliver-item"
-                aria-expanded={deliverOpen}
-                onClick={() => { setDeliverOpen((o) => !o); setDeliverPicker(null); setLangOpen(false) }}
+                className={language === 'ar' ? 'is-active' : ''}
+                onClick={() => { setLanguage('ar'); showAppLoader() }}
               >
-                <LocationPinIcon />
-                <span className="site-header__deliver-place">{activeCountry.name}</span>
+                AR
               </button>
-
-              {deliverOpen && (
-                <div className="site-header__dropdown site-header__dropdown--deliver" dir="rtl">
-                  <p className="site-header__dropdown-title">مكان التوصيل</p>
-
-                  <label className="site-header__dropdown-field">
-                    <span>الدولة</span>
-                    <div className="site-header__custom-select">
-                      <button
-                        type="button"
-                        className={`site-header__custom-select-trigger ${deliverPicker === 'country' ? 'is-open' : ''}`}
-                        aria-expanded={deliverPicker === 'country'}
-                        onClick={() => setDeliverPicker((picker) => picker === 'country' ? null : 'country')}
-                      >
-                        <span className="site-header__custom-select-value">
-                          <img src={circleFlag(activeCountry.code.toLowerCase())} alt="" />
-                          {activeCountry.name}
-                        </span>
-                        <ChevronDownSmallIcon />
-                      </button>
-                      {deliverPicker === 'country' && (
-                        <div className="site-header__custom-select-menu">
-                          {DELIVERY_COUNTRIES.map((country) => (
-                            <button
-                              type="button"
-                              key={country.code}
-                              className={country.code === deliverCountry ? 'is-selected' : ''}
-                              onClick={() => { setDeliverCountry(country.code); setDeliverCity(''); setDeliverPicker(null) }}
-                            >
-                              <img src={circleFlag(country.code.toLowerCase())} alt="" />
-                              <span>{country.name}</span>
-                              {country.code === deliverCountry && <CheckIcon />}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </label>
-
-                  <label className="site-header__dropdown-field">
-                    <span>المدينة</span>
-                    <div className="site-header__custom-select">
-                      <button
-                        type="button"
-                        className={`site-header__custom-select-trigger ${deliverPicker === 'city' ? 'is-open' : ''}`}
-                        aria-expanded={deliverPicker === 'city'}
-                        onClick={() => setDeliverPicker((picker) => picker === 'city' ? null : 'city')}
-                      >
-                        <span className={`site-header__custom-select-value ${deliverCity ? '' : 'is-placeholder'}`}>
-                          {deliverCity || 'اختر المدينة'}
-                        </span>
-                        <ChevronDownSmallIcon />
-                      </button>
-                      {deliverPicker === 'city' && (
-                        <div className="site-header__custom-select-menu site-header__custom-select-menu--city">
-                          {activeCountry.cities.map((city) => (
-                            <button
-                              type="button"
-                              key={city}
-                              className={city === deliverCity ? 'is-selected' : ''}
-                              onClick={() => { setDeliverCity(city); setDeliverPicker(null) }}
-                            >
-                              <span>{city}</span>
-                              {city === deliverCity && <CheckIcon />}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </label>
-
-                  <label className="site-header__dropdown-field">
-                    <span>الرمز البريدي <em>(اختياري)</em></span>
-                    <input
-                      type="text"
-                      value={deliverZip}
-                      onChange={(e) => setDeliverZip(e.target.value)}
-                      placeholder="مثال: 12345"
-                    />
-                  </label>
-
-                  <button type="button" className="site-header__dropdown-apply" onClick={() => { setDeliverOpen(false); setDeliverPicker(null) }}>
-                    تطبيق
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <span className="site-header__utility-divider site-header__utility-divider--location-language" aria-hidden="true" />
-
-            <div className="site-header__utility-item" ref={langRef}>
+              <span aria-hidden="true">/</span>
               <button
                 type="button"
-                className="site-header__lang-item"
-                aria-expanded={langOpen}
-                onClick={() => { setLangOpen((o) => !o); setDeliverOpen(false) }}
+                className={language === 'en' ? 'is-active' : ''}
+                onClick={() => { setLanguage('en'); showAppLoader() }}
               >
-                <img className="site-header__lang-flag" src={activeLanguage.flagSrc} alt="" />
-                <span dir="auto">{activeLanguage.name}</span>
+                EN
+              </button>
+            </div>
+            <span className="site-header__utility-divider" aria-hidden="true" />
+            {user ? (
+              <div className="site-header__account" ref={accountRef}>
+                <button
+                  type="button"
+                  className="site-header__account-trigger"
+                  aria-expanded={accountOpen}
+                  onClick={() => setAccountOpen((open) => !open)}
+                >
+                  <span>{user.name || 'مستخدم'}</span>
+                  <ChevronDownSmallIcon />
+                </button>
+                {accountMenu}
+              </div>
+            ) : (
+              <>
+                <Link to="/login" className="site-header__utility-link">تسجيل الدخول</Link>
+                <span className="site-header__utility-divider" aria-hidden="true" />
+                <Link to="/signup" className="site-header__utility-link">إنشاء حساب</Link>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* الصف 2: الشريط الرئيسي — شعار + بحث + أيقونات + CTA */}
+      <div className="site-header__main">
+        <div className="site-header__main-inner">
+          <Link to="/home" className="site-header__logo">
+            <Logo size={26} />
+          </Link>
+
+          <button
+            type="button"
+            className="site-header__burger"
+            aria-label="القائمة"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <CloseIcon /> : <MenuIcon />}
+          </button>
+
+          <form className="site-header__search" onSubmit={handleSearchSubmit} dir="rtl">
+            <div className="site-header__search-category" ref={categoryRef}>
+              <button
+                type="button"
+                className={`site-header__search-category-trigger${categoryOpen ? ' is-open' : ''}`}
+                aria-expanded={categoryOpen}
+                onClick={() => setCategoryOpen((open) => !open)}
+              >
+                <span dir="auto">{selectedCategory}</span>
                 <ChevronDownSmallIcon />
               </button>
-
-              {langOpen && (
-                <div className="site-header__dropdown site-header__dropdown--lang" dir="rtl">
-                  {UI_LANGUAGES.map((l) => (
+              {categoryOpen && (
+                <div className="site-header__search-category-menu">
+                  <button
+                    type="button"
+                    className={selectedCategory === ALL_CATEGORIES_LABEL ? 'is-selected' : ''}
+                    onClick={() => { setSelectedCategory(ALL_CATEGORIES_LABEL); setCategoryOpen(false) }}
+                  >
+                    {ALL_CATEGORIES_LABEL}
+                  </button>
+                  {HEADER_CATEGORIES.map((name) => (
                     <button
-                      key={l.code}
                       type="button"
-                      className={`site-header__dropdown-lang-option${l.code === language ? ' site-header__dropdown-lang-option--active' : ''}`}
-                      onClick={() => { setLanguage(l.code); setLangOpen(false); showAppLoader() }}
+                      key={name}
+                      className={selectedCategory === name ? 'is-selected' : ''}
+                      onClick={() => { setSelectedCategory(name); setCategoryOpen(false) }}
                     >
-                      <span className="site-header__dropdown-lang-option-label">
-                        <img className="site-header__dropdown-lang-flag" src={l.flagSrc} alt="" />
-                        <span dir="auto">{l.name}</span>
-                      </span>
-                      {l.code === language && <CheckIcon />}
+                      {name}
                     </button>
                   ))}
                 </div>
               )}
             </div>
 
-            <span className="site-header__utility-divider" aria-hidden="true" />
+            <span className="site-header__search-divider" aria-hidden="true" />
 
-            <button type="button" className="site-header__icon-btn" aria-label="المفضلة" onClick={() => { setMenuOpen(false); showAppLoader(); navigate('/favorites') }}>
-              <HeartIcon />
-            </button>
-            <button type="button" className="site-header__icon-btn" aria-label="السلة" onClick={() => { setMenuOpen(false); showAppLoader(); navigate('/cart') }}>
-              <CartIcon />
-              <span className="site-header__mobile-only-text">السلة</span>
-            </button>
-          </div>
+            <input
+              className="site-header__search-input"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="ابحث عن المنتجات والموردين والمصانع..."
+              dir="rtl"
+            />
 
-          <div className="site-header__mobile-actions">
-            {/* بصفحات فيها شريط بحث بالهيدر (showSearch) بيختفي زر "اسأل خبير AI"
-                لأنه مساحة الهيدر مزحومة أصلاً بالبحث + أيقونات اليوتيليتي */}
-            {!showSearch && (
-              <Link to="/chat" className="site-header__ai-cta site-header__ai-cta--icon" aria-label="خبير الذكاء الاصطناعي" title="خبير الذكاء الاصطناعي" onClick={() => setMenuOpen(false)}>
+            <div className="site-header__search-actions" dir="ltr">
+              <button type="submit" className="site-header__search-btn">
+                <SearchIcon />
+                <span dir="auto">بحث</span>
+              </button>
+              <button type="button" className="site-header__search-camera-btn" aria-label="بحث بالصورة">
+                <CameraIcon />
+              </button>
+            </div>
+          </form>
+
+          <div className="site-header__main-right">
+            <div className="site-header__icons">
+              <button type="button" className="site-header__icon-btn" aria-label="السلة" onClick={() => { showAppLoader(); navigate('/cart') }}>
+                <CartIcon />
+              </button>
+              <button type="button" className="site-header__icon-btn" aria-label="المفضلة" onClick={() => { showAppLoader(); navigate('/favorites') }}>
+                <HeartIcon />
+              </button>
+              <button type="button" className="site-header__icon-btn" aria-label="المحادثات" onClick={() => { showAppLoader(); navigate('/chat') }}>
                 <AIExpertIcon />
-              </Link>
-            )}
-            {user ? (
-              <div className="site-header__account" ref={accountRef}>
+              </button>
+              <button type="button" className="site-header__icon-btn" aria-label="الإشعارات">
+                <BellIcon />
+              </button>
+            </div>
+            <Link to="/signup" className="site-header__sell-btn">
+              <span dir="auto">ابدأ البيع</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* الصف 3: صف الفئات — الميغا مينيو خارج .site-header__categories-inner
+          (يلي عنده overflow-x:auto) حتى ما ينقص/يتقص عمودياً */}
+      <nav className="site-header__categories" onMouseEnter={openMega} onMouseLeave={closeMega}>
+        <div className="site-header__categories-inner">
+          <a href="/search?q=%20" className="site-header__categories-all">
+            <MenuIcon />
+            <span dir="auto">{ALL_CATEGORIES_LABEL}</span>
+          </a>
+
+          {HEADER_CATEGORIES.map((name) => (
+            <button type="button" key={name} className="site-header__categories-link" onClick={() => goToCategory(name)}>
+              <span dir="auto">{name}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className={`site-header__mega-menu${megaOpen ? ' is-open' : ''}`} dir="rtl">
+          <div className="site-header__mega-menu-list">
+            {HEADER_CATEGORIES.map((name) => (
+              <button
+                type="button"
+                key={name}
+                className={`site-header__mega-menu-item${megaActive === name ? ' is-active' : ''}`}
+                onMouseEnter={() => setMegaActive(name)}
+                onClick={() => goToCategory(name)}
+              >
+                <span dir="auto">{name}</span>
+                <ChevronDownSmallIcon />
+              </button>
+            ))}
+          </div>
+          <div className="site-header__mega-menu-panel">
+            <h3 dir="auto">{megaActive}</h3>
+            <div className="site-header__mega-menu-grid">
+              {(MEGA_MENU_SUBCATEGORIES[megaActive] || []).map((sub) => (
                 <button
                   type="button"
-                  className="site-header__account-trigger"
-                  aria-label="حسابي"
-                  aria-expanded={accountOpen}
-                  onClick={() => setAccountOpen((open) => !open)}
+                  key={sub}
+                  className="site-header__mega-menu-sub"
+                  onClick={() => goToCategory(sub)}
                 >
-                  <span className="site-header__account-identity">
-                    <strong>{user.name || 'مستخدم'}</strong>
-                    {accountRole && <span>{accountRole}</span>}
-                  </span>
-                  <img className="site-header__account-avatar" src={accountAvatar} alt="" />
+                  <span dir="auto">{sub}</span>
                 </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </nav>
 
-                {accountOpen && (
-                  <div className="site-header__account-menu">
-                    <div className="site-header__account-menu-header">
-                      <img className="site-header__account-menu-avatar" src={accountAvatar} alt="" />
-                      <div className="site-header__account-menu-identity">
-                        <strong>{user.name || 'مستخدم'}</strong>
-                        {accountRole && <span>{accountRole}</span>}
-                      </div>
-                    </div>
-                    <Link
-                      to="/account/settings"
-                      className="site-header__account-menu-item"
-                      onClick={() => setAccountOpen(false)}
-                    >
-                      <SettingsIcon />
-                      <span>إعدادات الحساب</span>
-                    </Link>
-                    <a href="#" className="site-header__account-menu-item" onClick={() => setAccountOpen(false)}>
-                      <OrdersIcon />
-                      <span>طلباتي</span>
-                    </a>
-                    <Link
-                      to="/account/subscription"
-                      className="site-header__account-menu-item"
-                      onClick={() => setAccountOpen(false)}
-                    >
-                      <SubscriptionIcon />
-                      <span>الاشتراك والاستخدام</span>
-                    </Link>
-                    <span className="site-header__account-menu-divider" aria-hidden="true" />
-                    <button
-                      type="button"
-                      className="site-header__account-menu-item site-header__account-menu-item--danger"
-                      onClick={handleLogout}
-                    >
-                      <LogoutIcon />
-                      <span>تسجيل الخروج</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="site-header__account-menu-item site-header__account-menu-item--danger"
-                      onClick={handleLogoutAll}
-                    >
-                      <LogoutIcon />
-                      <span>تسجيل الخروج من كل الأجهزة</span>
-                    </button>
-                  </div>
-                )}
+      {/* لوحة الموبايل — بتلمّ محتوى الصفوف التلاتة لما الشاشة صغيرة وبيفتحها البرغر */}
+      {menuOpen && (
+        <div className="site-header__mobile-panel" dir="rtl">
+          <div className="site-header__mobile-section">
+            {user ? (
+              <div className="site-header__mobile-account">
+                <img src={accountAvatar} alt="" />
+                <div>
+                  <strong>{user.name || 'مستخدم'}</strong>
+                  {accountRole && <span>{accountRole}</span>}
+                </div>
               </div>
             ) : (
-              <>
-                <Link to="/login" className="site-header__btn-plain" onClick={() => setMenuOpen(false)}>
-                  تسجيل الدخول
-                </Link>
-                <Link to="/signup" className="site-header__btn-primary" onClick={() => setMenuOpen(false)}>
-                  إنشاء حساب
-                </Link>
-              </>
+              <div className="site-header__mobile-auth">
+                <Link to="/login" className="site-header__utility-link" onClick={() => setMenuOpen(false)}>تسجيل الدخول</Link>
+                <Link to="/signup" className="site-header__utility-link" onClick={() => setMenuOpen(false)}>إنشاء حساب</Link>
+              </div>
             )}
           </div>
-        </nav>
-      </div>
+          {user && (
+            <div className="site-header__mobile-section site-header__mobile-section--links">
+              <Link to="/account/settings" className="site-header__account-menu-item" onClick={() => setMenuOpen(false)}>
+                <SettingsIcon /><span>إعدادات الحساب</span>
+              </Link>
+              <Link to="/account/subscription" className="site-header__account-menu-item" onClick={() => setMenuOpen(false)}>
+                <SubscriptionIcon /><span>الاشتراك والاستخدام</span>
+              </Link>
+              <button type="button" className="site-header__account-menu-item site-header__account-menu-item--danger" onClick={handleLogout}>
+                <LogoutIcon /><span>تسجيل الخروج</span>
+              </button>
+            </div>
+          )}
+          <div className="site-header__mobile-section site-header__mobile-section--links">
+            <Link to="/signup" className="site-header__utility-link" onClick={() => setMenuOpen(false)}>بيع على إندست ماب</Link>
+            <a href="#" className="site-header__utility-link" onClick={() => setMenuOpen(false)}>مركز المساعدة</a>
+            <Link to="/orders" className="site-header__utility-link" onClick={() => setMenuOpen(false)}>تتبّع الطلبات</Link>
+          </div>
+          <div className="site-header__mobile-section site-header__mobile-section--links">
+            <a href="/search?q=%20" className="site-header__categories-link" onClick={() => setMenuOpen(false)}>{ALL_CATEGORIES_LABEL}</a>
+            {HEADER_CATEGORIES.map((name) => (
+              <button type="button" key={name} className="site-header__categories-link" onClick={() => goToCategory(name)}>
+                <span dir="auto">{name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </header>
   )
 }

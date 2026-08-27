@@ -1,24 +1,192 @@
-/* Figma node 134:7077 "top bar" — الخلفية var(--teal--1,#f3fafc) مش أبيض */
+/* هيدر معاد بناؤه بالكامل على تصميم مرجعي جديد — 3 صفوف: شريط أدوات علوي
+   داكن (site-header__utility)، شريط رئيسي أبيض فيه البحث (site-header__main)،
+   وصف فئات (site-header__categories). الألوان مأخوذة من design tokens
+   INDUSTMAP الموجودة بـ index.css (أقرب توكن للون الظاهر بالصورة المرجعية). */
+
 .site-header {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--color-teal-1);
 }
 
-.site-header__inner {
-  /* هامش خارجي أقصى 200px من كل طرف بالشاشات العريضة (content-box، فالـ padding
-     60px من كل جهة بيضاف برا الـ max-width، لهيك بننزل 520px = 400 + 120) */
+/* حاوية مشتركة بنفس هامش home__container (max 1320px، هامش خارجي أقصى 200px) */
+.site-header__utility-inner,
+.site-header__main-inner,
+.site-header__categories-inner {
   max-width: max(1320px, calc(100vw - 520px));
   margin: 0 auto;
   padding: 0 60px;
+  box-sizing: border-box;
+}
+
+/* ===== الصف 1 — شريط الأدوات العلوي ===== */
+
+.site-header__utility {
+  background: var(--color-teal-10);
+}
+
+.site-header__utility-inner {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.site-header__utility-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.site-header__utility-link {
+  color: rgba(255, 255, 255, 0.88);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-header__utility-link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.site-header__utility-divider {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.site-header__lang-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.site-header__lang-toggle span {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.site-header__lang-toggle button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.site-header__lang-toggle button.is-active {
+  color: #ffffff;
+}
+
+/* حساب مسجّل الدخول داخل شريط الأدوات العلوي — نسخة مضغوطة من نفس الزناد */
+.site-header__utility-group .site-header__account {
+  position: relative;
+}
+
+.site-header__utility-group .site-header__account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: none;
+  padding: 0;
+  color: #ffffff;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.site-header__utility-group .site-header__account-trigger svg {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.site-header__utility-group .site-header__account-menu {
+  left: auto;
+  right: 0;
+}
+
+/* ===== الصف 2 — الشريط الرئيسي ===== */
+
+.site-header__main {
+  background: #ffffff;
+  border-bottom: 1px solid var(--color-gray-4);
+}
+
+.site-header__main-inner {
   height: 80px;
   display: flex;
   align-items: center;
   gap: 24px;
 }
 
+.site-header__main-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.site-header__sell-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 22px;
+  background: var(--color-yellow);
+  color: #ffffff;
+  border-radius: 13px;
+  font-family: var(--sans);
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.site-header__sell-btn:hover {
+  background: #c7ba3f;
+  transform: translateY(-1px);
+}
+
+.site-header__icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.site-header__icon-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: none;
+  border-radius: var(--radius-md);
+  color: var(--color-teal-9);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.site-header__icon-btn:hover {
+  background: var(--color-teal-1);
+}
+
 .site-header__logo {
+  display: flex;
+  align-items: center;
   text-decoration: none;
   flex-shrink: 0;
 }
@@ -33,35 +201,108 @@
   background: transparent;
   color: var(--color-text-primary);
   cursor: pointer;
-  margin-right: auto;
+  flex-shrink: 0;
 }
 
-/* Figma node 96:10532 "Search Bar Card" — بطاقة بيضاء مرفوعة بظل خفيف، الزر التيل
-   الأول بالـ DOM (بحث+أيقونة) طالع يسار البطاقة، وحقل الإدخال (flex-grow) يمين
-   البطاقة بمحاذاة نص لليمين — نفس ترتيب DOM الخام من Figma بدون dir="rtl" محلي */
-/* تصحيح: البطاقة لازم يكون فيها padding عمودي 8px حوالين الزر (مش الزر لاصق بحواف
-   البطاقة) — هيك بالضبط شكلها بمرجع Figma وبالصورة يلي بعتها: ارتفاع البطاقة =
-   ارتفاع الزر (56) + 8 فوق + 8 تحت = 72px، مش 56px متل ما كانت غلط بالتعديل السابق */
+/* شريط البحث المركزي — بديل شريط البحث الشرطي القديم، ظاهر بكل الصفحات.
+   زر البحث + زر الكاميرا عائمين داخل حدود الـ input (position:absolute)
+   بدل ما يكونوا بلوك ملاصق بارتفاع الشريط كامل. */
 .site-header__search {
+  position: relative;
   flex: 1 1 auto;
-  min-width: 220px;
-  max-width: 488px;
+  min-width: 0;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 5px 14px 5px 5px;
+  align-items: stretch;
+  gap: 0;
+  height: 48px;
   background: #ffffff;
-  border: 1px solid rgba(23, 75, 89, 0.07);
-  border-radius: 14px;
-  box-shadow: 0 5px 14px rgba(15, 75, 89, 0.08);
+  border: 1px solid var(--color-gray-4);
+  border-radius: var(--radius-xl);
   box-sizing: border-box;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .site-header__search:focus-within {
-  border-color: var(--color-teal-6);
-  box-shadow: 0 6px 18px rgba(15, 75, 89, 0.14);
+  border-color: var(--color-teal-8);
+  box-shadow: 0 0 0 3px rgba(23, 75, 89, 0.08);
+}
+
+.site-header__search-category {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.site-header__search-category-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 16px;
+  border: none;
+  border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+  background: var(--color-gray-3);
+  color: var(--color-text-secondary);
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.site-header__search-category-trigger svg {
+  transition: transform 0.15s ease;
+}
+
+.site-header__search-category-trigger.is-open svg {
+  transform: rotate(180deg);
+}
+
+.site-header__search-category-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 200px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid var(--color-gray-4);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+  z-index: 120;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.site-header__search-category-menu button {
+  border: none;
+  background: none;
+  padding: 9px 10px;
+  border-radius: var(--radius-md);
+  text-align: right;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.site-header__search-category-menu button:hover {
+  background: var(--color-teal-1);
+}
+
+.site-header__search-category-menu button.is-selected {
+  color: var(--color-teal-9);
+  font-weight: 700;
+}
+
+.site-header__search-divider {
+  width: 1px;
+  margin: 10px 0;
+  background: var(--color-gray-4);
+  flex-shrink: 0;
 }
 
 .site-header__search-input {
@@ -69,6 +310,7 @@
   min-width: 0;
   border: none;
   outline: none;
+  padding: 0 14px 0 128px;
   font-family: var(--sans);
   font-size: 14px;
   font-weight: 500;
@@ -81,565 +323,228 @@
   color: var(--color-text-muted);
 }
 
+/* عائمة داخل حدود ال input، مو ملاصقة بارتفاع الشريط كامل */
+.site-header__search-actions {
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .site-header__search-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 40px;
-  padding: 0 14px;
+  height: 36px;
+  padding: 0 16px;
   border: none;
-  background: var(--color-teal-8);
+  border-radius: var(--radius-md);
+  background: var(--color-teal-9);
   color: #ffffff;
   cursor: pointer;
-  border-radius: 10px;
   font-family: var(--sans);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: transform 0.18s ease, background 0.18s ease;
+  transition: background 0.18s ease;
 }
 
 .site-header__search-btn:hover {
-  background: var(--color-teal-9);
-  transform: translateY(-1px);
+  background: var(--color-teal-10);
 }
 
-.site-header__search-camera {
+.site-header__search-camera-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
   width: 36px;
   height: 36px;
+  flex-shrink: 0;
   border: 1px solid var(--color-gray-4);
-  border-radius: 10px;
-  background: var(--color-gray-3);
-  color: var(--color-teal-9);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  color: var(--color-text-secondary);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.site-header__search-camera:hover {
+.site-header__search-camera-btn:hover {
   background: var(--color-teal-1);
-  border-color: var(--color-teal-4);
+  border-color: var(--color-teal-8);
 }
 
-.site-header__nav {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-right: auto;
-  flex-shrink: 0;
-}
+/* ===== الصف 3 — صف الفئات ===== */
 
-/* Redesign — بدل النص العادي تحته خط، صارت pill قابلة للضغط بأيقونة موقع، هوفر خفيف،
-   و"SY" شارة صغيرة ملوّنة بدل خط تحتي (شكل أحدث وأوضح كـ CTA) */
-.site-header__deliver-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: none;
-  background: transparent;
-  border-radius: var(--radius-full);
-  padding: 8px 10px;
-  font-family: var(--sans);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.site-header__deliver-item:hover {
-  background: rgba(23, 75, 89, 0.06);
-}
-
-.site-header__deliver-item svg {
-  color: var(--color-teal-9);
-  flex-shrink: 0;
-}
-
-.site-header__deliver-place {
-  color: var(--color-text-primary);
-  font-size: 16px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-/* شريط فاصل رفيع بين عناصر الـ utility بار (توصيل / لغة / قلب / سلة) */
-.site-header__utility-divider {
-  width: 1px;
-  height: 22px;
-  margin-inline: -9px;
-  background: var(--color-gray-4);
-  flex-shrink: 0;
-}
-
-.site-header__utility-divider--location-language { display: none; }
-
-/* غلاف موضعي لكل زر عنده dropdown (توصيل / لغة) — نفس دور .site-header__account
-   بالنسبة لقائمة الحساب */
-.site-header__utility-item {
+.site-header__categories {
   position: relative;
+  background: #ffffff;
+}
+
+.site-header__categories-inner {
+  height: 50px;
   display: flex;
   align-items: center;
+  gap: 28px;
+  overflow-x: auto;
 }
 
-.site-header__utility-item--deliver { margin-left: -8px; }
-
-/* خلفية القائمة صارت تيل فاتح (نفس لون خلفية الموقع العام) بدل الأبيض الجاف، مع
-   أنيميشن فتح ناعم (فيد + انزلاق بسيط للأسفل) بدل ما تطلع فجأة */
-.site-header__dropdown {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  background: var(--color-teal-1);
-  border: 1px solid var(--color-teal-4);
-  border-radius: 14px;
-  box-shadow: 0 12px 28px rgba(16, 56, 68, 0.16);
-  z-index: 120;
-  animation: site-header-dropdown-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  transform-origin: top left;
-}
-
-@keyframes site-header-dropdown-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.site-header__dropdown--deliver {
-  width: 260px;
-  padding: 16px;
+.site-header__categories-all {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  box-sizing: border-box;
-}
-
-.site-header__dropdown-title {
-  margin: 0 0 2px;
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.site-header__dropdown-field {
-  display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--color-text-primary);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.site-header__categories-link {
+  border: none;
+  background: none;
+  padding: 0;
   color: var(--color-text-secondary);
-}
-
-.site-header__dropdown-field em {
-  font-style: normal;
-  font-weight: 500;
-  color: var(--color-text-muted);
-}
-
-.site-header__dropdown-field input {
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--color-gray-4);
-  border-radius: var(--radius-md);
   font-family: var(--sans);
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-text-primary);
-  background: #ffffff;
-  box-sizing: border-box;
-}
-
-.site-header__dropdown-field input:focus {
-  outline: none;
-  border-color: var(--color-teal-9);
-}
-
-.site-header__custom-select {
-  position: relative;
-}
-
-.site-header__custom-select-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 40px;
-  padding: 0 11px;
-  border: 1px solid var(--color-gray-4);
-  border-radius: var(--radius-md);
-  background: #fff;
-  color: var(--color-text-primary);
-  font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 700;
   cursor: pointer;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
-}
-
-.site-header__custom-select-trigger:hover,
-.site-header__custom-select-trigger.is-open {
-  border-color: var(--color-teal-7);
-  background: #fbfefe;
-}
-
-.site-header__custom-select-trigger.is-open {
-  box-shadow: 0 0 0 3px rgba(35, 125, 145, 0.1);
-}
-
-.site-header__custom-select-trigger > svg {
-  width: 16px;
-  flex: 0 0 16px;
-  color: var(--color-teal-9);
-  transition: transform 180ms ease;
-}
-
-.site-header__custom-select-trigger.is-open > svg { transform: rotate(180deg); }
-
-.site-header__custom-select-value {
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 7px;
-  overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
+  flex-shrink: 0;
 }
 
-.site-header__custom-select-value.is-placeholder {
-  color: var(--color-text-muted);
-  font-weight: 500;
+.site-header__categories-link:hover {
+  color: var(--color-teal-9);
 }
 
-.site-header__custom-select-value img,
-.site-header__custom-select-menu img {
-  display: block;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  border-radius: 50%;
-  object-fit: cover;
-}
+/* ===== مِيغا مينيو "جميع الفئات" — بيطلع بالـ hover متل مواقع التجارة
+   العالمية: عمود يمين لائحة الفئات الرئيسية، عمود يسار شبكة فئات فرعية
+   للفئة المفعّلة حالياً، مع أنيميشن fade + انزلاق خفيف للأسفل. ===== */
 
-.site-header__custom-select-menu {
+.site-header__mega-menu {
   position: absolute;
-  z-index: 8;
-  top: calc(100% + 6px);
+  top: 100%;
   right: 0;
   left: 0;
-  max-height: 204px;
-  overflow-y: auto;
-  padding: 5px;
-  border: 1px solid var(--color-teal-4);
-  border-radius: 11px;
-  background: #fff;
-  box-shadow: 0 14px 25px rgba(16, 56, 68, 0.16);
-  animation: site-header-dropdown-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.site-header__custom-select-menu--city { max-height: 172px; }
-
-.site-header__custom-select-menu button {
+  z-index: 150;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 34px;
-  padding: 6px 7px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--color-text-primary);
-  font-family: var(--sans);
-  font-size: 12.5px;
-  font-weight: 650;
-  text-align: right;
-  cursor: pointer;
+  background: #ffffff;
+  border: 1px solid var(--color-gray-4);
+  border-top: none;
+  box-shadow: 0 20px 40px rgba(16, 40, 52, 0.16);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
 }
 
-.site-header__custom-select-menu button span { flex: 1; }
-
-.site-header__custom-select-menu button svg {
-  width: 15px;
-  height: 15px;
-  color: var(--color-teal-9);
+.site-header__mega-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
 }
 
-.site-header__custom-select-menu button:hover,
-.site-header__custom-select-menu button.is-selected {
-  background: #eaf6f7;
-  color: var(--color-teal-10);
-}
-
-.site-header__dropdown-apply {
-  height: 42px;
-  margin-top: 4px;
-  border: none;
-  border-radius: var(--radius-md);
-  background: var(--color-teal-9);
-  color: #ffffff;
-  font-family: var(--sans);
-  font-size: 14.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.site-header__dropdown-apply:hover {
-  background: var(--color-teal-10);
-}
-
-.site-header__dropdown--lang {
-  min-width: 160px;
-  padding: 8px;
+.site-header__mega-menu-list {
+  flex: 0 0 240px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  padding: 10px;
+  border-left: 1px solid var(--color-gray-4);
+  background: var(--color-teal-1);
+  max-height: 420px;
+  overflow-y: auto;
 }
 
-.site-header__dropdown-lang-option {
+.site-header__mega-menu-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   border: none;
-  background: none;
-  border-radius: 10px;
-  padding: 10px;
+  background: transparent;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
   font-family: var(--sans);
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--color-text-primary);
   cursor: pointer;
   text-align: right;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.site-header__dropdown-lang-option-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.site-header__dropdown-lang-flag {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
+.site-header__mega-menu-item svg {
   flex-shrink: 0;
-  object-fit: cover;
-  display: block;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+  transform: rotate(90deg);
+  opacity: 0.5;
 }
 
-.site-header__dropdown-lang-option:hover {
-  background: rgba(23, 75, 89, 0.08);
-}
-
-.site-header__dropdown-lang-option--active {
+.site-header__mega-menu-item:hover,
+.site-header__mega-menu-item.is-active {
+  background: #ffffff;
   color: var(--color-teal-9);
+  box-shadow: 0 2px 8px rgba(16, 40, 52, 0.08);
 }
 
-.site-header__dropdown-lang-option--active svg {
-  color: var(--color-teal-9);
+.site-header__mega-menu-item.is-active svg {
+  opacity: 1;
 }
 
-/* Figma node 134:7088 "language selector" — أعيد تصميمها كـ pill مودرن: أيقونة كرة
-   أرضية، "العربية"، شيفرون بالنهاية، مع هوفر خفيف بدل الشكل النصي القديم المسطّح */
-.site-header__lang-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border: none;
-  background: transparent;
-  border-radius: var(--radius-full);
-  padding: 8px 10px;
+.site-header__mega-menu-panel {
+  flex: 1;
+  min-width: 0;
+  padding: 24px 28px;
+}
+
+.site-header__mega-menu-panel h3 {
+  margin: 0 0 16px;
   font-family: var(--sans);
   font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  cursor: pointer;
-}
-
-.site-header__lang-item:hover {
-  background: rgba(23, 75, 89, 0.06);
-}
-
-.site-header__lang-item svg {
-  color: var(--color-text-secondary);
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-
-/* علم دائري صغير بدل أيقونة الكرة الأرضية العامة — بيعكس اللغة المختارة فعلياً */
-.site-header__lang-flag {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  object-fit: cover;
-  display: block;
-}
-
-/* Figma nodes 134:7085 "mdi-light:cart" و 134:7087 "Heart" */
-.site-header__icon-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: none;
-  background: transparent;
-  color: var(--color-text-primary);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-/* Figma node 134:7082 "تسجيل الدخول" — نص عادي بلا خلفية ولا حدود */
-.site-header__btn-plain {
-  text-decoration: none;
-  color: var(--color-text-primary);
-  font-weight: 700;
-  font-size: 18px;
-  padding: 10px 16px;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* الغلاف حوالين عناصر التوصيل/اللغة/السلة وحوالين أزرار الحساب — بالديسكتوب "يختفي"
-   (display: contents) فبتضل عناصره جوّا نفس صف الـ nav الأفقي متل ما كانت قبل، بدون أي
-   تغيير على شكل الديسكتوب. بالموبايل بيتحول لبطاقة/عمود منسّق (تحت بالميديا كويري). */
-.site-header__mobile-utility,
-.site-header__mobile-actions {
-  display: contents;
-}
-
-.site-header__mobile-only-text {
-  display: none;
-}
-
-/* Figma node 134:7081 "إنشاء حساب" — bg teal-9، نص أبيض 18px، radius-xl(12px) لا full،
-   ارتفاع 48px */
-.site-header__btn-primary {
-  text-decoration: none;
-  background: var(--color-teal-9);
-  color: white;
-  font-weight: 700;
-  font-size: 18px;
-  height: 48px;
-  padding: 0 20px;
-  border-radius: var(--radius-xl);
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-}
-
-.site-header__ai-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 42px;
-  padding: 0 15px;
-  border: 1px solid rgba(23, 91, 108, 0.24);
-  border-radius: 12px;
-  background: #e7f4f6;
-  color: var(--color-teal-9);
-  font-family: var(--sans);
-  font-size: 14px;
   font-weight: 800;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+  color: var(--color-text-primary);
 }
 
-.site-header__ai-cta:hover {
-  transform: translateY(-1px);
-  background: #d8eef1;
-  box-shadow: 0 6px 13px rgba(23, 91, 108, 0.12);
+.site-header__mega-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 20px;
 }
 
-.site-header__ai-cta--icon {
-  width: 42px;
-  padding: 0;
-  border-radius: 50%;
-}
-
-.site-header__ai-cta--icon svg {
-  width: 29px;
-  height: 29px;
-}
-
-.site-header__account {
-  position: relative;
-  display: flex;
-  align-items: center;
-  margin-inline-start: 10px;
-}
-
-.site-header__account-trigger {
+.site-header__mega-menu-sub {
+  display: block;
   border: none;
   background: none;
-  padding: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  padding: 8px 4px;
   text-align: right;
   font-family: var(--sans);
-}
-
-.site-header__account-identity {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
-  line-height: 1.25;
-}
-
-.site-header__account-identity strong {
-  max-width: 132px;
-  overflow: hidden;
-  color: var(--color-text-primary);
-  font-size: 14px;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.site-header__account-identity span {
-  max-width: 132px;
-  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 600;
-  text-overflow: ellipsis;
+  cursor: pointer;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: var(--radius-md);
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.site-header__account-avatar {
-  display: block;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  border: 1px solid rgba(20, 72, 88, 0.12);
-  border-radius: 12px;
-  object-fit: cover;
-  background: #dce9ed;
-  box-shadow: 0 2px 5px rgba(20, 72, 88, 0.1);
+.site-header__mega-menu-sub:hover {
+  color: var(--color-teal-9);
+  background: var(--color-teal-1);
 }
+
+/* ===== قائمة حساب المستخدم — نفس المحتوى بالصف 1 وبلوحة الموبايل ===== */
 
 .site-header__account-menu {
   position: absolute;
@@ -737,130 +642,141 @@
   margin: 6px 2px;
 }
 
-/* Home/Search بيبدّلوا padding الحاوية لـ 40px من 1200px وطالع، لازم الهيدر يمشي معهن
-   بنفس نقطة الكسر وإلا محتوى الهيدر (الأزرار/الأيقونات) بيطلع أوسع من باقي محتوى
-   الصفحة تحته وما بيتراصوا على نفس الخط */
+/* ===== لوحة الموبايل ===== */
+
+.site-header__mobile-panel {
+  display: none;
+}
+
+.site-header__mobile-section {
+  padding: 14px 20px;
+  border-top: 1px solid var(--color-gray-4);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.site-header__mobile-section--links {
+  gap: 4px;
+}
+
+.site-header__mobile-section .site-header__categories-link {
+  padding: 8px 4px;
+  text-align: right;
+}
+
+.site-header__mobile-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.site-header__mobile-account img {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #dce9ed;
+}
+
+.site-header__mobile-account strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--color-text-primary);
+}
+
+.site-header__mobile-account span {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.site-header__mobile-auth {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* روابط site-header__utility-link ملوّنة أبيض لخلفية شريط الأدوات الداكن —
+   جوا لوحة الموبايل (خلفية بيضاء) لازم تنعكس الألوان وإلا بتضل غير مرئية */
+.site-header__mobile-panel .site-header__utility-link {
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.site-header__mobile-panel .site-header__utility-link:hover {
+  color: var(--color-teal-9);
+}
+
+/* ===== استجابة الشاشات الصغيرة ===== */
+
 @media (max-width: 1200px) {
-  .site-header__inner {
+  .site-header__utility-inner,
+  .site-header__main-inner,
+  .site-header__categories-inner {
     padding: 0 40px;
   }
 }
 
-/* نقطة الكسر هون 720px مقصودة (مو 900) لتطابق بالضبط نفس نقطة الكسر يلي home__container
-   بيرجع فيها لـ padding:20px، حتى لو خلّينا تفعيل البرغر/قائمة الموبايل عند 900px */
-@media (max-width: 720px) {
-  .site-header__inner {
-    padding: 0 20px;
+@media (max-width: 900px) {
+  .site-header__utility-group:first-child .site-header__utility-link:nth-child(1),
+  .site-header__utility-group:first-child .site-header__utility-divider {
+    display: none;
+  }
+
+  .site-header__categories-inner {
+    gap: 18px;
   }
 }
 
-@media (max-width: 900px) {
-  .site-header__utility-item--deliver { margin-left: 0; }
+@media (max-width: 720px) {
+  .site-header__utility-inner,
+  .site-header__main-inner,
+  .site-header__categories-inner {
+    padding: 0 20px;
+  }
 
-  .site-header__account { margin-inline-start: 0; }
+  .site-header__utility {
+    display: none;
+  }
 
-  .site-header__inner {
+  .site-header__categories {
+    display: none;
+  }
+
+  .site-header__main-inner {
+    height: auto;
+    min-height: 64px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    flex-wrap: wrap;
     gap: 12px;
+  }
+
+  .site-header__main-right .site-header__sell-btn,
+  .site-header__icons {
+    display: none;
+  }
+
+  /* البحث بيوقع بسطر مستقل بعرض كامل تحت الشعار/البرغر — نفس أسلوب الهيدر
+     القديم بعرض الموبايل، بدل ما يتزنّق ويختفي جوا flex:1 محدود */
+  .site-header__search {
+    order: 10;
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .site-header__search-category-trigger span {
+    display: none;
   }
 
   .site-header__burger {
     display: flex;
   }
 
-  /* بعرض الموبايل ما في محل كافي للوغو+برغر+بحث بصف واحد، فبتنزل تحت الصف
-     الأول كسطر مستقل بعرض كامل بدل ما تتزنّق جنب البرغر */
-  .site-header__search {
-    order: 10;
-    flex-basis: 100%;
-    max-width: none;
-    margin-top: 4px;
-  }
-
-  .site-header__inner {
-    flex-wrap: wrap;
-    height: auto;
-    min-height: 80px;
-    padding-top: 14px;
-    padding-bottom: 14px;
-  }
-
-  .site-header__nav {
-    display: none;
-    position: absolute;
-    top: 80px;
-    right: 0;
-    left: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    margin-right: 0;
-    padding: 18px 20px 24px;
-    background: var(--color-surface-base);
-    border-bottom: 1px solid var(--color-gray-4);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
-  }
-
-  .site-header__nav--open {
-    display: flex;
-  }
-
-  /* الفواصل الرفيعة مصممة لصف أفقي متلاصق بعرض الديسكتوب فقط — بالبطاقة الملفوفة
-     بالموبايل بتتحول لخطوط تايهة بلا معنى، فبنخفيها */
-  .site-header__utility-divider {
-    display: none;
-  }
-
-  /* بطاقة أفقية واحدة (توصيل / لغة / قلب / سلة) بدل صف مفروش بعرض الديسكتوب */
-  .site-header__mobile-utility {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    background: #f7f9fa;
-    border-radius: 14px;
-    padding: 12px 14px;
-    margin-bottom: 6px;
-    gap: 8px;
-  }
-
-  .site-header__deliver-item,
-  .site-header__lang-item {
-    font-size: 14px;
-  }
-
-  .site-header__mobile-only-text {
-    display: inline;
-    font-size: 13px;
-  }
-
-  /* عمود أزرار الحساب — متباعد ومرتّب بدل قائمة ملتصقة */
-  .site-header__mobile-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding-top: 6px;
-  }
-
-  .site-header__btn-plain,
-  .site-header__btn-primary,
-  .site-header__ai-cta {
-    width: 100%;
-    justify-content: center;
-    padding: 13px 16px;
-    box-sizing: border-box;
-  }
-
-  .site-header__btn-plain {
-    border: 1.5px solid var(--color-gray-4);
-    border-radius: var(--radius-full);
-  }
-
-  .site-header__ai-cta { height: 48px; }
-  .site-header__ai-cta--icon { width: 48px; padding: 0; align-self: center; }
-}
-
-@media (max-width: 480px) {
-  .site-header__inner {
-    padding: 0 14px;
+  .site-header__mobile-panel {
+    display: block;
+    background: #ffffff;
+    border-top: 1px solid var(--color-gray-4);
   }
 }

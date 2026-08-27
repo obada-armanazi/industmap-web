@@ -4,7 +4,7 @@
 .contact-rail {
   position: fixed;
   left: 10px;
-  top: 50%;
+  bottom: 7%;
   transform: translateY(-50%);
   z-index: 900;
 }
@@ -16,7 +16,7 @@
   /* حاوية الشريط: نصف قطر ~8-12px موافق لـ alimod-fixed-icon [~approx,
      docs/alibaba-design-system.md §5]، وظل أخف (subtle drop shadow) بدل الظل
      الثقيل السابق */
-  border-radius: 12px;
+  border-radius: 0 12px 12px 0;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
   overflow: hidden;
 }

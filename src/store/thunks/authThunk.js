@@ -2,23 +2,20 @@ import { createAsyncThunk } from '@reduxjs/toolkit'
 import instance from '../../services/interceptors'
 import { setUser, setToken, setRefreshToken, setAuthLoading, setAuthError, logout } from '../slices/authSlice'
 
-// ⚠️ افتراض واحد غير مؤكد 100%: توثيق الـ Swagger ما بيحدد صراحة إذا رقم الهاتف المطلوب
-// بصيغة دولية كاملة أو محلية بس. الأمثلة بالتوثيق (0501234567 / 01000000001) ما فيها
-// رمز دولة، بس المنصة بتدعم كذا دولة فمن المنطقي إنه لازم رمز الدولة حتى ما تصير تعارضات.
-// حالياً منبعته كأرقام فقط بدون + (مثال: 971509876543). إذا أول تسجيل دخول حقيقي رجع
-// 422 بخصوص الـ phone، جرّب مرة عبر "Try it out" بصفحة Swagger وشوف الصيغة المقبولة بالظبط،
-// وعدّل بس دالة toApiPhone تحت — باقي الكود ما بيلزمه أي تغيير.
+// دالة تنسيق رقم الهاتف لصيغة دولية (رمز الدولة + الرقم بدون +) — لسا مستخدمة بس
+// لحقل "phone" (بيانات تواصل إضافية) برد التسجيل (POST /v1/auth/register) وبصفحة
+// إعدادات الحساب (AccountSettings.jsx). ما عاد تُستخدم لتحديد هوية المستخدم بأي طلب —
+// الهوية (تسجيل الدخول، التحقق، استعادة كلمة المرور) صارت بالكامل عبر البريد الإلكتروني
+// حسب توثيق الـ Swagger الجديد.
 export const toApiPhone = (phone, country) => {
   const digits = String(phone || '').replace(/\D/g, '')
   const dialDigits = String(country?.dial || '').replace(/\D/g, '')
   return `${dialDigits}${digits}`
 }
 
-// ⚠️ نوع الحساب (BUYER / SUPPLIER / ADMIN): توثيق الـ Swagger الحالي لـ AccountResource
-// (اللي بترجعه /v1/auth/me و/verify و/login) ما فيه حقل "role" إطلاقاً — بس role_id
-// موجود بجدول account بقاعدة البيانات (مش مُعرَّض عبر الـ API لسا). يعني حالياً الباك اند
-// ما بيرسل نوع الحساب للفرونت أصلاً. الماب تحت جاهزة تشتغل أول ما الباك اند يضيف حقل
-// "role" (أو اسم شبيه) لرد /v1/auth/me — اطلب من مطوّر الباك اند يضيفه صراحة بالـ Resource.
+// نوع الحساب (BUYER / SUPPLIER / ADMIN): توثيق الـ Swagger الحالي لـ GET /v1/auth/me
+// بيأكد وجود حقل "role" برد المستخدم (مثال بالتوثيق: "role": "buyer") — الماب تحت
+// جاهزة تشتغل عليه مباشرة.
 const ROLE_LABELS_AR = {
   BUYER: 'مشتري',
   SUPPLIER: 'مورّد',
@@ -36,7 +33,6 @@ export const normalizeAccount = (apiUser) => {
     ...apiUser,
     name: apiUser.user_name || apiUser.name,
     avatarUrl: apiUser.profile_image || apiUser.avatarUrl,
-    // null لحد ما الباك اند يضيف الحقل — SiteHeader.jsx بيخفي السطر إذا كانت null
     roleLabel: roleLabelFor(apiUser.role),
   }
 }
@@ -51,17 +47,18 @@ export const extractApiError = (error, fallback = 'حدث خطأ غير متوق
   return firstFieldError || data.message || fallback
 }
 
-// 1) تسجيل الدخول: phone + password → بيرسل OTP عبر واتساب (ما في توكن هون لسا)
+// 1) تسجيل الدخول: email + password → بيتحقق من البيانات ويرسل رمز OTP إلى
+// البريد الإلكتروني لإتمام تسجيل الدخول (ما في توكن هون لسا)
 export const requestLoginOtpThunk = createAsyncThunk(
   'auth/requestLoginOtp',
-  async ({ phone, password }, { dispatch, rejectWithValue }) => {
+  async ({ email, password }, { dispatch, rejectWithValue }) => {
     dispatch(setAuthLoading(true))
     dispatch(setAuthError(null))
     try {
-      const { data } = await instance.post('/v1/auth/login', { phone, password }, { withCredentials: true })
+      const { data } = await instance.post('/v1/auth/login', { email, password }, { withCredentials: true })
       return data?.data
     } catch (error) {
-      const message = extractApiError(error, 'رقم الهاتف أو كلمة المرور غير صحيحة')
+      const message = extractApiError(error, 'البريد الإلكتروني أو كلمة المرور غير صحيحة')
       dispatch(setAuthError(message))
       return rejectWithValue(message)
     } finally {
@@ -70,16 +67,19 @@ export const requestLoginOtpThunk = createAsyncThunk(
   }
 )
 
-// 2) إنشاء حساب: يبعت OTP للتحقق من الرقم قبل ما ينشئ الحساب فعلياً
+// 2) إنشاء حساب: يستقبل بيانات التسجيل (الاسم، الهاتف، البريد الإلكتروني، كلمة المرور)
+// ويبعت OTP للبريد الإلكتروني للتحقق من ملكيته قبل ما ينشئ الحساب فعلياً.
+// ⚠️ الـ API الجديد ما بيستقبل password_confirmation إطلاقاً — التحقق من تطابق
+// كلمتي المرور صار محلياً بس (بالواجهة)، قبل ما نرسل الطلب.
 export const requestRegisterOtpThunk = createAsyncThunk(
   'auth/requestRegisterOtp',
-  async ({ userName, phone, password, passwordConfirmation, agreeToTerms }, { dispatch, rejectWithValue }) => {
+  async ({ userName, phone, email, password, agreeToTerms }, { dispatch, rejectWithValue }) => {
     dispatch(setAuthLoading(true))
     dispatch(setAuthError(null))
     try {
       const { data } = await instance.post(
         '/v1/auth/register',
-        { user_name: userName, phone, password, password_confirmation: passwordConfirmation, agree_to_terms: agreeToTerms },
+        { user_name: userName, phone, email, password, agree_to_terms: agreeToTerms },
         { withCredentials: true }
       )
       return data?.data
@@ -93,15 +93,16 @@ export const requestRegisterOtpThunk = createAsyncThunk(
   }
 )
 
-// 3) التحقق من رمز الـ OTP (تسجيل دخول أو تسجيل حساب جديد) — هون فعلياً بيرجع
-// access_token/refresh_token/user وبنخزنهن بالـ store + localStorage
+// 3) التحقق من رمز الـ OTP المُرسل عبر البريد الإلكتروني (تسجيل دخول أو تسجيل حساب
+// جديد حسب purpose) — هون فعلياً بيرجع access_token/refresh_token/user وبنخزنهن
+// بالـ store + localStorage.
 export const verifyOtpThunk = createAsyncThunk(
   'auth/verifyOtp',
-  async ({ phone, otp, purpose }, { dispatch, rejectWithValue }) => {
+  async ({ email, otp, purpose }, { dispatch, rejectWithValue }) => {
     dispatch(setAuthLoading(true))
     dispatch(setAuthError(null))
     try {
-      const { data } = await instance.post('/v1/auth/verify', { phone, otp, purpose }, { withCredentials: true })
+      const { data } = await instance.post('/v1/auth/verify', { email, otp, purpose }, { withCredentials: true })
       const payload = data?.data
       if (payload?.access_token) dispatch(setToken(payload.access_token))
       if (payload?.refresh_token) dispatch(setRefreshToken(payload.refresh_token))
@@ -117,19 +118,20 @@ export const verifyOtpThunk = createAsyncThunk(
   }
 )
 
-// 4) نسيت كلمة المرور: يبعت OTP عبر واتساب لرقم مسجّل مسبقاً
+// 4) نسيت كلمة المرور: يبعت OTP عبر البريد الإلكتروني لبريد مسجّل مسبقاً
+// (الـ API بيرجع 404 لو البريد الإلكتروني مش مسجّل).
 export const forgotPasswordThunk = createAsyncThunk(
   'auth/forgotPassword',
-  async ({ phone }, { dispatch, rejectWithValue }) => {
+  async ({ email }, { dispatch, rejectWithValue }) => {
     dispatch(setAuthLoading(true))
     dispatch(setAuthError(null))
     try {
-      const { data } = await instance.post('/v1/auth/password/forgot', { phone }, { withCredentials: true })
+      const { data } = await instance.post('/v1/auth/password/forgot', { email }, { withCredentials: true })
       // ⚠️ رد 200 لهاد الـ endpoint بالذات موثّق بدون الـ envelope المعتاد (success/data) —
       // مباشرة { message, expires_in } — فبنجرب الشكلين.
       return data?.data ?? data
     } catch (error) {
-      const message = extractApiError(error, 'هذا الرقم غير مسجّل لدينا')
+      const message = extractApiError(error, 'هذا البريد الإلكتروني غير مسجّل لدينا')
       dispatch(setAuthError(message))
       return rejectWithValue(message)
     } finally {
@@ -138,14 +140,16 @@ export const forgotPasswordThunk = createAsyncThunk(
   }
 )
 
-// 5) إعادة تعيين كلمة المرور: phone + otp + password جديدة بطلب واحد (بدون verify منفصل)
+// 5) إعادة تعيين كلمة المرور: email + otp + كلمة مرور جديدة بطلب واحد (بدون verify
+// منفصل، وبدون password_confirmation — API الجديد ما بيستقبلها). بعد النجاح لازم
+// المستخدم يسجّل دخول من جديد (ما في tokens برد هاد الـ endpoint).
 export const resetPasswordThunk = createAsyncThunk(
   'auth/resetPassword',
-  async ({ phone, otp, password }, { dispatch, rejectWithValue }) => {
+  async ({ email, otp, password }, { dispatch, rejectWithValue }) => {
     dispatch(setAuthLoading(true))
     dispatch(setAuthError(null))
     try {
-      const { data } = await instance.post('/v1/auth/password/reset', { phone, otp, password }, { withCredentials: true })
+      const { data } = await instance.post('/v1/auth/password/reset', { email, otp, password }, { withCredentials: true })
       return data?.data
     } catch (error) {
       const message = extractApiError(error, 'تعذّر تغيير كلمة المرور — تأكد من رمز التحقق')
@@ -165,10 +169,9 @@ export const fetchCurrentUserThunk = createAsyncThunk(
   async (_, { dispatch, rejectWithValue }) => {
     try {
       const { data } = await instance.get('/v1/auth/me', { withCredentials: true })
-      // ⚠️ توثيق الـ Swagger لهاد الـ endpoint بالذات موثّق كشكل مسطّح { user: {...} }،
-      // بس بالتجربة الحقيقية (تأكدنا منها عبر تنفيذات n8n حقيقية) الرد فعلياً ملفوف
-      // بنفس الـ envelope القياسي: { success, message, data: { user: {...} } }.
-      // فبنجرب الشكلين حتى نغطي الحالتين.
+      // توثيق الـ Swagger لهاد الـ endpoint بالذات موثّق كشكل مسطّح { user: {...} }،
+      // بس بالتجربة الحقيقية الرد غالباً ملفوف بنفس الـ envelope القياسي:
+      // { success, message, data: { user: {...} } }. فبنجرب الشكلين حتى نغطي الحالتين.
       const apiUser = data?.data?.user ?? data?.user
       if (apiUser) dispatch(setUser(normalizeAccount(apiUser)))
       return apiUser

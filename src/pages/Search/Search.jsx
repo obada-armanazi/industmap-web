@@ -624,14 +624,6 @@ const Search = () => {
   const [isLoading, setIsLoading] = useState(true)
   const isError = searchParams.get('state') === 'error'
 
-  // Figma node 96:10532 "Search Bar Card" — شريط بحث بالهيدر يعكس نفس استعلام
-  // الصفحة الحالي، وبيسمح بالبحث من جديد بدون رجوع للـ Home
-  const [headerSearchValue, setHeaderSearchValue] = useState(query)
-  useEffect(() => setHeaderSearchValue(query), [query])
-  const handleHeaderSearch = () => {
-    navigate(`/search?q=${encodeURIComponent(headerSearchValue.trim() || ' ')}`)
-  }
-
   const handleTabChange = (nextTab) => {
     setActiveTab(nextTab)
     setActiveFilters([])
@@ -698,12 +690,7 @@ const Search = () => {
 
   return (
     <div className="search-page">
-      <SiteHeader
-        showSearch
-        searchValue={headerSearchValue}
-        onSearchChange={setHeaderSearchValue}
-        onSearchSubmit={handleHeaderSearch}
-      />
+      <SiteHeader />
       {imageQuery
         ? (
           <ImageSearchResults

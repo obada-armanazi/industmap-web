@@ -25,110 +25,164 @@
   gap: 80px;
 }
 
-/* كان ناقص فراغ بين نهاية الـ Hero وبداية بطاقات الثقة (كانوا ملتصقين ببعض تماماً).
-   Figma: هيرو ينتهي 788، البطاقات تبلش 856 يعني فرق 68px */
+/* الهيرو عنده padding سفلي كافي جوا home-hero__content (90px)، فهون فراغ
+   أصغر بس يفصل بصرياً عن بطاقات الثقة بدون ما يتراكم فراغ كتير */
 .home__container--top {
-  padding-top: 68px;
+  padding-top: 32px;
 }
 
 .home__container--bottom {
   padding-bottom: 96px;
 }
 
-/* ===== Hero — Figma node 134:6861 ===== */
+/* ===== Hero — صورة مصنع full-bleed (new-hero.jpg) بتمتد لحافة الشاشة
+   اليمنى وفيها تدرّج أبيض مدمج بجهتها اليسرى، عمود نص+CTA+إحصائيات جهة
+   اليسار عائم فوقها، وبطاقتي "إثبات" عائمتين فوق الصورة. البحث صار بالهيدر
+   فمابعاد هون شريط بحث خاص بالهيرو. ===== */
 
-/* Figma: Hero Section ارتفاعها ثابت 640px بالضبط (134:6861)، والمحتوى يتمركز
-   عمودياً جواها بـ justify-content:center — مو padding عمودي مضاف */
 .home-hero {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-  min-height: 720px;
-  padding: 40px 80px;
-  box-sizing: border-box;
-  background-size: cover;
-  background-position: center;
-  text-align: center;
   overflow: hidden;
+  min-height: 660px;
+  display: flex;
+  align-items: center;
+  background: #f7f8f7;
 }
 
-/* لمسة حركة خفيفة بخلفية الهيرو — توهّج ذهبي ناعم يتحرك ويكبر/يصغر ببطء، بدون
-   ما يأثر على وضوح النص لأنه خلف المحتوى (z-index:0) وبشفافية قليلة جداً */
-.home-hero::before {
-  content: '';
+.home-hero__bg {
   position: absolute;
-  top: -20%;
-  right: -10%;
-  width: 480px;
-  height: 480px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(214, 199, 72, 0.25) 0%, rgba(214, 199, 72, 0) 70%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% center;
   z-index: 0;
-  animation: home-hero-glow 10s ease-in-out infinite alternate;
-  pointer-events: none;
 }
 
-.home-hero::after {
-  content: '';
-  position: absolute;
-  bottom: -25%;
-  left: -10%;
-  width: 420px;
-  height: 420px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(63, 125, 141, 0.35) 0%, rgba(63, 125, 141, 0) 70%);
-  z-index: 0;
-  animation: home-hero-glow 12s ease-in-out infinite alternate-reverse;
-  pointer-events: none;
-}
-
-.home-hero > * {
+.home-hero__content {
   position: relative;
   z-index: 1;
+  width: 100%;
+  max-width: max(1320px, calc(100vw - 520px));
+  margin: 0 auto;
+  padding: 90px 60px;
+  box-sizing: border-box;
 }
 
-@keyframes home-hero-glow {
-  from {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.7;
-  }
-  to {
-    transform: translate(-30px, 30px) scale(1.15);
-    opacity: 1;
-  }
+.home-hero__text-col {
+  display: flex;
+  direction: rtl;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  max-width: 600px;
 }
 
-.home-hero__text {
+.home-hero__overline {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.home-hero__badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--color-gold-1);
+  border: 1px solid rgba(151, 117, 71, 0.18);
+  border-radius: var(--radius-full);
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.home-hero__badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-green-9);
+  flex-shrink: 0;
+}
+
+.home-hero__text-col h1 {
+  margin: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  max-width: 900px;
+  font-size: 56px;
+  line-height: 1.15;
+  font-weight: 800;
 }
 
-.home-hero__text h1 {
-  margin: 0;
-  font-size: 44px;
-  line-height: 1.5;
-  font-weight: 700;
-  color: #ffffff;
+.home-hero__title-dark {
+  color: var(--color-text-primary);
 }
 
-.home-hero__text p {
+.home-hero__title-gold {
+  color: var(--color-yellow);
+}
+
+.home-hero__desc {
   margin: 0;
-  font-size: 20px;
-  line-height: 1.5;
+  font-size: 17px;
+  line-height: 1.7;
   font-weight: 500;
-  color: var(--color-teal-1);
+  color: var(--color-text-secondary);
 }
 
-.home-hero__ctas {
+/* صندوق "اطلب عرض سعر" — صار input حقيقي جنب الزر (مش نص ثابت)، بشكل شريط
+   بحث: زر داكن كامل الارتفاع مطابق لزاوية الصندوق + حقل نص بلاسهولدر */
+.home-hero__rfq {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 56px;
+  background: #ffffff;
+  border: 1px solid var(--color-gray-4);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 4px 12px rgba(16, 56, 68, 0.05);
+  box-sizing: border-box;
+}
+
+/* عائم داخل حدود ال input، مو ملاصق بارتفاع الشريط كامل — نفس أسلوب زر
+   البحث بالهيدر */
+.home-hero__rfq .home-hero__btn--dark {
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  transform: translateY(-50%);
+  height: 44px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.home-hero__rfq-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 0 20px 0 190px;
+  font-family: var(--sans);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  background: transparent;
+  text-align: right;
+}
+
+.home-hero__rfq-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.home-hero__cta-row {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .home-hero__btn {
@@ -136,135 +190,171 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 56px;
+  height: 52px;
   padding: 0 24px;
-  border-radius: var(--radius-xl);
+  border: none;
+  border-radius: var(--radius-full);
   font-family: var(--sans);
-  font-size: 18px;
+  font-size: 15.5px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
   box-sizing: border-box;
 }
 
-.home-hero__btn--outline {
-  border: 1px solid #ffffff;
+.home-hero__btn--dark {
+  background: var(--color-teal-9);
   color: #ffffff;
-  background: transparent;
 }
 
-.home-hero__btn--outline:hover {
-  background: rgba(255, 255, 255, 0.1);
+.home-hero__btn--dark:hover {
+  background: var(--color-teal-10);
 }
 
 .home-hero__btn--gold {
-  border: none;
   background: var(--color-yellow);
   color: #ffffff;
+  border-radius: 12px;
 }
 
 .home-hero__btn--gold:hover {
   background: #c7ba3f;
 }
 
-.home-hero__search {
+.home-hero__link {
   display: flex;
   align-items: center;
-  gap: 16px;
-  width: 800px;
-  max-width: 100%;
-  padding: 8px 16px 8px 8px;
-  background: #ffffff;
-  border-radius: var(--radius-xl);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.03);
-  box-sizing: border-box;
-}
-
-.home-hero__search-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 56px;
-  padding: 0 20px;
-  background: var(--color-teal-9);
-  color: #ffffff;
-  border: none;
-  border-radius: var(--radius-xl);
+  gap: 6px;
   font-family: var(--sans);
-  font-size: 18px;
+  font-size: 14.5px;
   font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
+  color: var(--color-teal-9);
+  text-decoration: none;
 }
 
-.home-hero__search-input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-family: var(--sans);
-  font-size: 16px;
-  color: var(--color-text-primary);
-  text-align: right;
+.home-hero__link:hover {
+  text-decoration: underline;
 }
 
-.home-hero__search-camera {
+.home-hero__divider {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: var(--color-gray-4);
+  margin: 6px 0;
+}
+
+.home-hero__stats {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--color-gray-4);
-  border-radius: var(--radius-lg);
-  background: var(--color-gray-3);
-  color: var(--color-teal-9);
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  gap: 100px;
 }
 
-.home-hero__search-camera:hover {
-  background: var(--color-teal-1);
-  border-color: var(--color-teal-4);
+.home-hero__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.home-hero__search-input::placeholder {
+.home-hero__stat strong {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.home-hero__stat span {
+  font-size: 13px;
+  font-weight: 500;
   color: var(--color-text-muted);
 }
 
-.home-hero__tags {
+.home-hero__stat--gold strong {
+  color: var(--color-yellow);
+}
+
+/* بطاقتي الإثبات العائمتين فوق صورة المصنع — خلفية داكنة (مطابقة للصورة
+   المرجعية)، مواضعهن physical (right/left) بغض النظر عن dir="ltr" المحلي
+   للهيرو */
+.home-hero__proof {
+  position: absolute;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
+  gap: 10px;
+  backdrop-filter: blur(6px);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  padding: 12px 16px;
+}
+
+.home-hero__proof--verified {
+  top: 90px;
+  right: 8%;
+  background: #ffffffeb;
+}
+
+.home-hero__proof-icon {
+  display: flex;
+  align-items: center;
   justify-content: center;
-}
-
-.home-hero__tag {
-  padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-full);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--color-teal-8), var(--color-teal-10));
   color: #ffffff;
+  flex-shrink: 0;
+}
+
+.home-hero__proof-icon svg path {
+  stroke: #ffffff;
+}
+
+.home-hero__proof-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
   font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
 }
 
-.home-hero__tag:hover {
-  background: rgba(255, 255, 255, 0.25);
+.home-hero__proof-text span {
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
 }
 
-.home-hero__tags-label {
-  font-size: 14px;
+.home-hero__proof-text strong {
+  font-size: 13.5px;
   font-weight: 700;
-  color: var(--color-yellow);
-  white-space: nowrap;
+  color: var(--color-green-9);
+}
+
+.home-hero__proof--rating {
+  bottom: 70px;
+  right: 22%;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  background: #082126b8;
+}
+
+.home-hero__proof-stars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.home-hero__proof--rating strong {
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.home-hero__proof--rating span {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.6);
 }
 
 /* ===== Trust items — Figma node 134:6877 ===== */
@@ -692,7 +782,7 @@
   .home__container { padding-left: 40px; padding-right: 40px; }
   .home__container--top { padding-top: 56px; }
   .home__container--bottom { padding-bottom: 72px; }
-  .home-hero { padding: 72px 40px; }
+  .home-hero__content { padding: 72px 40px; }
   .home-trust { grid-template-columns: repeat(2, 1fr); }
   .home-categories-grid { grid-template-columns: repeat(2, 1fr); }
   .home-quick-actions { grid-template-columns: repeat(2, 1fr); }
@@ -709,13 +799,19 @@
   .home__container--top { padding-top: 40px; }
   .home__container--bottom { padding-bottom: 56px; }
   .home-promo { margin: 40px 0; }
-  .home-hero { padding: 56px 20px; }
-  .home-hero__text h1 { font-size: 30px; }
-  .home-hero__text p { font-size: 16px; }
-  .home-hero__ctas { flex-direction: column; width: 100%; }
+  .home-hero { min-height: 0; }
+  .home-hero__content { padding: 56px 20px; }
+  .home-hero__text-col { max-width: none; }
+  .home-hero__text-col h1 { font-size: 32px; }
+  .home-hero__desc { font-size: 15px; }
+  .home-hero__rfq { flex-direction: column; height: auto; }
+  .home-hero__rfq .home-hero__btn--dark { position: static; transform: none; width: 100%; height: 52px; }
+  .home-hero__rfq-input { padding: 12px 16px; }
+  .home-hero__cta-row { flex-direction: column; align-items: flex-start; gap: 10px; width: 100%; }
   .home-hero__btn { width: 100%; }
-  .home-hero__search { flex-direction: column; padding: 12px; height: auto; }
-  .home-hero__search-btn { width: 100%; }
+  .home-hero__stats { flex-wrap: wrap; row-gap: 12px; }
+  .home-hero__bg { object-position: 80% center; opacity: 0.35; }
+  .home-hero__proof { display: none; }
   .home-trust { grid-template-columns: 1fr; margin-top: 0; }
   .home-categories-grid { grid-template-columns: 1fr 1fr; }
   .home-quick-actions { grid-template-columns: 1fr; }
